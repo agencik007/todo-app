@@ -62,6 +62,14 @@ def _create_verification_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def _is_abandoned_sign_up(user: User) -> bool:
+    """Whether an account is unverified and has no verification link still valid."""
+    expires_at = user.email_verification_expires_at
+    return not user.is_verified and (
+        expires_at is None or expires_at <= datetime.now(UTC)
+    )
+
+
 def _create_access_token(user: User) -> str:
     """Create a JWT access token for the given user."""
     return create_access_token(data={"sub": user.id, "email": user.email})
@@ -115,28 +123,36 @@ def register(request: Request, user_data: UserCreate, db: Session = Depends(get_
     Raises:
         HTTPException: If email is already registered.
     """
-    # Check if user already exists
-    existing_user = db.query(User).filter(User.email == user_data.email).first()
-    if existing_user:
+    verification_token = _create_verification_token()
+    verification_fields = {
+        "hashed_password": hash_password(user_data.password),
+        "language": user_data.language,
+        "email_verification_token": hash_one_time_token(verification_token),
+        "email_verification_expires_at": datetime.now(UTC)
+        + timedelta(hours=EMAIL_VERIFICATION_EXPIRY_HOURS),
+    }
+
+    new_user = db.query(User).filter(User.email == user_data.email).first()
+    if new_user is None:
+        new_user = User(
+            email=user_data.email,
+            is_active=True,
+            is_verified=False,
+            **verification_fields,
+        )
+        db.add(new_user)
+    elif _is_abandoned_sign_up(new_user):
+        # Nobody proved this mailbox and its link has expired: let whoever
+        # registers now start over, or a stranger's sign-up (or a missed
+        # link) would lock the owner out of their address for good.
+        for field, value in verification_fields.items():
+            setattr(new_user, field, value)
+    else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=api_error(ApiMessages.AUTH_EMAIL_ALREADY_REGISTERED),
         )
 
-    # Create new user with verification token
-    verification_token = _create_verification_token()
-    new_user = User(
-        email=user_data.email,
-        hashed_password=hash_password(user_data.password),
-        is_active=True,
-        is_verified=False,
-        language=user_data.language,
-        email_verification_token=hash_one_time_token(verification_token),
-        email_verification_expires_at=datetime.now(UTC)
-        + timedelta(hours=EMAIL_VERIFICATION_EXPIRY_HOURS),
-    )
-
-    db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
@@ -419,6 +435,11 @@ def reset_password(
     user.hashed_password = hash_password(reset_data.new_password)
     user.password_reset_token = None
     user.password_reset_expires_at = None
+    # The reset link reached the mailbox, which proves the address too.
+    # Without this an unverified account whose link expired could never log in.
+    user.is_verified = True
+    user.email_verification_token = None
+    user.email_verification_expires_at = None
     db.commit()
 
     # Invalidate any existing sessions - a password reset should log out
