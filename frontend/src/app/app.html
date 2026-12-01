@@ -43,5 +43,8 @@
 
   <app-command-palette></app-command-palette>
   <app-weather-effects />
+  @if (isDevMode) {
+    <app-weather-effects-preview />
+  }
   <app-login-animation />
 </div>

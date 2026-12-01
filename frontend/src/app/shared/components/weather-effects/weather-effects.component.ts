@@ -77,6 +77,15 @@ export class WeatherEffectsComponent {
       untracked(() => this.#playPending());
     });
 
+    // Picked by hand in the dev preview bar: plays right away, even with the
+    // effects turned off or reduced motion on, since it was asked for.
+    effect(() => {
+      const preview = this.#weatherService.previewRequests();
+      if (preview) {
+        untracked(() => this.#play(preview.type, preview.isDay));
+      }
+    });
+
     // Never on top of the login animation: wait until it has finished.
     effect(() => {
       if (!this.#loginAnimation.isAnimating()) {

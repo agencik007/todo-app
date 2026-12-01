@@ -418,6 +418,11 @@
     }
   },
   "WEATHER": {
+    "PREVIEW": {
+      "TITLE": "Weather animation preview",
+      "SHOW_DAY": "Show day scenes",
+      "SHOW_NIGHT": "Show night scenes"
+    },
     "REPLAY": "Show the weather animation",
     "TOOLTIP": "{{place}} – {{description}}, {{temp}}°C (feels like {{feelsLike}}°C), wind {{wind}} km/h",
     "YOUR_LOCATION": "Your location",

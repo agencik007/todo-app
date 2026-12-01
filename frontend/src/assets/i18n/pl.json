@@ -418,6 +418,11 @@
     }
   },
   "WEATHER": {
+    "PREVIEW": {
+      "TITLE": "Podgląd animacji pogody",
+      "SHOW_DAY": "Pokaż sceny dzienne",
+      "SHOW_NIGHT": "Pokaż sceny nocne"
+    },
     "REPLAY": "Pokaż animację pogody",
     "TOOLTIP": "{{place}} – {{description}}, {{temp}}°C (odczuwalna {{feelsLike}}°C), wiatr {{wind}} km/h",
     "YOUR_LOCATION": "Twoja lokalizacja",
