@@ -1,5 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, isDevMode, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  isDevMode,
+  OnInit,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -14,6 +20,7 @@ import { WeatherEffectsPreviewComponent } from './shared/components/weather-effe
 import { WeatherEffectsComponent } from './shared/components/weather-effects/weather-effects.component';
 @Component({
   selector: 'app-root',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterOutlet,
     AuthNavComponent,

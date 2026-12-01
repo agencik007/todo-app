@@ -1,4 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -8,6 +13,7 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-check-email',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     CardModule,

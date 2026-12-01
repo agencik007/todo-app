@@ -1,6 +1,7 @@
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -74,6 +75,7 @@ interface TodoRow {
 
 @Component({
   selector: 'app-todo-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     TodoFormComponent,

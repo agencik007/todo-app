@@ -1,4 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { WeatherType } from '../../../../core/models/weather.model';
@@ -14,6 +19,7 @@ import { WeatherIconComponent } from '../../weather-widget/weather-icon/weather-
  */
 @Component({
   selector: 'app-weather-effects-preview',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TooltipModule,
     TranslatePipe,

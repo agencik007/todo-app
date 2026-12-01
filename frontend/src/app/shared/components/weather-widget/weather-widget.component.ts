@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   ApplicationRef,
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -25,6 +26,7 @@ import { WeatherIconComponent } from './weather-icon/weather-icon.component';
 
 @Component({
   selector: 'app-weather-widget',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TooltipModule,
     TranslateModule,

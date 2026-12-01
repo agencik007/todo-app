@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -32,6 +33,7 @@ import { DeleteAccountDialogComponent } from '../delete-account-dialog/delete-ac
 
 @Component({
   selector: 'app-user-profile',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AvatarModule,
     ButtonModule,

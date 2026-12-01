@@ -1,5 +1,11 @@
 import { UpperCasePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Group, GroupCreate, GroupUpdate } from '@api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -19,6 +25,7 @@ import { GroupFormComponent } from '../group-form/group-form.component';
 
 @Component({
   selector: 'app-sidebar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UpperCasePipe,
     FormsModule,
@@ -56,6 +63,10 @@ export class SidebarComponent {
 
   // For edit mode
   editingGroup = this.#groupStore.editingGroup;
+
+  readonly dialogTitle = computed(() =>
+    this.editingGroup() ? 'GROUPS.FORM.TITLE_EDIT' : 'GROUPS.FORM.TITLE_CREATE',
+  );
 
   // ==================== Dialog methods ====================
 
@@ -133,11 +144,5 @@ export class SidebarComponent {
   toggleGroups(event: Event): void {
     event.stopPropagation();
     this.groupsExpanded.update((v) => !v);
-  }
-
-  get dialogTitle(): string {
-    return this.editingGroup()
-      ? 'GROUPS.FORM.TITLE_EDIT'
-      : 'GROUPS.FORM.TITLE_CREATE';
   }
 }

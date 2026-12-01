@@ -1,4 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectModule } from 'primeng/select';
@@ -10,6 +15,7 @@ import {
 
 @Component({
   selector: 'app-background-toggle',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, SelectModule, Tooltip, FormsModule],
   templateUrl: './background-toggle.component.html',
   styleUrl: './background-toggle.component.scss',

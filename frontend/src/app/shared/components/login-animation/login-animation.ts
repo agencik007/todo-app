@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   effect,
@@ -19,6 +20,7 @@ interface TargetPosition {
 
 @Component({
   selector: 'app-login-animation',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login-animation.html',
   styleUrl: './login-animation.scss',
   imports: [TranslatePipe],

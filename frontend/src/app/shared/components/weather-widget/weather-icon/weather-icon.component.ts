@@ -1,4 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { WeatherType } from '../../../../core/models/weather.model';
 
 /**
@@ -7,6 +12,7 @@ import { WeatherType } from '../../../../core/models/weather.model';
  */
 @Component({
   selector: 'app-weather-icon',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--scale]': 'size() / 40',
     '[attr.role]': "label() ? 'img' : null",

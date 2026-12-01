@@ -1,4 +1,10 @@
-import { Component, inject, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  model,
+  signal,
+} from '@angular/core';
 import { FormField, form, required, schema } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,6 +25,7 @@ const deleteAccountSchema = schema<DeleteAccountData>((p) => {
 
 @Component({
   selector: 'app-delete-account-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ButtonModule,
     DialogModule,

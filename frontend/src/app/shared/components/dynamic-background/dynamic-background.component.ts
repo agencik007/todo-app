@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BackgroundService } from '../../../core/services/background.service';
 
 interface Star {
@@ -31,6 +31,7 @@ function createStars(count: number): Star[] {
 
 @Component({
   selector: 'app-dynamic-background',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
   templateUrl: './dynamic-background.component.html',
   styleUrl: './dynamic-background.component.scss',

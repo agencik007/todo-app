@@ -1,5 +1,6 @@
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -95,6 +96,7 @@ const NO_SUGGESTION: GroupSuggestion = {
 
 @Component({
   selector: 'app-todo-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     FormField,

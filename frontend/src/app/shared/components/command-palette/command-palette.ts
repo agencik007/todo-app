@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -30,6 +31,7 @@ type ListedCommand = Command & { index: number };
 
 @Component({
   selector: 'app-command-palette',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DialogModule, FormsModule, TranslatePipe],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.scss',
