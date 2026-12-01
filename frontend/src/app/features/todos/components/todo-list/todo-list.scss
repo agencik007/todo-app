@@ -83,9 +83,7 @@
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--app-radius-lg);
   /* --p-content-background adapts: surface.0 in light, surface.900 in dark */
-  background: color-mix(in srgb, var(--p-content-background) 88%, transparent);
-  backdrop-filter: blur(var(--app-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--app-glass-blur)) saturate(140%);
+  background: color-mix(in srgb, var(--p-content-background) 94%, transparent);
   box-shadow: var(--app-shadow-sm);
 
   @media (max-width: 900px) {
