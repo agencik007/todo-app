@@ -1,8 +1,4 @@
-import {
-  CdkDragDrop,
-  CdkDragMove,
-  DragDropModule,
-} from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   Component,
@@ -243,8 +239,6 @@ export class TodoListComponent implements OnInit {
   readonly #canWrite = this.#authStore.canWrite;
   readonly #currentUser = this.#authStore.currentUser;
 
-  #scrollSpeed = 0;
-  #scrollAnimationId: number | null = null;
   /** What had focus when the form opened; it gets focus back on close. */
   #returnFocusTo: HTMLElement | null = null;
 
@@ -403,30 +397,6 @@ export class TodoListComponent implements OnInit {
     });
   }
 
-  #startScrollLoop(): void {
-    if (this.#scrollAnimationId !== null) return;
-
-    const loop = (): void => {
-      const container = this.scrollContainer()?.nativeElement;
-      if (container && this.#scrollSpeed !== 0) {
-        container.scrollTop += this.#scrollSpeed;
-        this.#scrollAnimationId = requestAnimationFrame(loop);
-      } else {
-        this.#scrollAnimationId = null;
-      }
-    };
-
-    this.#scrollAnimationId = requestAnimationFrame(loop);
-  }
-
-  #stopScrollLoop(): void {
-    if (this.#scrollAnimationId !== null) {
-      cancelAnimationFrame(this.#scrollAnimationId);
-      this.#scrollAnimationId = null;
-    }
-    this.#scrollSpeed = 0;
-  }
-
   setStatusFilter(filter: StatusFilter): void {
     this.statusFilter.set(filter);
     this.focusedIndex.set(-1);
@@ -577,7 +547,6 @@ export class TodoListComponent implements OnInit {
   }
 
   onDrop(event: CdkDragDrop<Todo[]>): void {
-    this.#stopScrollLoop();
     if (!this.canReorder()) return;
     if (event.previousContainer === event.container) {
       if (event.previousIndex === event.currentIndex) {
@@ -586,36 +555,5 @@ export class TodoListComponent implements OnInit {
       const todoToMove = this.todos()[event.previousIndex];
       this.#store.reorderTodo(todoToMove.id, event.currentIndex);
     }
-  }
-
-  onDragMoved(event: CdkDragMove): void {
-    const container = this.scrollContainer()?.nativeElement;
-    if (!container) return;
-
-    const rect = container.getBoundingClientRect();
-    const pointerY = event.pointerPosition.y;
-
-    const threshold = 100;
-    const maxSpeed = 15;
-
-    if (pointerY < rect.top + threshold) {
-      const distance = rect.top + threshold - pointerY;
-      this.#scrollSpeed = -Math.min(
-        maxSpeed,
-        (distance / threshold) * maxSpeed,
-      );
-      this.#startScrollLoop();
-    } else if (pointerY > rect.bottom - threshold) {
-      const distance = pointerY - (rect.bottom - threshold);
-      this.#scrollSpeed = Math.min(maxSpeed, (distance / threshold) * maxSpeed);
-      this.#startScrollLoop();
-    } else {
-      this.#scrollSpeed = 0;
-      this.#stopScrollLoop();
-    }
-  }
-
-  onDragEnded(): void {
-    this.#stopScrollLoop();
   }
 }
