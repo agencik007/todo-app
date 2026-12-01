@@ -59,7 +59,7 @@ services:
   # backend restarts). Nothing else is stored, so no persistence: a Redis
   # restart only resets the limits. Not published, only todo-network sees it.
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     container_name: todo-redis
     restart: unless-stopped
     # Every key has a TTL (the limit window); the cap and eviction policy keep
