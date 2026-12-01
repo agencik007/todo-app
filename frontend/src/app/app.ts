@@ -11,6 +11,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { AppUpdateService } from './core/services/app-update.service';
+import { CommandPaletteService } from './core/services/command-palette.service';
+import { LoginAnimationService } from './core/services/login-animation.service';
 import { AuthNavComponent } from './layout/auth-nav/components/auth-nav/auth-nav';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette';
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
@@ -39,6 +41,11 @@ import { WeatherEffectsComponent } from './shared/components/weather-effects/wea
 })
 export class App implements OnInit {
   readonly #appUpdate = inject(AppUpdateService);
+
+  protected readonly isCommandPaletteOpen = inject(CommandPaletteService)
+    .isOpen;
+  protected readonly isLoginAnimating = inject(LoginAnimationService)
+    .isAnimating;
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';

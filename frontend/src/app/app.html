@@ -41,10 +41,19 @@
     <router-outlet></router-outlet>
   </main>
 
-  <app-command-palette></app-command-palette>
-  <app-weather-effects />
-  @if (isDevMode) {
-    <app-weather-effects-preview />
+  <!-- Nothing below is needed for the first paint: each is its own chunk. -->
+  @defer (when isCommandPaletteOpen(); prefetch on idle) {
+    <app-command-palette />
   }
-  <app-login-animation />
+  @defer (on idle) {
+    <app-weather-effects />
+  }
+  @if (isDevMode) {
+    @defer (on idle) {
+      <app-weather-effects-preview />
+    }
+  }
+  @defer (when isLoginAnimating(); prefetch on idle) {
+    <app-login-animation />
+  }
 </div>
