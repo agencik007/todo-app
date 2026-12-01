@@ -1,6 +1,12 @@
 export type WeatherType =
   'sunny' | 'partly-cloudy' | 'cloudy' | 'rainy' | 'snowy' | 'stormy' | 'foggy';
 
+/** A weather scene asked for by hand, whatever the forecast says. */
+export interface WeatherEffectPreview {
+  type: WeatherType;
+  isDay: boolean;
+}
+
 /** Conditions right now, in °C, km/h, %, hPa and mm. */
 export interface CurrentWeather {
   temperature: number;

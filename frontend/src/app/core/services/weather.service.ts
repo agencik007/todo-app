@@ -13,6 +13,7 @@ import {
   ChosenLocation,
   CurrentWeather,
   Place,
+  WeatherEffectPreview,
   WeatherForecast,
   WeatherType,
 } from '../models/weather.model';
@@ -159,6 +160,10 @@ export class WeatherService {
   /** Bumped when the user asks to see the current weather scene again. */
   readonly replayRequests = this.#replayRequests.asReadonly();
 
+  readonly #previewRequests = signal<WeatherEffectPreview | null>(null);
+  /** A scene picked in the dev-only preview bar (a new object per click). */
+  readonly previewRequests = this.#previewRequests.asReadonly();
+
   /** Time of the last forecast request (ms), 0 before the first one. */
   lastFetchAt = 0;
 
@@ -221,6 +226,10 @@ export class WeatherService {
 
   replayEffect(): void {
     this.#replayRequests.update((count) => count + 1);
+  }
+
+  previewEffect(type: WeatherType, isDay: boolean): void {
+    this.#previewRequests.set({ type, isDay });
   }
 
   #fetchForecast(location: Coordinates): void {

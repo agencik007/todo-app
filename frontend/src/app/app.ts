@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, isDevMode, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -10,6 +10,7 @@ import { CommandPaletteComponent } from './shared/components/command-palette/com
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
 import { LoginAnimationComponent } from './shared/components/login-animation/login-animation';
 import { OfflineBannerComponent } from './shared/components/offline-banner/offline-banner.component';
+import { WeatherEffectsPreviewComponent } from './shared/components/weather-effects/weather-effects-preview/weather-effects-preview.component';
 import { WeatherEffectsComponent } from './shared/components/weather-effects/weather-effects.component';
 @Component({
   selector: 'app-root',
@@ -24,6 +25,7 @@ import { WeatherEffectsComponent } from './shared/components/weather-effects/wea
     OfflineBannerComponent,
     LoginAnimationComponent,
     WeatherEffectsComponent,
+    WeatherEffectsPreviewComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -33,6 +35,8 @@ export class App implements OnInit {
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';
+  /** Shows the weather scene test bar (`ng serve` only). */
+  protected readonly isDevMode = isDevMode();
   private readonly translate = inject(TranslateService);
   private readonly document = inject(DOCUMENT);
 
