@@ -76,6 +76,8 @@ export class AuthStore {
     () => this._isAuthenticated() && this.#networkStatus.online(),
   );
 
+  /** Bumped by every new avatar load and by clearUser(): older loads give up. */
+  #avatarLoad = 0;
   #isResuming = false;
   #isLoggingOut = false;
 
@@ -182,7 +184,7 @@ export class AuthStore {
 
   // ==================== User Management ====================
 
-  async setUser(user: User): Promise<string | null> {
+  async setUser(user: User): Promise<void> {
     this._currentUser.set(user);
     this._isAuthenticated.set(true);
     this.#isOfflineSession.set(false);
@@ -196,8 +198,9 @@ export class AuthStore {
 
     this.#syncTimezone(user);
 
-    await this.loadAvatarWithCacheCheck(user.avatarUrl);
-    return this._userAvatar();
+    // Not awaited: the first render and the redirect after sign-in don't
+    // need the avatar.
+    void this.loadAvatarWithCacheCheck(user.avatarUrl);
   }
 
   /**
@@ -241,6 +244,7 @@ export class AuthStore {
    * made offline and not sent yet stay until the same user signs in again.
    */
   clearUser({ keepPendingChanges = false } = {}): void {
+    this.#avatarLoad++;
     this.authService.clearTokens();
     this._currentUser.set(null);
     this._isAuthenticated.set(false);
@@ -288,15 +292,20 @@ export class AuthStore {
   private async loadAvatarWithCacheCheck(
     avatarUrl: string | null | undefined,
   ): Promise<void> {
-    if (!avatarUrl) {
-      await this.indexedDbService.deleteAvatar();
-      this._userAvatar.set(null);
-      return;
-    }
-
+    const load = ++this.#avatarLoad;
     try {
+      if (!avatarUrl) {
+        this._userAvatar.set(null);
+        await this.indexedDbService.deleteAvatar();
+        return;
+      }
+
       const cachedBlob = await this.indexedDbService.getAvatar();
       const cachedUrl = await this.indexedDbService.getAvatarUrl();
+
+      if (load !== this.#avatarLoad) {
+        return;
+      }
 
       if (cachedBlob && cachedUrl === avatarUrl) {
         const blobUrl = URL.createObjectURL(cachedBlob);
@@ -305,17 +314,22 @@ export class AuthStore {
       }
 
       this.authService.fetchAndCacheAvatar(avatarUrl).subscribe({
-        next: () => this.loadAvatarFromCache(),
-        error: () => this.loadAvatarFromCache(),
+        next: () => this.loadAvatarFromCache(load),
+        error: () => this.loadAvatarFromCache(load),
       });
     } catch {
-      this._userAvatar.set(null);
+      if (load === this.#avatarLoad) {
+        this._userAvatar.set(null);
+      }
     }
   }
 
-  private async loadAvatarFromCache(): Promise<void> {
+  private async loadAvatarFromCache(load = this.#avatarLoad): Promise<void> {
     try {
       const blob = await this.indexedDbService.getAvatar();
+      if (load !== this.#avatarLoad) {
+        return;
+      }
       if (blob) {
         const url = URL.createObjectURL(blob);
         this._userAvatar.set(url);
@@ -327,8 +341,9 @@ export class AuthStore {
     }
   }
 
+  /** After an upload or a removal: show what is cached now. */
   async loadAvatar(): Promise<void> {
-    await this.loadAvatarFromCache();
+    await this.loadAvatarFromCache(++this.#avatarLoad);
   }
 
   // ==================== Error Management ====================
