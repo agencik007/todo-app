@@ -1,3 +1,5 @@
+import { relativeTimeFormat } from './intl.util';
+
 /**
  * Date formatting helpers built on the native Intl API.
  * They replace moment.js, which shipped ~300 kB for exactly these two calls.
@@ -35,17 +37,19 @@ export function formatDateTime(dateString: string | undefined | null): string {
 
 /**
  * Localized "x minutes ago" / "za 2 godziny" string, like moment's fromNow(),
- * without mutating any global locale state.
+ * without mutating any global locale state. `now` is a parameter so a caller
+ * can recompute the text from its own clock.
  */
 export function relativeTimeFrom(
   dateString: string | undefined | null,
   lang: string,
+  now: number = Date.now(),
 ): string {
   const date = parseDate(dateString);
   if (!date) return '';
 
-  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-  let duration = (date.getTime() - Date.now()) / 1000;
+  const formatter = relativeTimeFormat(lang, { numeric: 'auto' });
+  let duration = (date.getTime() - now) / 1000;
 
   for (const division of RELATIVE_TIME_DIVISIONS) {
     if (Math.abs(duration) < division.amount) {

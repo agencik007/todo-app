@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -82,6 +83,7 @@ const MIN_SHOWN_PRECIPITATION = 20;
  */
 @Component({
   selector: 'app-weather-details-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AutoCompleteModule,
     ButtonModule,

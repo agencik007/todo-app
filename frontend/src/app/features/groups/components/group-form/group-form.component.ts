@@ -1,4 +1,11 @@
-import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   FormField,
@@ -26,6 +33,7 @@ const groupSchema = schema<GroupFormModel>((p) => {
 
 @Component({
   selector: 'app-group-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     FormField,

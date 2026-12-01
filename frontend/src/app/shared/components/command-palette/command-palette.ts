@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -22,11 +23,15 @@ import { LanguageService } from '../../../core/services/language.service';
 interface CommandGroup {
   category: CommandCategory;
   categoryLabelKey: string;
-  commands: Command[];
+  commands: ListedCommand[];
 }
+
+/** A command with its position in the flat list the arrow keys walk. */
+type ListedCommand = Command & { index: number };
 
 @Component({
   selector: 'app-command-palette',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DialogModule, FormsModule, TranslatePipe],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.scss',
@@ -94,13 +99,13 @@ export class CommandPaletteComponent {
   // Group filtered commands by category
   readonly groupedCommands = computed<CommandGroup[]>(() => {
     const commands = this.filteredCommands();
-    const groups = new Map<CommandCategory, Command[]>();
+    const groups = new Map<CommandCategory, ListedCommand[]>();
 
-    commands.forEach((cmd) => {
+    commands.forEach((cmd, index) => {
       if (!groups.has(cmd.category)) {
         groups.set(cmd.category, []);
       }
-      groups.get(cmd.category)!.push(cmd);
+      groups.get(cmd.category)!.push({ ...cmd, index });
     });
 
     const categoryLabels: Record<CommandCategory, string> = {
@@ -184,14 +189,6 @@ export class CommandPaletteComponent {
   // (None)
 
   // 13. Public methods
-  trackByCommandId(index: number, command: Command): string {
-    return command.id;
-  }
-
-  getCommandIndex(command: Command): number {
-    return this.filteredCommands().indexOf(command);
-  }
-
   // 14. Event handlers (use 'on' prefix)
   onKeyboard(event: KeyboardEvent): void {
     const commandCount = this.filteredCommands().length;

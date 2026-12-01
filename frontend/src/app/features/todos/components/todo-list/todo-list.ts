@@ -1,10 +1,7 @@
-import {
-  CdkDragDrop,
-  CdkDragMove,
-  DragDropModule,
-} from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -12,7 +9,6 @@ import {
   ElementRef,
   HostListener,
   inject,
-  NgZone,
   OnInit,
   PLATFORM_ID,
   signal,
@@ -57,8 +53,28 @@ import { TodoFormComponent } from '../todo-form/todo-form';
 
 type StatusFilter = 'all' | 'pending' | 'completed';
 
+/** Everything a row shows, so the template only reads properties. */
+interface TodoRow {
+  todo: Todo;
+  canEdit: boolean;
+  pending: boolean;
+  group: Group | undefined;
+  due: {
+    state: DueStatus | null;
+    label: string;
+    tooltip: string;
+    reminder: string | null;
+  } | null;
+  createdRelative: string;
+  createdFull: string;
+  /** Null for a task never changed since it was created. */
+  updatedRelative: string | null;
+  updatedFull: string | null;
+}
+
 @Component({
   selector: 'app-todo-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     TodoFormComponent,
@@ -93,7 +109,6 @@ export class TodoListComponent implements OnInit {
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #document = inject(DOCUMENT);
-  readonly #ngZone = inject(NgZone);
   readonly #destroyRef = inject(DestroyRef);
   readonly #language = inject(LanguageService);
 
@@ -132,6 +147,53 @@ export class TodoListComponent implements OnInit {
     return list;
   });
 
+  /**
+   * `todos()` with the texts and flags each row shows, in the same order
+   * (focus and drag indices match). Recomputed when its data changes, and
+   * with `now` so relative and due labels stay current.
+   */
+  readonly rows = computed<TodoRow[]>(() => {
+    const now = this.now();
+    const lang = this.#language.currentLang();
+    const groups = this.#groupsById();
+    const pendingIds = this.#store.pendingTodoIds();
+    // Not just `now`: a task created since the last tick would be "in the future".
+    const nowMs = Math.max(now.getTime(), Date.now());
+    const words = {
+      today: this.#translate.instant('TODOS.LIST.DUE_TODAY'),
+      tomorrow: this.#translate.instant('TODOS.LIST.DUE_TOMORROW'),
+      yesterday: this.#translate.instant('TODOS.LIST.DUE_YESTERDAY'),
+    };
+
+    return this.todos().map((todo) => {
+      const updated = todo.updatedAt !== todo.createdAt;
+      let due: TodoRow['due'] = null;
+      if (todo.dueDate) {
+        const state = dueStatus(todo, now);
+        const reminder = this.#reminderLabel(todo);
+        due = {
+          state,
+          reminder,
+          label: formatDueLabel(todo.dueDate, todo.dueTime, now, lang, words),
+          tooltip: this.#dueTooltip(todo, state, reminder, lang),
+        };
+      }
+      return {
+        todo,
+        due,
+        canEdit: this.canEditTodo(todo),
+        pending: pendingIds.has(todo.id),
+        group: todo.groupId ? groups.get(todo.groupId) : undefined,
+        createdRelative: relativeTimeFrom(todo.createdAt, lang, nowMs),
+        createdFull: formatDateTime(todo.createdAt),
+        updatedRelative: updated
+          ? relativeTimeFrom(todo.updatedAt, lang, nowMs)
+          : null,
+        updatedFull: updated ? formatDateTime(todo.updatedAt) : null,
+      };
+    });
+  });
+
   readonly progressPercent = computed(() => {
     const total = this.totalTodos();
     if (total === 0) return 0;
@@ -168,7 +230,6 @@ export class TodoListComponent implements OnInit {
   readonly completedTodos = this.#store.completedTodos;
   readonly pendingTodos = this.#store.pendingTodos;
   readonly totalTodos = this.#store.totalCount;
-  readonly pendingTodoIds = this.#store.pendingTodoIds;
   /** Todos can be changed offline too; the changes are queued. */
   readonly hasSession = this.#authStore.hasSession;
   readonly selectedGroups = this.#groupStore.selectedGroups;
@@ -178,8 +239,6 @@ export class TodoListComponent implements OnInit {
   readonly #canWrite = this.#authStore.canWrite;
   readonly #currentUser = this.#authStore.currentUser;
 
-  #scrollSpeed = 0;
-  #scrollAnimationId: number | null = null;
   /** What had focus when the form opened; it gets focus back on close. */
   #returnFocusTo: HTMLElement | null = null;
 
@@ -207,16 +266,11 @@ export class TodoListComponent implements OnInit {
   }
 
   #keepNowFresh(): void {
-    // Outside the zone: a pending interval would keep ApplicationRef unstable
-    // and delay the service worker registration (registerWhenStable).
-    const refresh = (): void =>
-      this.#ngZone.run(() => this.now.set(new Date()));
+    const refresh = (): void => this.now.set(new Date());
     const onVisibility = (): void => {
       if (this.#document.visibilityState === 'visible') refresh();
     };
-    const interval = this.#ngZone.runOutsideAngular(() =>
-      setInterval(refresh, 60_000),
-    );
+    const interval = setInterval(refresh, 60_000);
     this.#document.addEventListener('visibilitychange', onVisibility);
     this.#destroyRef.onDestroy(() => {
       clearInterval(interval);
@@ -240,6 +294,34 @@ export class TodoListComponent implements OnInit {
       replaceUrl: true,
     });
     this.showCreateForm();
+  }
+
+  #dueTooltip(
+    todo: Todo,
+    state: DueStatus | null,
+    reminder: string | null,
+    lang: string,
+  ): string {
+    const text = this.#translate.instant('TODOS.LIST.DUE_TOOLTIP', {
+      date: formatDueFull(todo.dueDate!, todo.dueTime, lang),
+    });
+    const withStatus =
+      state === 'overdue'
+        ? `${text} – ${this.#translate.instant('TODOS.LIST.DUE_OVERDUE')}`
+        : text;
+    return reminder
+      ? `${withStatus} – ${this.#translate.instant('TODOS.LIST.REMINDER_TOOLTIP', { choice: reminder })}`
+      : withStatus;
+  }
+
+  /** The reminder choice in words, or null without a reminder. */
+  #reminderLabel(todo: Todo): string | null {
+    const offset = todo.reminderOffsetMinutes;
+    if (offset == null) {
+      return null;
+    }
+    const key = reminderKey(offset, !!todo.dueTime);
+    return key ? this.#translate.instant(`TODOS.FORM.${key}`) : null;
   }
 
   #focusSearch(): void {
@@ -308,30 +390,6 @@ export class TodoListComponent implements OnInit {
         : this.addButton()?.nativeElement;
       target?.focus();
     });
-  }
-
-  #startScrollLoop(): void {
-    if (this.#scrollAnimationId !== null) return;
-
-    const loop = (): void => {
-      const container = this.scrollContainer()?.nativeElement;
-      if (container && this.#scrollSpeed !== 0) {
-        container.scrollTop += this.#scrollSpeed;
-        this.#scrollAnimationId = requestAnimationFrame(loop);
-      } else {
-        this.#scrollAnimationId = null;
-      }
-    };
-
-    this.#scrollAnimationId = requestAnimationFrame(loop);
-  }
-
-  #stopScrollLoop(): void {
-    if (this.#scrollAnimationId !== null) {
-      cancelAnimationFrame(this.#scrollAnimationId);
-      this.#scrollAnimationId = null;
-    }
-    this.#scrollSpeed = 0;
   }
 
   setStatusFilter(filter: StatusFilter): void {
@@ -418,67 +476,6 @@ export class TodoListComponent implements OnInit {
     this.#store.clearError();
   }
 
-  getGroupById(groupId: number | null | undefined): Group | undefined {
-    if (!groupId) return undefined;
-    return this.#groupsById().get(groupId);
-  }
-
-  formatDate(dateString: string | undefined): string {
-    return formatDateTime(dateString);
-  }
-
-  dueStatusOf(todo: Todo): DueStatus | null {
-    return dueStatus(todo, this.now());
-  }
-
-  dueLabel(todo: Todo): string {
-    return formatDueLabel(
-      todo.dueDate!,
-      todo.dueTime,
-      this.now(),
-      this.#language.currentLang(),
-      {
-        today: this.#translate.instant('TODOS.LIST.DUE_TODAY'),
-        tomorrow: this.#translate.instant('TODOS.LIST.DUE_TOMORROW'),
-        yesterday: this.#translate.instant('TODOS.LIST.DUE_YESTERDAY'),
-      },
-    );
-  }
-
-  dueTooltip(todo: Todo): string {
-    const text = this.#translate.instant('TODOS.LIST.DUE_TOOLTIP', {
-      date: formatDueFull(
-        todo.dueDate!,
-        todo.dueTime,
-        this.#language.currentLang(),
-      ),
-    });
-    const withStatus =
-      this.dueStatusOf(todo) === 'overdue'
-        ? `${text} – ${this.#translate.instant('TODOS.LIST.DUE_OVERDUE')}`
-        : text;
-    const reminder = this.reminderLabel(todo);
-    return reminder
-      ? `${withStatus} – ${this.#translate.instant('TODOS.LIST.REMINDER_TOOLTIP', { choice: reminder })}`
-      : withStatus;
-  }
-
-  /** The reminder choice in words, or null without a reminder. */
-  reminderLabel(todo: Todo): string | null {
-    const offset = todo.reminderOffsetMinutes;
-    if (offset == null) {
-      return null;
-    }
-    const key = reminderKey(offset, !!todo.dueTime);
-    return key ? this.#translate.instant(`TODOS.FORM.${key}`) : null;
-  }
-
-  getRelativeTime(dateString: string | undefined): string {
-    const lang =
-      this.#translate.currentLang || this.#translate.defaultLang || 'en';
-    return relativeTimeFrom(dateString, lang);
-  }
-
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (this.formVisible()) return;
@@ -545,7 +542,6 @@ export class TodoListComponent implements OnInit {
   }
 
   onDrop(event: CdkDragDrop<Todo[]>): void {
-    this.#stopScrollLoop();
     if (!this.canReorder()) return;
     if (event.previousContainer === event.container) {
       if (event.previousIndex === event.currentIndex) {
@@ -554,36 +550,5 @@ export class TodoListComponent implements OnInit {
       const todoToMove = this.todos()[event.previousIndex];
       this.#store.reorderTodo(todoToMove.id, event.currentIndex);
     }
-  }
-
-  onDragMoved(event: CdkDragMove): void {
-    const container = this.scrollContainer()?.nativeElement;
-    if (!container) return;
-
-    const rect = container.getBoundingClientRect();
-    const pointerY = event.pointerPosition.y;
-
-    const threshold = 100;
-    const maxSpeed = 15;
-
-    if (pointerY < rect.top + threshold) {
-      const distance = rect.top + threshold - pointerY;
-      this.#scrollSpeed = -Math.min(
-        maxSpeed,
-        (distance / threshold) * maxSpeed,
-      );
-      this.#startScrollLoop();
-    } else if (pointerY > rect.bottom - threshold) {
-      const distance = pointerY - (rect.bottom - threshold);
-      this.#scrollSpeed = Math.min(maxSpeed, (distance / threshold) * maxSpeed);
-      this.#startScrollLoop();
-    } else {
-      this.#scrollSpeed = 0;
-      this.#stopScrollLoop();
-    }
-  }
-
-  onDragEnded(): void {
-    this.#stopScrollLoop();
   }
 }

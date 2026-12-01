@@ -1,7 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
-  effect,
   inject,
   Injectable,
   PLATFORM_ID,
@@ -262,19 +261,13 @@ export class CommandPaletteService {
     }
   }
 
+  /** Ctrl+K (Cmd+K on a Mac); the service lives as long as the app. */
   #setupKeyboardShortcut(): void {
-    // Listen for Ctrl+K (or Cmd+K on Mac)
-    effect(() => {
-      const handleKeyDown = (event: KeyboardEvent): void => {
-        if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
-          event.preventDefault();
-          this.toggle();
-        }
-      };
-
-      window.addEventListener('keydown', handleKeyDown);
-
-      // Cleanup is handled automatically by Angular effects
+    window.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+        event.preventDefault();
+        this.toggle();
+      }
     });
   }
 

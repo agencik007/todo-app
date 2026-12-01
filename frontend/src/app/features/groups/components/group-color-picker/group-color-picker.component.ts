@@ -1,10 +1,16 @@
-import { Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { getAllGroupColors } from '../../config/group-colors.config';
 
 @Component({
   selector: 'app-group-color-picker',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TooltipModule, TranslateModule],
   templateUrl: './group-color-picker.html',

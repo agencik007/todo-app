@@ -9,7 +9,7 @@ Todo App built with **Angular 21** + **Python FastAPI** + **PostgreSQL** using *
 ### ✅ Completed Features:
 
 - ✅ **FastAPI Backend** - REST API with full CRUD, PostgreSQL, Pydantic
-- ✅ **Angular 21 Frontend** - Signals, Control Flow, Standalone Components, SSR
+- ✅ **Angular 21 Frontend** - Signals, zoneless change detection, Control Flow, Standalone Components, SSR
 - ✅ **Installable PWA** - web app manifest + Angular service worker: an "Install app" item in the user menu (Chromium browsers), the app shell loads offline and users get a prompt to reload after each release. The installed app has a "New task" shortcut on its icon, an optional count of open tasks on the icon (setting in the user menu; App Badging API), a nav bar that replaces the title bar on desktop (Window Controls Overlay), screenshots in the install dialog and iOS launch screens
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and groups (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it). Groups, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
@@ -135,7 +135,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 
 ### Frontend
 
-- **Angular 21** - frontend framework (standalone components, signals, SSR)
+- **Angular 21** - frontend framework (standalone components, signals, zoneless change detection without zone.js, SSR)
 - **TypeScript** - programming language
 - **@ngrx/signals** - signal-based stores (`AuthStore`, `TodoStore`)
 - **RxJS** - reactive programming
@@ -957,7 +957,7 @@ Before adding a new ad-hoc button, badge or empty state, check whether one of th
 ### Best Practices
 
 - **Backend**: Use Pydantic for validation, SQLAlchemy for queries
-- **Frontend**: Rely on OnPush change detection, always provide `track` in `@for` loops
+- **Frontend**: Zoneless with OnPush everywhere – keep template state in signals, build list rows in a `computed` instead of calling methods from the template, always provide `track` in `@for` loops
 - **Git**: Small commits in the [Conventional Commits](https://www.conventionalcommits.org/) format (see [Contributing](#-contributing))
 - **Tests**: Cover key business logic with tests
 

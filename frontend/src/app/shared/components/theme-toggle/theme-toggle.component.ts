@@ -1,4 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Tooltip } from 'primeng/tooltip';
 import { LanguageService } from '../../../core/services/language.service';
@@ -6,6 +11,7 @@ import { ThemeMode, ThemeService } from '../../../core/services/theme.service';
 
 @Component({
   selector: 'app-theme-toggle',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Tooltip],
   templateUrl: './theme-toggle.component.html',
   styleUrl: './theme-toggle.component.scss',

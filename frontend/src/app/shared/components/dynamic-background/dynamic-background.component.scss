@@ -1,4 +1,8 @@
+// Everything here moves all the time, behind every page: animate only
+// `transform` and `opacity` (the compositor handles them without repainting)
+// and never put a live `filter` on a moving layer.
 .dynamic-background-container {
+  contain: strict;
   position: fixed;
   top: 0;
   left: 0;
@@ -19,7 +23,6 @@
       var(--p-primary-200) 0%,
       transparent 60%
     );
-    filter: blur(140px);
     transition: opacity 0.8s ease;
   }
 }
@@ -55,22 +58,34 @@
     background-position:
       50% 50%,
       50% 50%;
-    filter: blur(10px);
     mask-image: radial-gradient(ellipse at 100% 0%, #000 10%, transparent 75%);
     will-change: transform;
     transition: opacity 0.8s ease;
     animation: aurora-sway 18s ease-in-out infinite alternate;
 
     // Second copy drifts at its own pace and blends on top, which is what
-    // makes the ribbons shimmer and fold instead of just sliding.
+    // makes the ribbons shimmer and fold instead of just sliding. It is three
+    // screens wide and slides by two: one stripe tile (two colour tiles), so
+    // the loop has no jump.
     &::after {
       content: '';
       position: absolute;
-      inset: 0;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 300%;
       background-image: var(--aurora-stripes), var(--aurora-colors);
-      background-size: 200%, 100%;
+      background-size:
+        calc(200% / 3) 100%,
+        calc(100% / 3) 100%;
+      // With the -10s delay the loop starts half a screen in; the colours are
+      // moved back by the same amount, so they start at the left edge.
+      background-position:
+        0 0,
+        25% 0;
       mix-blend-mode: soft-light;
-      animation: aurora-flow 60s linear infinite;
+      will-change: transform;
+      animation: aurora-flow 40s linear -10s infinite;
     }
   }
 
@@ -78,17 +93,24 @@
     position: absolute;
     inset: 0;
     opacity: 0.35;
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--p-primary-400) 60%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 28px 28px;
+    // The mask stays put; the dots below drift by one cell.
     mask-image: radial-gradient(
       ellipse 80% 60% at 50% 0%,
       #000 0%,
       transparent 70%
     );
-    animation: grid-drift 40s linear infinite;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -28px 0 0 -28px;
+      background-image: radial-gradient(
+        color-mix(in srgb, var(--p-primary-400) 60%, transparent) 1px,
+        transparent 1px
+      );
+      background-size: 28px 28px;
+      animation: grid-drift 40s linear infinite;
+    }
   }
 
   .star {
@@ -102,7 +124,6 @@
 
   @media screen and (max-width: 768px) {
     .aurora {
-      filter: blur(6px);
       opacity: 0.35;
     }
     .star:nth-child(2n) {
@@ -113,64 +134,74 @@
 
 /* Modern Theme Styles */
 .modern-theme {
+  // A disc of `--size` blurred by `--blur`, drawn as a gradient: the box grows
+  // by 2 × blur on each side (the negative margin keeps its centre in place) and
+  // the stops follow the falloff of a Gaussian blur.
   .orb {
+    --blur: 80px;
     position: absolute;
+    width: calc(var(--size) + 4 * var(--blur));
+    height: calc(var(--size) + 4 * var(--blur));
+    margin: calc(-2 * var(--blur));
     border-radius: 50%;
-    filter: blur(80px);
+    background: radial-gradient(
+      closest-side,
+      var(--color) calc(100% - 4 * var(--blur)),
+      color-mix(in srgb, var(--color) 84%, transparent)
+        calc(100% - 3 * var(--blur)),
+      color-mix(in srgb, var(--color) 50%, transparent)
+        calc(100% - 2 * var(--blur)),
+      color-mix(in srgb, var(--color) 16%, transparent) calc(100% - var(--blur)),
+      transparent 100%
+    );
     opacity: 0.35;
     transition: opacity 0.8s ease;
     will-change: transform;
   }
 
   .orb-1 {
-    width: 500px;
-    height: 500px;
-    background: var(--p-primary-400);
+    --size: 500px;
+    --color: var(--p-primary-400);
     top: -10%;
     left: -10%;
     animation: float-orb-1 20s infinite alternate ease-in-out;
   }
 
   .orb-2 {
-    width: 600px;
-    height: 600px;
-    background: var(--p-primary-600);
+    --size: 600px;
+    --color: var(--p-primary-600);
     bottom: -15%;
     right: -5%;
     animation: float-orb-2 25s infinite alternate-reverse ease-in-out;
   }
 
   .orb-3 {
-    width: 400px;
-    height: 400px;
-    background: var(--p-primary-300);
+    --size: 400px;
+    --color: var(--p-primary-300);
     top: 40%;
     left: 30%;
     animation: float-orb-3 30s infinite alternate ease-in-out;
   }
 
   .orb-4 {
-    width: 350px;
-    height: 350px;
-    background: var(--p-primary-500);
+    --size: 350px;
+    --color: var(--p-primary-500);
     bottom: 10%;
     left: 10%;
     animation: float-orb-1 22s infinite alternate-reverse ease-in-out;
   }
 
   .orb-5 {
-    width: 450px;
-    height: 450px;
-    background: var(--p-primary-700);
+    --size: 450px;
+    --color: var(--p-primary-700);
     top: 15%;
     right: 15%;
     animation: float-orb-2 28s infinite alternate ease-in-out;
   }
 
   .orb-6 {
-    width: 300px;
-    height: 300px;
-    background: var(--p-primary-200);
+    --size: 300px;
+    --color: var(--p-primary-200);
     bottom: 40%;
     right: 30%;
     animation: float-orb-3 18s infinite alternate-reverse ease-in-out;
@@ -178,9 +209,9 @@
 
   @media screen and (max-width: 768px) {
     .orb {
-      width: 250px;
-      height: 250px;
-      filter: blur(50px);
+      // !important: wins over the per-orb sizes above.
+      --size: 250px !important;
+      --blur: 50px;
       opacity: 0.25;
     }
     .orb-5,
@@ -193,14 +224,10 @@
 /* Aurora Keyframes */
 @keyframes aurora-flow {
   from {
-    background-position:
-      50% 50%,
-      50% 50%;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position:
-      350% 50%,
-      350% 50%;
+    transform: translate3d(calc(-200% / 3), 0, 0);
   }
 }
 @keyframes aurora-sway {
@@ -216,10 +243,10 @@
 }
 @keyframes grid-drift {
   from {
-    background-position: 0 0;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position: 28px 28px;
+    transform: translate3d(28px, 28px, 0);
   }
 }
 @keyframes twinkle {
@@ -295,7 +322,9 @@
 /* Respect users who prefer less motion: keep the look, drop the movement */
 @media (prefers-reduced-motion: reduce) {
   .dynamic-background-container,
-  .dynamic-background-container * {
+  .dynamic-background-container *,
+  .dynamic-background-container *::before,
+  .dynamic-background-container *::after {
     animation: none !important;
   }
 

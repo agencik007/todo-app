@@ -43,12 +43,12 @@
             <div class="category-label">
               {{ group.categoryLabelKey | translate }}
             </div>
-            @for (cmd of group.commands; track trackByCommandId($index, cmd)) {
+            @for (cmd of group.commands; track cmd.id) {
               <div
                 tabindex="0"
                 class="command-item"
-                [class.selected]="selectedIndex() === getCommandIndex(cmd)"
-                (mouseenter)="selectedIndex.set(getCommandIndex(cmd))"
+                [class.selected]="selectedIndex() === cmd.index"
+                (mouseenter)="selectedIndex.set(cmd.index)"
                 (keydown.enter)="onExecuteCommand(cmd)"
                 (click)="onExecuteCommand(cmd)"
               >

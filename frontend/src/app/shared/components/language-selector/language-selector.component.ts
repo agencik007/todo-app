@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { LanguageService } from '../../../core/services/language.service';
@@ -6,6 +6,7 @@ import { AuthStore } from '../../../core/store/auth.store';
 
 @Component({
   selector: 'app-language-selector',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, SelectModule],
   templateUrl: './language-selector.component.html',
   styleUrl: './language-selector.component.scss',

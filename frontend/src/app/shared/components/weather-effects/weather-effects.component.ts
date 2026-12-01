@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   effect,
@@ -48,6 +49,7 @@ interface TrailBit {
  */
 @Component({
   selector: 'app-weather-effects',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './weather-effects.component.html',
   styleUrl: './weather-effects.component.scss',
 })

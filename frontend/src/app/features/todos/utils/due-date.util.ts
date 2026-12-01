@@ -1,4 +1,5 @@
 import { Todo } from '@api';
+import { dateTimeFormat } from '../../../shared/utils/intl.util';
 
 export type DueStatus = 'overdue' | 'today' | 'upcoming';
 
@@ -103,10 +104,9 @@ export function dueStatus(
 }
 
 function formatTime(dueTime: string, lang: string): string {
-  return new Intl.DateTimeFormat(lang, {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(fromTimeString(dueTime));
+  return dateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).format(
+    fromTimeString(dueTime),
+  );
 }
 
 export function formatDueLabel(
@@ -126,9 +126,9 @@ export function formatDueLabel(
   } else if (diff === -1) {
     label = words.yesterday;
   } else if (diff >= 2 && diff <= 6) {
-    label = new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(date);
+    label = dateTimeFormat(lang, { weekday: 'short' }).format(date);
   } else {
-    label = new Intl.DateTimeFormat(lang, {
+    label = dateTimeFormat(lang, {
       day: 'numeric',
       month: 'short',
       ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
@@ -143,7 +143,7 @@ export function formatDueFull(
   dueTime: string | null | undefined,
   lang: string,
 ): string {
-  const date = new Intl.DateTimeFormat(lang, {
+  const date = dateTimeFormat(lang, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

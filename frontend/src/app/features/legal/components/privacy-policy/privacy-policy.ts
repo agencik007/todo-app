@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -11,6 +11,7 @@ interface PolicySection {
 
 @Component({
   selector: 'app-privacy-policy',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, CardModule, RouterLink, TranslatePipe],
   templateUrl: './privacy-policy.html',
   styleUrl: './privacy-policy.scss',

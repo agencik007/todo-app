@@ -17,6 +17,19 @@ Angular 21 with PrimeNG UI and signal-based stores (`@ngrx/signals`, `AuthStore`
 
 ---
 
+## Change detection and performance
+
+The app is **zoneless** (no zone.js) and every component uses `ChangeDetectionStrategy.OnPush`.
+
+- Set `changeDetection: ChangeDetectionStrategy.OnPush` on every new component.
+- Anything a template reads that can change is a signal (or an input). A plain field, `Date.now()` or `translate.currentLang` won't refresh the view: use a signal, the component's own clock signal or `LanguageService.currentLang()`.
+- A `computed` that calls `translate.instant()` must also read `LanguageService.currentLang()`.
+- Templates don't call methods that format or build values. Build list rows in a `computed` (see `rows` in `TodoListComponent`) and create `Intl` formatters through `shared/utils/intl.util.ts`, which caches them.
+- UI that is always mounted but not needed for the first paint goes in a `@defer` block (see `app.html`).
+- Animations that run continuously change only `transform` and `opacity`, with no live `filter` or `backdrop-filter` on or above the moving layers; `background-position` repaints on every frame. Reduced-motion rules must cover `::before` / `::after` too.
+
+---
+
 ## Imports
 
 Preferred order: 1) Angular core/common, 2) third-party libraries, 3) shared/core services, 4) local models/components.
