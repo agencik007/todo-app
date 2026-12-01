@@ -24,6 +24,21 @@ async function goOnline(context: BrowserContext): Promise<void> {
   await context.setOffline(false);
 }
 
+/**
+ * Back online after an offline session; waits until the app has resumed it.
+ * The reconnect refresh can still hit the service worker while it aborts, and
+ * the app would then wait for its 15 s health check, so the `online` event is
+ * sent again until the offline banner is gone.
+ */
+async function reconnect(page: Page, context: BrowserContext): Promise<void> {
+  await goOnline(context);
+  const offlineBanner = page.getByRole('status').filter({ hasText: 'You are offline.' });
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(offlineBanner).toBeHidden({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
 /** Todo titles in the offline snapshot (IndexedDB), or null when there is none. */
 function offlineTodoTitles(page: Page): Promise<string[] | null> {
   return page.evaluate(
@@ -285,9 +300,8 @@ test('tasks changed offline are kept and sent once the connection is back', asyn
   await expect(todos.row('Written and edited offline')).toBeVisible();
 
   // Back online: the queue is sent and the server has every change.
-  await goOnline(context);
+  await reconnect(page, context);
   await expect(page.getByText('Changes made offline were saved (4).')).toBeVisible();
-  await expect(offlineBanner).toBeHidden();
   await expect(page.getByRole('img', { name: 'Waiting to sync' })).toHaveCount(0);
 
   await page.reload();
@@ -319,10 +333,7 @@ test('a due date set offline is sent once the connection is back', async ({
   await expect(todos.dueChip('Dated offline')).toHaveText('Tomorrow');
   await expect(offlineBanner).toContainText('Waiting to sync: 1');
 
-  await goOnline(context);
-  // The reconnect refresh can hit the service worker while it still aborts; the event retries.
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(offlineBanner).toBeHidden();
+  await reconnect(page, context);
   await expect(page.getByRole('img', { name: 'Waiting to sync' })).toHaveCount(0);
 
   await page.reload();
