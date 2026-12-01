@@ -204,7 +204,7 @@
         }
 
         <!-- Todo List -->
-        @if (!loading() && todos().length > 0) {
+        @if (!loading() && rows().length > 0) {
           <ul
             id="todoList"
             class="todo-stream"
@@ -212,15 +212,16 @@
             [cdkDropListDisabled]="!canReorder()"
             (cdkDropListDropped)="onDrop($event)"
           >
-            @for (todo of todos(); track todo.id; let idx = $index) {
+            @for (row of rows(); track row.todo.id; let idx = $index) {
+              @let todo = row.todo;
               <li
                 tabindex="0"
                 class="todo-row"
                 cdkDrag
                 [class.is-focused]="focusedIndex() === idx"
                 [class.is-completed]="todo.completed"
-                [class.can-edit]="canEditTodo(todo)"
-                [cdkDragDisabled]="!canEditTodo(todo)"
+                [class.can-edit]="row.canEdit"
+                [cdkDragDisabled]="!row.canEdit"
                 [cdkDragData]="todo"
                 (keydown.enter)="setFocus(idx)"
                 (focus)="setFocus(idx)"
@@ -229,7 +230,7 @@
                 (cdkDragEnded)="onDragEnded()"
               >
                 <!-- Drag handle (hidden while filters are active — see canReorder) -->
-                @if (canEditTodo(todo) && canReorder()) {
+                @if (row.canEdit && canReorder()) {
                   <button
                     type="button"
                     class="row-handle"
@@ -249,7 +250,7 @@
                 <p-checkbox
                   class="row-check"
                   [ngModel]="todo.completed"
-                  [disabled]="!canEditTodo(todo)"
+                  [disabled]="!row.canEdit"
                   [binary]="true"
                   (onChange)="toggleTodoCompletion(todo)"
                   (click)="$event.stopPropagation()"
@@ -265,7 +266,7 @@
                     >
                       {{ todo.title }}
                     </span>
-                    @if (pendingTodoIds().has(todo.id)) {
+                    @if (row.pending) {
                       <i
                         tooltipPosition="top"
                         role="img"
@@ -274,7 +275,7 @@
                         [attr.aria-label]="'TODOS.LIST.PENDING_SYNC' | translate"
                       ></i>
                     }
-                    @if (canEditTodo(todo)) {
+                    @if (row.canEdit) {
                       <div class="row-actions">
                         <button
                           type="button"
@@ -309,38 +310,37 @@
 
                   <!-- Line 2: meta -->
                   <div class="row-line-2">
-                    @if (todo.dueDate) {
-                      @let dueState = dueStatusOf(todo);
-                      @let reminder = reminderLabel(todo);
+                    @if (row.due; as due) {
                       <span class="sr-only">{{ 'TODOS.LIST.DUE_SR_PREFIX' | translate }}</span>
                       <span
                         tooltipPosition="top"
                         class="meta-item due-chip"
-                        [pTooltip]="dueTooltip(todo)"
-                        [class.is-today]="dueState === 'today'"
-                        [class.is-overdue]="dueState === 'overdue'"
+                        [pTooltip]="due.tooltip"
+                        [class.is-today]="due.state === 'today'"
+                        [class.is-overdue]="due.state === 'overdue'"
                         data-testid="due-chip"
                       >
                         <i
                           class="pi"
                           aria-hidden="true"
-                          [class.pi-exclamation-circle]="dueState === 'overdue'"
-                          [class.pi-calendar]="dueState !== 'overdue'"
+                          [class.pi-exclamation-circle]="due.state === 'overdue'"
+                          [class.pi-calendar]="due.state !== 'overdue'"
                         ></i>
-                        {{ dueLabel(todo) }}
-                        @if (reminder) {
+                        {{ due.label }}
+                        @if (due.reminder) {
                           <i
                             class="pi pi-bell"
                             aria-hidden="true"
                           ></i>
                         }
-                        @if (dueState === 'overdue') {
+                        @if (due.state === 'overdue') {
                           <span class="sr-only">, {{ 'TODOS.LIST.DUE_OVERDUE' | translate }}</span>
                         }
                       </span>
-                      @if (reminder) {
+                      @if (due.reminder) {
                         <span class="sr-only">
-                          , {{ 'TODOS.LIST.REMINDER_TOOLTIP' | translate: { choice: reminder } }}
+                          ,
+                          {{ 'TODOS.LIST.REMINDER_TOOLTIP' | translate: { choice: due.reminder } }}
                         </span>
                       }
                       <span
@@ -349,7 +349,7 @@
                         >·</span
                       >
                     }
-                    @if (getGroupById(todo.groupId); as todoGroup) {
+                    @if (row.group; as todoGroup) {
                       <app-badge
                         tooltipPosition="top"
                         size="sm"
@@ -367,18 +367,16 @@
                     <span
                       tooltipPosition="top"
                       class="meta-item"
-                      [pTooltip]="
-                        ('TODOS.LIST.CREATED_AT' | translate) + ': ' + formatDate(todo.createdAt)
-                      "
+                      [pTooltip]="('TODOS.LIST.CREATED_AT' | translate) + ': ' + row.createdFull"
                     >
                       <i
                         class="pi pi-clock"
                         aria-hidden="true"
                       ></i>
-                      {{ getRelativeTime(todo.createdAt) }}
+                      {{ row.createdRelative }}
                     </span>
 
-                    @if (todo.updatedAt !== todo.createdAt) {
+                    @if (row.updatedRelative) {
                       <span
                         class="meta-sep"
                         aria-hidden="true"
@@ -387,15 +385,13 @@
                       <span
                         tooltipPosition="top"
                         class="meta-item"
-                        [pTooltip]="
-                          ('TODOS.LIST.UPDATED_AT' | translate) + ': ' + formatDate(todo.updatedAt)
-                        "
+                        [pTooltip]="('TODOS.LIST.UPDATED_AT' | translate) + ': ' + row.updatedFull"
                       >
                         <i
                           class="pi pi-pencil"
                           aria-hidden="true"
                         ></i>
-                        {{ getRelativeTime(todo.updatedAt) }}
+                        {{ row.updatedRelative }}
                       </span>
                     }
 
