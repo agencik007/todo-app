@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LoginAnimationService } from 'src/app/core/services/login-animation.service';
+import { LoginAnimationService } from '../../../core/services/login-animation.service';
 
 type AnimationPhase = 'idle' | 'enter' | 'center' | 'burst' | 'done';
 

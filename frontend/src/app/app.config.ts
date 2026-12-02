@@ -1,9 +1,5 @@
 import { IMAGE_CONFIG } from '@angular/common';
-import {
-  provideHttpClient,
-  withFetch,
-  withInterceptors,
-} from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   importProvidersFrom,
@@ -11,7 +7,10 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideClientHydration } from '@angular/platform-browser';
+import {
+  provideClientHydration,
+  withNoIncrementalHydration,
+} from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideApi } from '@api/index';
@@ -22,7 +21,6 @@ import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
-import { patchPrimeNgAutofocus } from './core/config/primeng-autofocus.patch';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { notificationInterceptor } from './core/interceptors/notification.interceptor';
 import { serviceWorkerBypassInterceptor } from './core/interceptors/service-worker-bypass.interceptor';
@@ -50,20 +48,17 @@ function initializePwaInstall(): void {
   inject(PwaInstallService).init();
 }
 
-patchPrimeNgAutofocus();
-
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideClientHydration(),
+    provideClientHydration(withNoIncrementalHydration()),
     provideHttpClient(
       withInterceptors([
         notificationInterceptor,
         authInterceptor,
         serviceWorkerBypassInterceptor,
       ]),
-      withFetch(),
     ),
     provideApi(environment.apiUrl),
     {
@@ -89,6 +84,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(initializePwaInstall),
     MessageService,
     providePrimeNG({
+      license: environment.primeUiLicense || undefined,
       theme: {
         preset: Aura,
         options: {

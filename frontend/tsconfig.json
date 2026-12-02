@@ -12,10 +12,9 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "baseUrl": "./",
     "paths": {
-      "@api": ["src/libs/generated-api/index.ts"],
-      "@api/*": ["src/libs/generated-api/*"]
+      "@api": ["./src/libs/generated-api/index.ts"],
+      "@api/*": ["./src/libs/generated-api/*"]
     }
   },
   "angularCompilerOptions": {

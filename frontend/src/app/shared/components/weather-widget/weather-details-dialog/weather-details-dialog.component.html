@@ -15,7 +15,7 @@
   (visibleChange)="visible.set($event)"
   (onHide)="closed.emit()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <div class="dialog-heading">
       <span class="p-dialog-title">{{ title() }}</span>
       @if (place()?.region; as region) {
