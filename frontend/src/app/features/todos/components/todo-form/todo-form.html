@@ -13,6 +13,7 @@
       pInputText
       id="title"
       class="w-full"
+      #titleInput
       [placeholder]="'TODOS.FORM.FIELD_TITLE_PLACEHOLDER' | translate"
       [formField]="todoForm.title"
       [class.ng-invalid]="todoForm.title().invalid() && todoForm.title().touched()"

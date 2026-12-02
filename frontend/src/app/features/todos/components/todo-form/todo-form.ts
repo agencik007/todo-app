@@ -3,11 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -126,6 +128,9 @@ export class TodoFormComponent {
   todo = input<Todo | null>(null);
 
   save = output<TodoCreate>();
+
+  /** The mascot on the dialog watches and points at it. */
+  readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
 
   readonly todoModel = linkedSignal<Todo | null, TodoFormModel>({
     source: this.todo,

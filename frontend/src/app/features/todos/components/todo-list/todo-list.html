@@ -479,23 +479,46 @@
           (click)="showCreateForm()"
         >
           <app-todo-mascot
+            #fabMascot
             [enabled]="mascotEnabled()"
             [celebrationTick]="completedTick()"
           />
         </button>
       }
 
-      <!-- Todo Form Dialog -->
+      <!--
+        Todo Form Dialog, 3.5rem shorter at most with the mascot, so a centred tall
+        dialog leaves room above it for the mascot sitting on it. Not a margin or a
+        translate: PrimeNG clears the margin when the header is pressed and drags
+        from the box that includes the translate.
+      -->
       <p-dialog
         styleClass="premium-dialog"
         [visible]="formVisible()"
-        [style]="{ width: '400px', maxWidth: '95vw' }"
+        [style]="{
+          width: '400px',
+          maxWidth: '95vw',
+          maxHeight: mascotEnabled() ? 'calc(90% - 3.5rem)' : null,
+        }"
         [modal]="true"
         [closeAriaLabel]="'COMMON.CLOSE' | translate"
         (visibleChange)="onVisibleChange($event)"
         (onHide)="onDialogHide()"
       >
         <ng-template #header>
+          <!-- The mascot jumps from the button onto the form's top edge -->
+          @if (mascotEnabled() && formVisible()) {
+            <span
+              class="form-mascot"
+              #formPerch
+            >
+              <app-todo-mascot
+                arriving
+                #formMascot
+                [guide]="tf.titleInput()?.nativeElement ?? null"
+              />
+            </span>
+          }
           <span class="p-dialog-title">
             {{ (editingTodo() ? 'TODOS.FORM.TITLE_EDIT' : 'TODOS.FORM.TITLE_ADD') | translate }}
           </span>
