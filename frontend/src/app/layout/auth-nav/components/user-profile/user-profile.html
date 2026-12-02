@@ -186,6 +186,27 @@
               <span class="setting-label">{{ 'NAV.LANGUAGE' | translate }}</span>
               <app-language-selector></app-language-selector>
             </div>
+            <label
+              for="mascot-input"
+              class="setting-row setting-row--switch"
+            >
+              <span class="setting-text">
+                <span
+                  id="mascot-label"
+                  class="setting-label"
+                >
+                  {{ 'NAV.MASCOT' | translate }}
+                </span>
+                <span class="setting-hint">{{ 'NAV.MASCOT_HINT' | translate }}</span>
+              </span>
+              <p-toggleswitch
+                inputId="mascot-input"
+                class="setting-switch"
+                ariaLabelledBy="mascot-label"
+                [ngModel]="mascotEnabled()"
+                (ngModelChange)="onMascotChange($event)"
+              />
+            </label>
             @if (appBadgeAvailable) {
               <label
                 for="app-badge-input"

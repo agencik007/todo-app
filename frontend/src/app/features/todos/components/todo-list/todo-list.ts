@@ -31,6 +31,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { LanguageService } from '../../../../core/services/language.service';
+import { MascotService } from '../../../../core/services/mascot.service';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -50,6 +51,7 @@ import {
   reminderKey,
 } from '../../utils/due-date.util';
 import { TodoFormComponent } from '../todo-form/todo-form';
+import { TodoMascotComponent } from '../todo-mascot/todo-mascot';
 
 type StatusFilter = 'all' | 'pending' | 'completed';
 
@@ -78,6 +80,7 @@ interface TodoRow {
   imports: [
     FormsModule,
     TodoFormComponent,
+    TodoMascotComponent,
     CardModule,
     ButtonModule,
     CheckboxModule,
@@ -111,6 +114,7 @@ export class TodoListComponent implements OnInit {
   readonly #document = inject(DOCUMENT);
   readonly #destroyRef = inject(DestroyRef);
   readonly #language = inject(LanguageService);
+  readonly #mascot = inject(MascotService);
 
   readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
   readonly scrollContainer =
@@ -227,6 +231,8 @@ export class TodoListComponent implements OnInit {
   readonly editingTodo = this.#store.editingTodo;
   readonly formVisible = this.#store.formVisible;
   readonly saving = this.#store.saving;
+  readonly completedTick = this.#store.completedTick;
+  readonly mascotEnabled = this.#mascot.enabled;
   readonly completedTodos = this.#store.completedTodos;
   readonly pendingTodos = this.#store.pendingTodos;
   readonly totalTodos = this.#store.totalCount;

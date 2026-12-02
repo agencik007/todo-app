@@ -474,13 +474,14 @@
           #addButton
           [pTooltip]="'TODOS.FAB.TOOLTIP' | translate"
           [disabled]="!hasSession()"
+          [class.fab--mascot]="mascotEnabled()"
           [attr.aria-label]="'TODOS.ADD_BUTTON' | translate"
           (click)="showCreateForm()"
         >
-          <i
-            class="pi pi-plus fab-icon"
-            aria-hidden="true"
-          ></i>
+          <app-todo-mascot
+            [enabled]="mascotEnabled()"
+            [celebrationTick]="completedTick()"
+          />
         </button>
       }
 

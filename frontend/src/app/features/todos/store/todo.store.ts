@@ -93,6 +93,7 @@ export class TodoStore {
   private readonly _editingTodoId = signal<number | null>(null);
   private readonly _formVisible = signal(false);
   private readonly _saving = signal(false);
+  private readonly _completedTick = signal(0);
 
   // Public readonly signals
   readonly todos = this._todos;
@@ -109,6 +110,8 @@ export class TodoStore {
   readonly formVisible = this._formVisible.asReadonly();
   /** The form's create/update request is in flight; hideForm() ends it. */
   readonly saving = this._saving.asReadonly();
+  /** Grows each time the user completes a task; the mascot celebrates it. */
+  readonly completedTick = this._completedTick.asReadonly();
 
   // Reactive filtering based on GroupStore selection
   readonly filteredTodos = computed(() => {
@@ -247,6 +250,10 @@ export class TodoStore {
   }
 
   toggleTodo(todo: Todo): void {
+    // Right away, without waiting for the server (the toggle may be queued).
+    if (!todo.completed) {
+      this._completedTick.update((tick) => tick + 1);
+    }
     this.#update(todo.id, { completed: !todo.completed });
   }
 

@@ -1,0 +1,444 @@
+// The mascot fills its parent button (the belly); head, arms and legs stick out.
+// The parent steers it with:
+//   --mascot-radius, --mascot-shadow, --mascot-plus-turn  (hover, focus)
+//   --mascot-play, --mascot-hit                           (still and click-through
+//                                                          when disabled)
+//
+// Everything that moves is an HTML layer animating only transform and opacity.
+
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$joy-duration: 700ms; // TodoMascotComponent.JOY_MS
+
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  // Limbs never catch clicks; the belly and head do (they belong to the button).
+  pointer-events: none;
+}
+
+.rig,
+.breath {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.rig {
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Belly ---------- */
+.torso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: var(--mascot-hit, auto);
+  border-radius: var(--mascot-radius, var(--app-radius-xl));
+  background: linear-gradient(
+    135deg,
+    var(--p-primary-500),
+    var(--p-primary-600)
+  );
+  box-shadow: var(--mascot-shadow);
+  transition:
+    box-shadow var(--app-transition-base),
+    border-radius var(--app-transition-base);
+}
+
+.plus {
+  font-size: var(--app-text-xl);
+  transform: rotate(var(--mascot-plus-turn, 0deg));
+  transition: transform var(--app-transition-slow);
+}
+
+/* ---------- Head ---------- */
+.head {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: 42px;
+  height: 30px;
+  margin-left: -21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: var(--mascot-hit, auto);
+  border-radius: var(--app-radius-xl) var(--app-radius-xl) var(--app-radius-md)
+    var(--app-radius-md);
+  background: linear-gradient(
+    160deg,
+    var(--p-primary-400),
+    var(--p-primary-500)
+  );
+  box-shadow: var(--app-shadow-md);
+  transform-origin: 50% 100%;
+}
+
+.eyes {
+  display: flex;
+  gap: 6px;
+}
+
+.eye {
+  position: relative;
+  width: 10px;
+  height: 11px;
+
+  // Open eye: white with a pupil
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--app-radius-full);
+    background: radial-gradient(
+      circle at 55% 58%,
+      var(--p-surface-900) 0 2.5px,
+      var(--p-surface-0) 3px
+    );
+  }
+
+  // Happy eye: ^
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 5px;
+    border: 2px solid var(--p-surface-0);
+    border-bottom: 0;
+    border-radius: var(--app-radius-full) var(--app-radius-full) 0 0;
+    opacity: 0;
+  }
+}
+
+.mouth {
+  position: relative;
+  width: 12px;
+  height: 6px;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-radius: 0 0 var(--app-radius-full) var(--app-radius-full);
+  }
+
+  // Smile
+  &::before {
+    left: 2px;
+    right: 2px;
+    height: 3px;
+    border: 1.5px solid var(--p-surface-0);
+    border-top: 0;
+  }
+
+  // Wide open smile
+  &::after {
+    height: 6px;
+    background: var(--p-surface-0);
+    opacity: 0;
+  }
+}
+
+/* ---------- Limbs ---------- */
+.arm,
+.leg {
+  position: absolute;
+  display: block;
+  border-radius: var(--app-radius-full);
+  background: var(--p-primary-600);
+  transform-origin: 50% 3px;
+}
+
+.arm {
+  top: 22px;
+  width: 6px;
+  height: 22px;
+
+  // Hand
+  &::after {
+    content: '';
+    position: absolute;
+    left: -1.5px;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--app-radius-full);
+    background: var(--p-primary-400);
+  }
+
+  &--left {
+    left: -4px;
+    transform: rotate(38deg);
+  }
+
+  &--right {
+    right: -4px;
+    transform: rotate(-38deg);
+  }
+}
+
+.leg {
+  top: calc(100% - 4px);
+  width: 6px;
+  height: 15px;
+
+  // Foot
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: 11px;
+    height: 6px;
+    border-radius: var(--app-radius-full);
+    background: var(--p-primary-400);
+  }
+
+  &--left {
+    left: 14px;
+
+    &::after {
+      right: 0;
+    }
+  }
+
+  &--right {
+    right: 14px;
+
+    &::after {
+      left: 0;
+    }
+  }
+}
+
+/* ============================================================
+   Idle: breathing and blinking, with a hop and a wave now and then
+   ============================================================ */
+:host([data-state='idle']:not(.is-plain)) {
+  .rig {
+    animation: mascot-antic-hop 14s ease-in-out infinite;
+  }
+
+  .breath {
+    animation: mascot-breathe 4s ease-in-out infinite;
+  }
+
+  .eyes {
+    animation: mascot-blink 5s ease-in-out infinite;
+  }
+
+  .arm--right {
+    animation: mascot-antic-wave 14s ease-in-out infinite;
+  }
+
+  .rig,
+  .breath,
+  .eyes,
+  .arm--right {
+    animation-play-state: var(--mascot-play, running);
+  }
+}
+
+/* ============================================================
+   Joy: crouch, jump, arms up
+   ============================================================ */
+.eye::before,
+.eye::after,
+.mouth::before,
+.mouth::after {
+  transition: opacity var(--app-transition-fast);
+}
+
+:host([data-state='joy']) {
+  .eye::before,
+  .mouth::before {
+    opacity: 0;
+  }
+
+  .eye::after,
+  .mouth::after {
+    opacity: 1;
+  }
+
+  .rig {
+    animation: mascot-jump $joy-duration ease-in-out;
+  }
+
+  .arm--left {
+    animation: mascot-cheer-left $joy-duration $spring;
+  }
+
+  .arm--right {
+    animation: mascot-cheer-right $joy-duration $spring;
+  }
+
+  .leg--left {
+    animation: mascot-kick-left $joy-duration ease-in-out;
+  }
+
+  .leg--right {
+    animation: mascot-kick-right $joy-duration ease-in-out;
+  }
+}
+
+@keyframes mascot-breathe {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  92%,
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+// The last 8% of 14 s: about a second of mischief
+@keyframes mascot-antic-hop {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+
+  92% {
+    transform: scale(1.05, 0.93);
+  }
+
+  95% {
+    transform: translateY(-8px) scale(0.97, 1.04);
+  }
+
+  98% {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@keyframes mascot-antic-wave {
+  0%,
+  90%,
+  100% {
+    transform: rotate(-38deg);
+  }
+
+  92%,
+  96% {
+    transform: rotate(-145deg);
+  }
+
+  94%,
+  98% {
+    transform: rotate(-110deg);
+  }
+}
+
+@keyframes mascot-jump {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: scale(1.08, 0.9);
+  }
+
+  50% {
+    transform: translateY(-18px) scale(0.95, 1.06);
+  }
+
+  80% {
+    transform: scale(1.06, 0.93);
+  }
+}
+
+@keyframes mascot-cheer-left {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+
+  35%,
+  75% {
+    transform: rotate(150deg);
+  }
+}
+
+@keyframes mascot-cheer-right {
+  0%,
+  100% {
+    transform: rotate(-38deg);
+  }
+
+  35%,
+  75% {
+    transform: rotate(-150deg);
+  }
+}
+
+@keyframes mascot-kick-left {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes mascot-kick-right {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: rotate(-32deg);
+  }
+}
+
+@keyframes mascot-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// No movement; joy is only the happy face fading in
+@media (prefers-reduced-motion: reduce) {
+  :host([data-state]) {
+    .rig,
+    .breath,
+    .eyes,
+    .arm,
+    .leg {
+      animation: none;
+    }
+
+    .plus {
+      transition: none;
+    }
+  }
+
+  :host([data-state='joy']) {
+    .eye::after,
+    .mouth::after {
+      animation: mascot-fade var(--app-transition-base);
+    }
+  }
+}

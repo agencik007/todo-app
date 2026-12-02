@@ -1,0 +1,29 @@
+@for (key of [run()]; track key) {
+  <span class="rig">
+    @if (enabled()) {
+      <span class="leg leg--left"></span>
+      <span class="leg leg--right"></span>
+    }
+
+    <span class="breath">
+      @if (enabled()) {
+        <span class="arm arm--left"></span>
+        <span class="arm arm--right"></span>
+      }
+
+      <span class="torso">
+        <i class="pi pi-plus plus"></i>
+      </span>
+
+      @if (enabled()) {
+        <span class="head">
+          <span class="eyes">
+            <span class="eye"></span>
+            <span class="eye"></span>
+          </span>
+          <span class="mouth"></span>
+        </span>
+      }
+    </span>
+  </span>
+}
