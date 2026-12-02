@@ -10,6 +10,8 @@
     "INSTALL_APP": "Zainstaluj aplikację",
     "APP_BADGE": "Licznik na ikonie",
     "APP_BADGE_HINT": "Liczba otwartych zadań",
+    "MASCOT": "Maskotka",
+    "MASCOT_HINT": "Ruchoma postać na przycisku dodawania",
     "WEATHER_EFFECTS": "Animacje pogody",
     "WEATHER_EFFECTS_HINT": "Scena z aktualną pogodą co 30 minut",
     "CHANGE_AVATAR": "Zmień awatar",

@@ -1,0 +1,30 @@
+@for (key of [run()]; track key) {
+  <span class="rig">
+    <span class="hop">
+      <span class="spin">
+        <span class="breath">
+          @if (enabled()) {
+            <span class="arm arm--left"></span>
+            <span class="arm arm--right"></span>
+          }
+
+          <span class="torso">
+            @if (enabled()) {
+              <span class="eyes">
+                @for (side of ['left', 'right']; track side) {
+                  <span class="eye">
+                    <span class="iris"><span class="pupil"></span></span>
+                    <span class="glint"></span>
+                    <span class="lid lid--upper"></span>
+                    <span class="lid lid--lower"></span>
+                  </span>
+                }
+              </span>
+            }
+            <i class="pi pi-plus plus"></i>
+          </span>
+        </span>
+      </span>
+    </span>
+  </span>
+}

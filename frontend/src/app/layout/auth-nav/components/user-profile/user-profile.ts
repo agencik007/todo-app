@@ -19,6 +19,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Tooltip } from 'primeng/tooltip';
 import { AppBadgeService } from '../../../../core/services/app-badge.service';
+import { MascotService } from '../../../../core/services/mascot.service';
 import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
 import { PwaInstallService } from '../../../../core/services/pwa-install.service';
 import { ScreenSizeService } from '../../../../core/services/screen-size.service';
@@ -63,6 +64,7 @@ export class UserProfileComponent {
   readonly #screenSize = inject(ScreenSizeService);
   readonly #pwaInstall = inject(PwaInstallService);
   readonly #appBadge = inject(AppBadgeService);
+  readonly #mascot = inject(MascotService);
   readonly #weather = inject(WeatherService);
   readonly #pushNotifications = inject(PushNotificationsService);
 
@@ -78,6 +80,7 @@ export class UserProfileComponent {
   readonly canInstall = this.#pwaInstall.canInstall;
   readonly appBadgeAvailable = this.#appBadge.available;
   readonly appBadgeEnabled = this.#appBadge.enabled;
+  readonly mascotEnabled = this.#mascot.enabled;
   readonly weatherEffectsEnabled = this.#weather.effectsEnabled;
   /** False offline: account changes and logout need the server. */
   readonly canWrite = this.#authStore.canWrite;
@@ -116,6 +119,10 @@ export class UserProfileComponent {
         void this.#pushNotifications.refresh();
       }
     });
+  }
+
+  onMascotChange(enabled: boolean): void {
+    this.#mascot.setEnabled(enabled);
   }
 
   onAppBadgeChange(enabled: boolean): void {

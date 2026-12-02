@@ -651,69 +651,66 @@
 /* ============================================================
    Floating Action Button
    ============================================================ */
+// The button is only the hit area; app-todo-mascot draws it.
 .fab {
+  --mascot-shadow:
+    0 10px 28px -8px color-mix(in srgb, var(--p-primary-500) 60%, transparent),
+    var(--app-shadow-md),
+    0 0 0 1px color-mix(in srgb, var(--p-primary-500) 25%, transparent) inset;
+
   position: absolute;
   right: var(--app-space-5);
   bottom: var(--app-space-5);
   width: 56px;
   height: 56px;
+  padding: 0;
   border-radius: var(--app-radius-xl);
   appearance: none;
   border: 0;
+  background: transparent;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   color: var(--p-primary-contrast-color);
-  background: linear-gradient(
-    135deg,
-    var(--p-primary-500),
-    var(--p-primary-600)
-  );
-  box-shadow:
-    0 10px 28px -8px color-mix(in srgb, var(--p-primary-500) 60%, transparent),
-    var(--app-shadow-md),
-    0 0 0 1px color-mix(in srgb, var(--p-primary-500) 25%, transparent) inset;
   // Springy on purpose: the FAB is the one playful element on the page.
-  transition:
-    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow var(--app-transition-base),
-    border-radius var(--app-transition-base);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 30;
 
-  .fab-icon {
-    font-size: var(--app-text-xl);
-    transition: transform var(--app-transition-slow);
-  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --mascot-radius: var(--app-radius-lg);
+      --mascot-plus-turn: 90deg;
+      // Pupils widen with interest
+      --mascot-pupil: 1.25;
+      --mascot-shadow:
+        0 14px 36px -8px
+          color-mix(in srgb, var(--p-primary-500) 70%, transparent),
+        var(--app-shadow-md),
+        0 0 0 1px color-mix(in srgb, var(--p-primary-500) 35%, transparent)
+          inset;
 
-  &:hover {
-    transform: translateY(-2px) scale(1.04);
-    border-radius: var(--app-radius-lg);
-    box-shadow:
-      0 14px 36px -8px color-mix(in srgb, var(--p-primary-500) 70%, transparent),
-      var(--app-shadow-md),
-      0 0 0 1px color-mix(in srgb, var(--p-primary-500) 35%, transparent) inset;
-
-    .fab-icon {
-      transform: rotate(90deg);
+      transform: translateY(-2px) scale(1.04);
     }
   }
 
   &:active {
-    transform: translateY(0) scale(0.97);
+    transform: scale(0.97);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow:
+    --mascot-shadow:
       0 14px 36px -8px color-mix(in srgb, var(--p-primary-500) 70%, transparent),
       0 0 0 4px color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   }
 
   // Offline without a session: adding needs one
   &:disabled {
+    --mascot-play: paused;
+
     opacity: var(--p-disabled-opacity);
     cursor: not-allowed;
+    // The body would otherwise opt back into pointer events
+    --mascot-hit: none;
+
     pointer-events: none;
   }
 
@@ -722,7 +719,32 @@
     bottom: var(--app-space-4);
     width: 52px;
     height: 52px;
+
+    // Further in, so the waving hand stays on the screen
+    &--mascot {
+      right: calc(var(--app-space-4) + 12px);
+    }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The mascot's perch while the form is open: sitting on the dialog's top
+// edge (the dialog's transform makes it the containing block), right of the
+// middle, so its left arm points down at the title field.
+.form-mascot {
+  --mascot-hit: none;
+  --mascot-shadow: var(--app-shadow-md);
+
+  position: absolute;
+  bottom: calc(100% - 4px);
+  right: 28%;
+  width: 56px;
+  height: 56px;
+  color: var(--p-primary-contrast-color);
+  pointer-events: none;
 }
 
 /* ============================================================

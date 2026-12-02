@@ -24,6 +24,39 @@ export class TodosPage {
     return this.page.getByRole('button', { name: 'Add task' }).last();
   }
 
+  /** The character drawn on the "Add task" button (decorative, so no role). */
+  mascot(): Locator {
+    return this.page.locator('.fab app-todo-mascot');
+  }
+
+  /** The same character sitting on the open task form. */
+  formMascot(): Locator {
+    return this.dialog.locator('app-todo-mascot');
+  }
+
+  /** The mascot's left eye (on the button unless another mascot is given). */
+  mascotEye(mascot = this.mascot()): Locator {
+    return mascot.locator('.eye').first();
+  }
+
+  /** The CSS animation running on a part of a mascot (`none` when still). */
+  async mascotAnimation(mascot: Locator, part: string): Promise<string> {
+    return mascot
+      .locator(part)
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+  }
+
+  /**
+   * How far (px) the left eye's iris is turned sideways: negative is to the
+   * left. The component aims it with the `--look-x` custom property.
+   */
+  async mascotLookX(mascot = this.mascot()): Promise<number> {
+    return this.mascotEye(mascot).evaluate(
+      (eye: HTMLElement) => parseFloat(eye.style.getPropertyValue('--look-x')) || 0,
+    );
+  }
+
   filter(name: 'All' | 'To do' | 'Completed'): Locator {
     // Accessible name is the label plus the count, e.g. "To do 3".
     return this.page.getByRole('button', { name: new RegExp(`^${name} \\d+$`) });

@@ -31,6 +31,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { LanguageService } from '../../../../core/services/language.service';
+import { MascotService } from '../../../../core/services/mascot.service';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -50,6 +51,7 @@ import {
   reminderKey,
 } from '../../utils/due-date.util';
 import { TodoFormComponent } from '../todo-form/todo-form';
+import { TodoMascotComponent } from '../todo-mascot/todo-mascot';
 
 type StatusFilter = 'all' | 'pending' | 'completed';
 
@@ -78,6 +80,7 @@ interface TodoRow {
   imports: [
     FormsModule,
     TodoFormComponent,
+    TodoMascotComponent,
     CardModule,
     ButtonModule,
     CheckboxModule,
@@ -111,12 +114,17 @@ export class TodoListComponent implements OnInit {
   readonly #document = inject(DOCUMENT);
   readonly #destroyRef = inject(DestroyRef);
   readonly #language = inject(LanguageService);
+  readonly #mascot = inject(MascotService);
 
   readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
   readonly scrollContainer =
     viewChild<ElementRef<HTMLElement>>('scrollContainer');
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly todoForm = viewChild(TodoFormComponent);
+  readonly fabMascot = viewChild('fabMascot', { read: TodoMascotComponent });
+  readonly formMascot = viewChild('formMascot', { read: TodoMascotComponent });
+  /** Where the mascot sits on the open form. */
+  readonly formPerch = viewChild<ElementRef<HTMLElement>>('formPerch');
 
   readonly isBrowser = signal(false);
   readonly statusFilter = signal<StatusFilter>('all');
@@ -227,6 +235,8 @@ export class TodoListComponent implements OnInit {
   readonly editingTodo = this.#store.editingTodo;
   readonly formVisible = this.#store.formVisible;
   readonly saving = this.#store.saving;
+  readonly completedTick = this.#store.completedTick;
+  readonly mascotEnabled = this.#mascot.enabled;
   readonly completedTodos = this.#store.completedTodos;
   readonly pendingTodos = this.#store.pendingTodos;
   readonly totalTodos = this.#store.totalCount;
@@ -241,8 +251,46 @@ export class TodoListComponent implements OnInit {
 
   /** What had focus when the form opened; it gets focus back on close. */
   #returnFocusTo: HTMLElement | null = null;
+  /**
+   * Where the mascot was when the form opened (the button) or closed (the
+   * form's top edge): it jumps from there to the other one.
+   */
+  #mascotJumpFrom: DOMRect | null = null;
 
   constructor() {
+    // A component's effects run before its template is refreshed, so the
+    // mascot about to be removed can still be measured here.
+    effect(() => {
+      const open = this.formVisible();
+      untracked(() => {
+        const leaving = open ? this.addButton() : this.formPerch();
+        this.#mascotJumpFrom =
+          this.isBrowser() && this.mascotEnabled() && leaving
+            ? leaving.nativeElement.getBoundingClientRect()
+            : null;
+      });
+    });
+    effect(() => {
+      const mascot = this.formMascot();
+      const perch = this.formPerch()?.nativeElement;
+      if (mascot && perch) {
+        untracked(() =>
+          mascot.jumpIn(this.#takeMascotJumpFrom(), this.#perchRect(perch)),
+        );
+      }
+    });
+    effect(() => {
+      const mascot = this.fabMascot();
+      if (mascot) {
+        untracked(() => {
+          const from = this.#takeMascotJumpFrom();
+          if (from) {
+            mascot.jumpIn(from);
+          }
+        });
+      }
+    });
+
     // Load groups for a session, and again when an offline session turns
     // into a real one (from the offline snapshot first, then the server).
     effect(() => {
@@ -366,6 +414,32 @@ export class TodoListComponent implements OnInit {
         el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     });
+  }
+
+  #takeMascotJumpFrom(): DOMRect | null {
+    const from = this.#mascotJumpFrom;
+    this.#mascotJumpFrom = null;
+    return from;
+  }
+
+  /**
+   * The perch's place once the dialog's opening zoom (a scale around its
+   * centre) is over, so the mascot lands where it will stay.
+   */
+  #perchRect(perch: HTMLElement): DOMRect {
+    const rect = perch.getBoundingClientRect();
+    const dialog = perch.closest<HTMLElement>('.p-dialog');
+    if (!dialog?.offsetWidth) return rect;
+    const box = dialog.getBoundingClientRect();
+    const scale = box.width / dialog.offsetWidth;
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    return new DOMRect(
+      cx + (rect.left - cx) / scale,
+      cy + (rect.top - cy) / scale,
+      rect.width / scale,
+      rect.height / scale,
+    );
   }
 
   #rememberFocus(): void {

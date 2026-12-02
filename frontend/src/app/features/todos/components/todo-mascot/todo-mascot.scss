@@ -1,0 +1,696 @@
+// The mascot fills its parent button (the body): two eyes in the middle that
+// follow the pointer, a small "+" under them and two arms sticking out.
+// (For a trip or a jump it is pinned over the screen instead.) As the guide
+// on the task form (.is-guide) it fills its perch there.
+// The parent steers it with:
+//   --mascot-radius, --mascot-shadow, --mascot-plus-turn,
+//   --mascot-pupil                                        (hover, focus)
+//   --mascot-play, --mascot-hit                           (still and click-through
+//                                                          when disabled)
+// TodoMascotComponent aims each eye with --look-x, --look-y (iris shift),
+// --look-turn and --look-squash (a turned iris is seen at an angle).
+//
+// Everything that moves is an HTML layer animating only transform and opacity.
+// Sizes inside the body are in cqw, so the face fits the 56 and the 52 px button.
+
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$joy-duration: 700ms; // TodoMascotComponent.JOY_MS
+$trip-duration: 3600ms; // TodoMascotComponent.TRIP_MS
+// Eye movements are quick jumps, not glides
+$saccade: 90ms ease-out;
+
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  // Arms never catch clicks; the body does (it belongs to the button).
+  pointer-events: none;
+}
+
+.rig,
+.hop,
+.spin,
+.breath {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.rig {
+  transform-origin: 50% 100%;
+}
+
+.hop {
+  transform-origin: 50% 100%;
+}
+
+.spin {
+  transform-origin: 50% 50%;
+}
+
+/* ---------- Body ---------- */
+.torso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  pointer-events: var(--mascot-hit, auto);
+  border-radius: var(--mascot-radius, var(--app-radius-xl));
+  background: linear-gradient(
+    135deg,
+    var(--p-primary-500),
+    var(--p-primary-600)
+  );
+  box-shadow: var(--mascot-shadow);
+  transition:
+    box-shadow var(--app-transition-base),
+    border-radius var(--app-transition-base);
+}
+
+.plus {
+  font-size: var(--app-text-xl);
+  transform: rotate(var(--mascot-plus-turn, 0deg));
+  transition: transform var(--app-transition-slow);
+}
+
+// With a face, the "+" is a small mark under the eyes
+:host(:not(.is-plain)) .plus {
+  font-size: 14cqw;
+  opacity: 0.9;
+}
+
+/* ---------- Eyes ---------- */
+.eyes {
+  display: flex;
+  gap: 3cqw;
+  margin-top: 4cqw;
+}
+
+// The eyeball: everything inside is clipped to it
+.eye {
+  position: relative;
+  display: block;
+  width: 40cqw;
+  height: 44cqw;
+  overflow: hidden;
+  border-radius: 50%;
+  // White in the middle, greyer and a little pink towards the corners
+  background: radial-gradient(
+    ellipse 70% 70% at 50% 52%,
+    var(--p-surface-0) 35%,
+    var(--p-surface-100) 65%,
+    color-mix(in srgb, var(--p-surface-300) 75%, var(--p-red-200)) 100%
+  );
+  box-shadow:
+    // The socket: the body curves in around the eye
+    0 0 0 1.2cqw color-mix(in srgb, var(--p-primary-800) 45%, transparent),
+    0 1.6cqw 1.2cqw -0.4cqw
+      color-mix(in srgb, var(--p-primary-200) 45%, transparent),
+    // Roundness: the eyeball darkens towards its edge
+    inset 0 -1cqw 2cqw color-mix(
+        in srgb,
+        var(--p-surface-500) 35%,
+        transparent
+      );
+}
+
+.iris,
+.pupil,
+.glint,
+.lid {
+  position: absolute;
+  display: block;
+}
+
+// The only layer that follows the pointer
+.iris {
+  top: calc(50% - 13.5cqw);
+  left: calc(50% - 13.5cqw);
+  width: 27cqw;
+  height: 27cqw;
+  border-radius: 50%;
+  background:
+    // Limbal ring: the dark edge of the iris
+    radial-gradient(
+      circle closest-side,
+      transparent 68%,
+      color-mix(in srgb, var(--p-sky-950) 70%, transparent) 88%,
+      var(--p-sky-950) 100%
+    ),
+    // Central heterochromia: a warm ring around the pupil
+    radial-gradient(
+        circle closest-side,
+        var(--p-amber-600) 28%,
+        color-mix(in srgb, var(--p-amber-500) 55%, transparent) 40%,
+        transparent 56%
+      ),
+    // Fibres running out from the pupil
+    repeating-conic-gradient(
+        color-mix(in srgb, var(--p-sky-100) 45%, transparent) 0deg 5deg,
+        transparent 5deg 11deg,
+        color-mix(in srgb, var(--p-sky-950) 35%, transparent) 11deg 13deg,
+        transparent 13deg 18deg
+      ),
+    radial-gradient(
+      circle closest-side,
+      var(--p-sky-300),
+      var(--p-sky-500) 55%,
+      var(--p-sky-700) 100%
+    );
+  transform: translate(var(--look-x, 0px), var(--look-y, 0px))
+    rotate(var(--look-turn, 0deg)) scaleX(var(--look-squash, 1))
+    rotate(calc(-1 * var(--look-turn, 0deg)));
+  transition: transform $saccade;
+}
+
+.pupil {
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--p-surface-950) 80%,
+    color-mix(in srgb, var(--p-surface-950) 0%, transparent) 100%
+  );
+  scale: var(--mascot-pupil, 1);
+  // Pupils widen and narrow slowly
+  transition: scale 0.4s ease-out;
+}
+
+// Reflections stay where the light is while the iris moves under them; the
+// upper lid casts a shadow on the eyeball.
+.glint {
+  inset: 0;
+  background:
+    radial-gradient(
+      3cqw 3cqw at 66% 34%,
+      var(--p-surface-0) 55%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1.4cqw 1.4cqw at 40% 64%,
+      color-mix(in srgb, var(--p-surface-0) 75%, transparent) 45%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 55% 35% at 45% 22%,
+      color-mix(in srgb, var(--p-surface-0) 25%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--p-surface-950) 35%, transparent),
+      transparent 32%
+    );
+}
+
+// Eyelids in the body's colour, wider than the eye so their curve shows
+.lid {
+  top: 0;
+  left: -15%;
+  width: 130%;
+  height: 100%;
+
+  // Rests over the top of the eye, follows it when it looks up or down and
+  // closes to blink
+  &--upper {
+    border-radius: 0 0 50% 50% / 0 0 34% 34%;
+    background: linear-gradient(
+      to bottom,
+      var(--p-primary-400),
+      var(--p-primary-500) 75%,
+      var(--p-primary-600)
+    );
+    // The lash line
+    box-shadow: 0 0.8cqw 0
+      color-mix(in srgb, var(--p-primary-900) 70%, transparent);
+    transform: translateY(-84%);
+    translate: 0 calc(var(--look-y, 0px) * 0.45);
+    transition:
+      transform 0.12s ease-out,
+      translate $saccade;
+  }
+
+  // Out of sight until joy pushes it up into smiling eyes
+  &--lower {
+    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+    background: linear-gradient(
+      to bottom,
+      var(--p-primary-500),
+      var(--p-primary-600)
+    );
+    box-shadow: 0 -0.6cqw 0
+      color-mix(in srgb, var(--p-primary-900) 45%, transparent);
+    transform: translateY(100%);
+    transition: transform 0.15s ease-out;
+  }
+}
+
+/* ---------- Arms ---------- */
+.arm {
+  position: absolute;
+  top: 22px;
+  display: block;
+  width: 6px;
+  height: 22px;
+  border-radius: var(--app-radius-full);
+  background: var(--p-primary-600);
+  transform-origin: 50% 3px;
+
+  // Hand
+  &::after {
+    content: '';
+    position: absolute;
+    left: -1.5px;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--app-radius-full);
+    background: var(--p-primary-400);
+  }
+
+  &--left {
+    left: -4px;
+    transform: rotate(38deg);
+  }
+
+  &--right {
+    right: -4px;
+    transform: rotate(-38deg);
+  }
+}
+
+/* ============================================================
+   Idle: breathing and blinking, with a hop and a wave now and then
+   ============================================================ */
+// Only without reduced motion: these selectors outrank the reduced-motion
+// block at the end
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-state='idle']:not(.is-plain)) {
+    .rig {
+      animation: mascot-antic-hop 14s ease-in-out infinite;
+    }
+
+    .breath {
+      animation: mascot-breathe 4s ease-in-out infinite;
+    }
+
+    .lid--upper {
+      animation: mascot-blink 6s linear infinite;
+    }
+
+    .arm--right {
+      animation: mascot-antic-wave 14s ease-in-out infinite;
+    }
+
+    .rig,
+    .breath,
+    .lid--upper,
+    .arm--right {
+      animation-play-state: var(--mascot-play, running);
+    }
+  }
+}
+
+/* ============================================================
+   Guide on the task form: points at the title field (and pokes it)
+   ============================================================ */
+// --point-turn comes from TodoMascotComponent. Stretched out, so it reads as
+// pointing rather than hanging.
+:host(.is-guide) .arm--left {
+  height: 32px;
+  transform: rotate(var(--point-turn, 38deg));
+  transition: transform 0.3s $spring;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.is-guide[data-state='idle']) .arm--left {
+    animation: mascot-poke 2.6s ease-in-out infinite;
+    animation-play-state: var(--mascot-play, running);
+  }
+}
+
+// Two pokes along the arm, then a rest
+@keyframes mascot-poke {
+  0%,
+  30%,
+  100% {
+    transform: rotate(var(--point-turn, 38deg));
+  }
+
+  7%,
+  21% {
+    transform: rotate(var(--point-turn, 38deg)) translateY(5px);
+  }
+
+  14% {
+    transform: rotate(var(--point-turn, 38deg)) translateY(1px);
+  }
+}
+
+/* ============================================================
+   Joy: crouch, jump, arms up, smiling eyes
+   ============================================================ */
+:host([data-state='joy']) {
+  // Beaming at the user, whatever the pointer does
+  .iris {
+    transform: translateY(-3cqw);
+  }
+
+  .lid--upper {
+    translate: none;
+  }
+
+  .lid--lower {
+    transform: translateY(56%);
+  }
+
+  .pupil {
+    scale: 1.3;
+  }
+
+  .rig {
+    animation: mascot-jump $joy-duration ease-in-out;
+  }
+
+  .arm--left {
+    animation: mascot-cheer-left $joy-duration $spring;
+  }
+
+  .arm--right {
+    animation: mascot-cheer-right $joy-duration $spring;
+  }
+}
+
+/* ============================================================
+   Trip and jump: flying across the screen
+   ============================================================ */
+// The popover only lifts the drawing out of the clipping list column (and
+// above the dialog's mask); undo the browser's popover box and pin it where
+// it lands (see #pin).
+:host([popover]) {
+  position: fixed;
+  inset: auto;
+  left: var(--pin-left);
+  top: var(--pin-top);
+  width: var(--pin-width);
+  height: var(--pin-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
+// Waiting for jumpIn()
+:host([data-state='away']) {
+  opacity: 0;
+}
+
+:host([data-state='trip']),
+:host([data-state='jump']) {
+  // A flying body must not swallow clicks meant for the page
+  .torso {
+    pointer-events: none;
+  }
+
+  // Wide eyes, small pupils: wheee
+  .lid--upper {
+    transform: translateY(-96%);
+  }
+
+  .pupil {
+    scale: 0.75;
+  }
+
+  // Arms stretched out while flying
+  .arm--left {
+    transform: rotate(110deg);
+  }
+
+  .arm--right {
+    transform: rotate(-110deg);
+  }
+}
+
+// The jump's path is drawn by TodoMascotComponent.jumpIn (Web Animations)
+:host([data-state='trip']) {
+  .rig {
+    animation: mascot-trip-travel $trip-duration linear;
+  }
+
+  .hop {
+    animation: mascot-trip-hop $trip-duration linear;
+  }
+
+  .spin {
+    animation: mascot-trip-spin $trip-duration linear;
+  }
+}
+
+// 0-6% crouch, 6-66% three somersaults to the left, 66-72% out of sight,
+// 72-92% back in from the right with a last one, 92-100% landing.
+@keyframes mascot-trip-travel {
+  0%,
+  6% {
+    transform: none;
+  }
+
+  // Holds off the left edge, then jumps to the right one without crossing
+  66% {
+    transform: translateX(var(--trip-exit));
+    animation-timing-function: step-end;
+  }
+
+  72% {
+    transform: translateX(var(--trip-entry));
+  }
+
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+// Ballistic arcs: slowing on the way up, speeding up on the way down
+@keyframes mascot-trip-hop {
+  0% {
+    transform: none;
+  }
+
+  6% {
+    transform: scale(1.1, 0.88);
+    animation-timing-function: ease-out;
+  }
+
+  16%,
+  36%,
+  56% {
+    transform: translateY(-44px);
+    animation-timing-function: ease-in;
+  }
+
+  26%,
+  46% {
+    transform: scale(1.06, 0.93);
+    animation-timing-function: ease-out;
+  }
+
+  66% {
+    transform: none;
+  }
+
+  72% {
+    transform: translateY(-28px);
+    animation-timing-function: ease-out;
+  }
+
+  81% {
+    transform: translateY(-64px);
+    animation-timing-function: ease-in;
+  }
+
+  92% {
+    transform: scale(1.14, 0.82);
+    animation-timing-function: ease-out;
+  }
+
+  96% {
+    transform: translateY(-6px) scale(0.96, 1.05);
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// Negative: rolling towards the left
+@keyframes mascot-trip-spin {
+  0%,
+  6% {
+    transform: rotate(0deg);
+  }
+
+  66%,
+  72% {
+    transform: rotate(-1080deg);
+  }
+
+  92%,
+  100% {
+    transform: rotate(-1440deg);
+  }
+}
+
+@keyframes mascot-breathe {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+// A real blink: shuts in ~60 ms, opens in ~150 ms. One in the middle of the
+// loop, a double one at its end.
+@keyframes mascot-blink {
+  0%,
+  44%,
+  48.5%,
+  91%,
+  94.5%,
+  95.5%,
+  99%,
+  100% {
+    transform: translateY(-84%);
+  }
+
+  45%,
+  92%,
+  96.5% {
+    transform: translateY(0);
+  }
+}
+
+// The last 8% of 14 s: about a second of mischief
+@keyframes mascot-antic-hop {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+
+  92% {
+    transform: scale(1.05, 0.93);
+  }
+
+  95% {
+    transform: translateY(-8px) scale(0.97, 1.04);
+  }
+
+  98% {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@keyframes mascot-antic-wave {
+  0%,
+  90%,
+  100% {
+    transform: rotate(-38deg);
+  }
+
+  92%,
+  96% {
+    transform: rotate(-145deg);
+  }
+
+  94%,
+  98% {
+    transform: rotate(-110deg);
+  }
+}
+
+@keyframes mascot-jump {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: scale(1.08, 0.9);
+  }
+
+  50% {
+    transform: translateY(-18px) scale(0.95, 1.06);
+  }
+
+  80% {
+    transform: scale(1.06, 0.93);
+  }
+}
+
+@keyframes mascot-cheer-left {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+
+  35%,
+  75% {
+    transform: rotate(150deg);
+  }
+}
+
+@keyframes mascot-cheer-right {
+  0%,
+  100% {
+    transform: rotate(-38deg);
+  }
+
+  35%,
+  75% {
+    transform: rotate(-150deg);
+  }
+}
+
+@keyframes mascot-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// No movement (the eyes don't follow the pointer either); joy only fades in
+// the smiling eyes
+@media (prefers-reduced-motion: reduce) {
+  :host([data-state]) {
+    .rig,
+    .hop,
+    .spin,
+    .breath,
+    .lid,
+    .arm {
+      animation: none;
+    }
+
+    .plus,
+    .iris,
+    .pupil,
+    .lid,
+    .arm {
+      transition: none;
+    }
+
+    .lid--lower {
+      transform: translateY(56%);
+      opacity: 0;
+    }
+  }
+
+  :host([data-state='joy']) .lid--lower {
+    opacity: 1;
+    animation: mascot-fade var(--app-transition-base);
+  }
+}

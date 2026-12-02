@@ -75,10 +75,13 @@ export class UserMenu {
   readonly installApp: Locator;
   /** In the settings panel; shown only in the installed app with the App Badging API. */
   readonly appBadge: Locator;
+  /** In the settings panel. */
+  readonly mascot: Locator;
 
   constructor(readonly page: Page) {
     this.installApp = page.getByRole('button', { name: 'Install app' });
     this.appBadge = page.getByRole('switch', { name: 'App icon badge' });
+    this.mascot = page.getByRole('switch', { name: 'Mascot' });
   }
 
   async open(email: string): Promise<void> {
