@@ -40,8 +40,7 @@ test('the mascot celebrates a completed task', async ({ page }) => {
   await expect(todos.mascot()).toHaveAttribute('data-state', 'joy');
   await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
 
-  // Reopening a task is nothing to celebrate, and neither is the button
-  // coming back after the dialog closes.
+  // The button coming back after the dialog closes doesn't celebrate again.
   await todos.toggle('Water the plants');
   await todos.add('Another task');
   await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');

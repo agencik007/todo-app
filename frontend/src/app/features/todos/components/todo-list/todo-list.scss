@@ -723,7 +723,9 @@
     width: 52px;
     height: 52px;
 
+    // Further in, so the waving hand stays on the screen
     &--mascot {
+      right: calc(var(--app-space-4) + 12px);
       bottom: calc(var(--app-space-4) + 12px);
     }
   }
