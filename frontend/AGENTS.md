@@ -8,7 +8,7 @@
 
 Angular 22 with PrimeNG UI and signal-based stores (`@ngrx/signals`, `AuthStore`, `TodoStore`).
 
-PrimeNG 22 is commercial software with a free Community License and needs a license key: `environment.primeUiLicense`, filled from `PRIMEUI_LICENSE` — the build arg in production, `ng serve --define` in `make dev` (see the README). Never commit a key. Without one PrimeNG shows an "Invalid PrimeUI License" banner. Custom templates for PrimeNG components use template references (`<ng-template #header>`), not `pTemplate`, and selectors are kebab-case (`p-progress-spinner`, `p-confirm-dialog`).
+PrimeNG 22 is commercial software with a free Community License and needs a license key: `environment.primeUiLicense`, filled from `PRIMEUI_LICENSE` — the build arg in production, `ng serve --define` in `make dev` (see the README). Never commit a key. Without one PrimeNG shows an "Invalid PrimeUI License" banner. Custom templates for PrimeNG components use template references (`<ng-template #header>`), not `pTemplate`, and selectors are kebab-case (`p-progress-spinner`, `p-confirm-dialog`). `p-card`, `p-message`, `p-datepicker`, `p-toggleswitch` and `p-progress-spinner` have no `styleClass` input — use `class`. A static attribute a component doesn't declare is ignored without a build error, so check styling in the browser.
 
 ---
 

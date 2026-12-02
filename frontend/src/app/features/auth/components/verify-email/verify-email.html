@@ -12,8 +12,8 @@
     @if (status() === 'loading') {
       <div class="flex flex-column align-items-center py-4">
         <p-progress-spinner
-          styleClass="w-3rem h-3rem mb-3"
           strokeWidth="4"
+          class="w-3rem h-3rem mb-3"
           animationDuration=".5s"
         >
         </p-progress-spinner>
@@ -48,8 +48,8 @@
         [heading]="message()"
       >
         <p-message
-          styleClass="w-full mb-4"
           severity="error"
+          class="w-full mb-4"
         >
           {{ errorDetail() }}
         </p-message>
