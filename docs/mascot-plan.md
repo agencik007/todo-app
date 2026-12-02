@@ -38,7 +38,7 @@ gets a head with eyes, arms and legs. Later it should jump, dance and remind abo
 
 ## Trip
 
-3.6 s, 30 s after the previous landing: crouch, three somersaults to the left until off screen,
+3.6 s, starting every 30 s: crouch, three somersaults to the left until off screen,
 back in from the right with a fourth one, landing on the button.
 
 - The list column clips its content, so for the trip the drawing is a `popover` in the browser's top

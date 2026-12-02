@@ -69,8 +69,8 @@ test('the mascot takes a trip across the screen every half minute', async ({
   // Sweeping the screen is exactly what reduced motion switches off
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.fastForward(30_000);
-  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
-  await expect(todos.mascot()).not.toHaveAttribute('popover');
+  // Read once: a retrying assertion would just wait for a trip to be over
+  expect(await todos.mascot().getAttribute('popover')).toBeNull();
 });
 
 test('the mascot can be turned off in the settings', async ({ page, loggedIn }) => {

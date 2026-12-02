@@ -36,8 +36,8 @@ export class TodoMascotComponent {
 
   /** Matches the length of the joy keyframes in the stylesheet. */
   static readonly JOY_MS = 700;
-  /** Rest between two trips across the screen, counted from the landing. */
-  static readonly TRIP_PAUSE_MS = 30_000;
+  /** From the start of one trip across the screen to the start of the next. */
+  static readonly TRIP_EVERY_MS = 30_000;
   /** Matches the length of the trip keyframes in the stylesheet. */
   static readonly TRIP_MS = 3600;
   /** How far past the screen edge it goes, so spinning limbs are gone too. */
@@ -102,7 +102,7 @@ export class TodoMascotComponent {
     );
   }
 
-  #scheduleTrip(): void {
+  #scheduleTrip(delay = TodoMascotComponent.TRIP_EVERY_MS): void {
     this.#clearTripTimer();
     this.#tripTimer = setTimeout(() => {
       if (this.#canTravel()) {
@@ -110,7 +110,7 @@ export class TodoMascotComponent {
       } else {
         this.#scheduleTrip();
       }
-    }, TodoMascotComponent.TRIP_PAUSE_MS);
+    }, delay);
   }
 
   #canTravel(): boolean {
@@ -158,7 +158,9 @@ export class TodoMascotComponent {
       this.#owesJoy = false;
       this.#celebrate();
     }
-    this.#scheduleTrip();
+    this.#scheduleTrip(
+      TodoMascotComponent.TRIP_EVERY_MS - TodoMascotComponent.TRIP_MS,
+    );
   }
 
   /** Back on the button, standing still. */
