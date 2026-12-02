@@ -1,6 +1,6 @@
 # Todo App - Full-Stack Application
 
-Todo App built with **Angular 21** + **Python FastAPI** + **PostgreSQL** using **Docker**.
+Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using **Docker**.
 
 ## ✅ Project Status - Fully Functional!
 
@@ -9,7 +9,7 @@ Todo App built with **Angular 21** + **Python FastAPI** + **PostgreSQL** using *
 ### ✅ Completed Features:
 
 - ✅ **FastAPI Backend** - REST API with full CRUD, PostgreSQL, Pydantic
-- ✅ **Angular 21 Frontend** - Signals, zoneless change detection, Control Flow, Standalone Components, SSR
+- ✅ **Angular 22 Frontend** - Signals, zoneless change detection, Control Flow, Standalone Components, SSR
 - ✅ **Installable PWA** - web app manifest + Angular service worker: an "Install app" item in the user menu (Chromium browsers), the app shell loads offline and users get a prompt to reload after each release. The installed app has a "New task" shortcut on its icon, an optional count of open tasks on the icon (setting in the user menu; App Badging API), a nav bar that replaces the title bar on desktop (Window Controls Overlay), screenshots in the install dialog and iOS launch screens
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and groups (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it). Groups, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
@@ -101,7 +101,7 @@ Emails are rendered from Jinja2 templates in `backend/templates/email/` (dark th
 
 ## 🎯 Project Description
 
-A simple Todo application for task management with full CRUD (Create, Read, Update, Delete) support. The backend written in FastAPI provides a REST API, while the frontend in Angular 21 offers a modern user interface. Data is stored in a PostgreSQL database.
+A simple Todo application for task management with full CRUD (Create, Read, Update, Delete) support. The backend written in FastAPI provides a REST API, while the frontend in Angular 22 offers a modern user interface. Data is stored in a PostgreSQL database.
 
 ### Features
 
@@ -135,7 +135,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 
 ### Frontend
 
-- **Angular 21** - frontend framework (standalone components, signals, zoneless change detection without zone.js, SSR)
+- **Angular 22** - frontend framework (standalone components, signals, zoneless change detection without zone.js, SSR)
 - **TypeScript** - programming language
 - **@ngrx/signals** - signal-based stores (`AuthStore`, `TodoStore`)
 - **RxJS** - reactive programming
@@ -166,7 +166,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 **Without Docker** (see [Installation](#-installation)):
 
 - **Python 3.12+** - [Download](https://www.python.org/downloads/)
-- **Node.js 20.19+ or 22.12+** (required by Angular 21) - [Download](https://nodejs.org/)
+- **Node.js 22.22+ or 24.13+** (required by Angular 22) - [Download](https://nodejs.org/)
 - **PostgreSQL** - [Download](https://www.postgresql.org/download/)
 
 ## 🚀 Installation
@@ -677,8 +677,9 @@ Set these in `docker/docker.prod.env` (same variables as `docker/docker.env.exam
 - `SECURE_COOKIES=True`.
 - `ALLOWED_HOSTS`, `CORS_ORIGINS` and `FRONTEND_URL` — the domain. For the native mobile apps also add `capacitor://localhost,https://localhost` to `CORS_ORIGINS`.
 - `FORWARDED_ALLOW_IPS` — the Docker network range (e.g. `172.16.0.0/12`), so rate limiting sees real client IPs. The proxy on the host reaches the container through the Docker bridge, so the backend sees it as a `172.x` address, not `127.0.0.1`: with the default, `X-Forwarded-For` is ignored and every client shares the proxy's rate limit.
-- `NG_ALLOWED_HOSTS` — the domain plus `localhost,127.0.0.1` (e.g. `todo.example.com,localhost,127.0.0.1`): the Angular SSR server only renders for those hostnames and answers 400 to any other `Host` / `X-Forwarded-Host`. Without it every page silently falls back to client-side rendering, which Angular will turn into a 400 in a future version.
-- `NG_TRUST_PROXY_HEADERS` (default `x-forwarded-host,x-forwarded-proto,x-forwarded-for`) — the `X-Forwarded-*` headers the proxy may send; any other one also makes SSR fall back to client-side rendering.
+- `NG_ALLOWED_HOSTS` — the domain plus `localhost,127.0.0.1` (e.g. `todo.example.com,localhost,127.0.0.1`): the Angular SSR server only renders for those hostnames and answers 400 to any other `Host` / `X-Forwarded-Host`. Required in production: since Angular 22 an empty list means a 400 for every request, so the compose default is `localhost,127.0.0.1` (enough for the healthcheck, not for a public domain).
+- `NG_TRUST_PROXY_HEADERS` (default `x-forwarded-host,x-forwarded-proto,x-forwarded-for`) — the `X-Forwarded-*` headers the proxy may send; Angular ignores any other one and logs a warning.
+- `PRIMEUI_LICENSE` — the PrimeNG 22 license key (free Community License for individuals, non-commercial and small projects: https://primeui.dev/licenses), baked into the frontend image at build time (`PRIMEUI_LICENSE` build arg; the deploy workflow reads the `PRIMEUI_LICENSE` repository variable). It is verified offline in the browser; without it every user sees an "Invalid PrimeUI License" banner. Renew it when it expires. For `make dev`, set the same variable in `docker/docker.env`.
 - `USE_MAILHOG=false` (also the default) and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` — a real SMTP server for verification, password-reset and task reminder emails.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`, a `mailto:` address) — enable browser push notifications for task reminders; leave them empty to switch push off. Generate a pair once with `docker exec todo-backend python -m scripts.generate_vapid_keys` and keep it: a new pair invalidates every browser subscription.
 - `REMINDER_WORKER_ENABLED` (default `true`) — set to `false` to make the `reminder-worker` service idle without sending reminders.

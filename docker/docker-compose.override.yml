@@ -48,7 +48,11 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
-    command: npx ng serve --host 0.0.0.0 --poll 1000
+    # --define hands the PrimeNG license key to environment.ts, so it never
+    # lands in a tracked file.
+    command: >
+      npx ng serve --host 0.0.0.0 --poll 1000
+      --define "PRIMEUI_LICENSE='${PRIMEUI_LICENSE:-}'"
     # ng serve listens on IPv4 only, while `localhost` in Alpine resolves to
     # ::1 first, so the base healthcheck gets "connection refused" here.
     healthcheck:

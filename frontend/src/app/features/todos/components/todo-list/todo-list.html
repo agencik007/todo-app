@@ -494,7 +494,7 @@
         (visibleChange)="onVisibleChange($event)"
         (onHide)="onDialogHide()"
       >
-        <ng-template pTemplate="header">
+        <ng-template #header>
           <span class="p-dialog-title">
             {{ (editingTodo() ? 'TODOS.FORM.TITLE_EDIT' : 'TODOS.FORM.TITLE_ADD') | translate }}
           </span>
@@ -521,7 +521,7 @@
       </p-dialog>
 
       <!-- Confirm Delete Dialog -->
-      <p-confirmDialog />
+      <p-confirm-dialog />
     </div>
   </div>
 }

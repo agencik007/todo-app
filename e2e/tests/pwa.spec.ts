@@ -462,9 +462,11 @@ for (const viewport of [
     expect(await maskCovers(page, offlineBanner)).toBe(true);
     await expect(todos.dialog.getByRole('button', { name: 'Close' })).toBeVisible();
     await todos.dialog.locator('#group').click();
-    const option = page.getByRole('option').first();
-    await expect(option).toBeVisible();
-    expect(await isOnTop(page, option)).toBe(true);
+    // The test user has no groups, so the overlay holds only PrimeNG's "No
+    // results found" text; the listbox is what is always there.
+    const options = page.getByRole('listbox', { name: 'Option List' });
+    await expect(options).toBeVisible();
+    expect(await isOnTop(page, options)).toBe(true);
   });
 }
 

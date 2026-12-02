@@ -1,6 +1,6 @@
 # edit-forms
 
-Globally edit all user forms in the project according to the Angular Style Guide and Signal Forms API (experimental, Angular 21+).
+Globally edit all user forms in the project according to the Angular Style Guide and Signal Forms API (stable since Angular 22).
 
 ---
 
@@ -40,7 +40,7 @@ Globally edit all user forms in the project according to the Angular Style Guide
 
 ---
 
-## Signal Forms API (experimental, Angular 21+)
+## Signal Forms API (stable since Angular 22)
 
 ### Installation / imports
 ```typescript

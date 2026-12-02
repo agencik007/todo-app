@@ -13,8 +13,8 @@
 >
   <!-- Template for the selected item -->
   <ng-template
-    pTemplate="selectedItem"
     let-selectedOption
+    #selectedItem
   >
     @if (selectedOption) {
       <div class="flex align-items-center justify-content-center h-full w-full">
@@ -28,8 +28,8 @@
 
   <!-- Template for the options list -->
   <ng-template
-    pTemplate="item"
     let-option
+    #item
   >
     <div class="flex align-items-center gap-3">
       <i

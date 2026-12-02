@@ -6,7 +6,9 @@
 
 ## Framework
 
-Angular 21 with PrimeNG UI and signal-based stores (`@ngrx/signals`, `AuthStore`, `TodoStore`).
+Angular 22 with PrimeNG UI and signal-based stores (`@ngrx/signals`, `AuthStore`, `TodoStore`).
+
+PrimeNG 22 is commercial software with a free Community License and needs a license key: `environment.primeUiLicense`, filled from `PRIMEUI_LICENSE` — the build arg in production, `ng serve --define` in `make dev` (see the README). Never commit a key. Without one PrimeNG shows an "Invalid PrimeUI License" banner. Custom templates for PrimeNG components use template references (`<ng-template #header>`), not `pTemplate`, and selectors are kebab-case (`p-progress-spinner`, `p-confirm-dialog`).
 
 ---
 
@@ -203,7 +205,7 @@ Use `catchError` and `handleError`. Toasts are handled by `notificationIntercept
 
 ## Forms
 
-All forms use the **Signal Forms API** (`@angular/forms/signals`, experimental in Angular 21) — do not add `ReactiveFormsModule` or template-driven forms. Follow the existing forms (e.g. `features/auth/components/login/`) and the rules in `.claude/commands/edit-forms.md`; the slash command `/edit-forms` re-applies that style across all forms.
+All forms use the **Signal Forms API** (`@angular/forms/signals`, stable since Angular 22) — do not add `ReactiveFormsModule` or template-driven forms. Follow the existing forms (e.g. `features/auth/components/login/`) and the rules in `.claude/commands/edit-forms.md`; the slash command `/edit-forms` re-applies that style across all forms.
 
 Exception: PrimeNG form components (`p-select` and others built on its `BaseInput`) can't take `[formField]` yet — their string `pattern` input clashes with the `RegExp[]` Signal Forms binds, and the build fails. Bind them with `[ngModel]` + an `on…Change` method that updates the form model, as `features/todos/components/todo-form/` does.
 

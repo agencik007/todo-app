@@ -30,6 +30,11 @@ ARG API_URL=http://localhost:8000
 RUN sed -i "s|apiUrl: '.*'|apiUrl: '${API_URL}'|" src/environments/environment.prod.ts \
   && grep -qF "apiUrl: '${API_URL}'" src/environments/environment.prod.ts
 
+# PrimeNG 22 license key, baked into the production bundle (the browser verifies
+# it offline). Empty = PrimeNG shows an "Invalid PrimeUI License" banner.
+ARG PRIMEUI_LICENSE=
+RUN sed -i "s|primeUiLicense: '.*'|primeUiLicense: '${PRIMEUI_LICENSE}'|" src/environments/environment.prod.ts   && grep -qF "primeUiLicense: '${PRIMEUI_LICENSE}'" src/environments/environment.prod.ts
+
 RUN npm run build
 
 

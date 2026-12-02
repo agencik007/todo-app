@@ -327,7 +327,7 @@
     [closeAriaLabel]="'COMMON.CLOSE' | translate"
     (visibleChange)="isPreviewVisible.set($event)"
   >
-    <ng-template pTemplate="header">
+    <ng-template #header>
       <span class="p-dialog-title">{{ 'NAV.PROFILE' | translate }}</span>
     </ng-template>
 

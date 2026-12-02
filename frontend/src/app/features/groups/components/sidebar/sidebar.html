@@ -411,7 +411,7 @@
   [closeAriaLabel]="'COMMON.CLOSE' | translate"
   (visibleChange)="!$event && hideDialog()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <span class="p-dialog-title">{{ dialogTitle() | translate }}</span>
     <div class="dialog-header-actions">
       <p-button
@@ -435,4 +435,4 @@
 </p-dialog>
 
 <!-- Delete Confirmation Dialog -->
-<p-confirmDialog />
+<p-confirm-dialog />

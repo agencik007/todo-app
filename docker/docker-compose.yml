@@ -187,18 +187,18 @@ services:
         # Set it to the public origin (e.g. https://todo.example.com) when the app
         # sits behind a reverse proxy that routes the API paths to the backend.
         API_URL: ${API_URL:-http://localhost:8000}
+        # PrimeNG 22 license key (https://primeui.dev/licenses), baked into the bundle.
+        PRIMEUI_LICENSE: ${PRIMEUI_LICENSE:-}
     container_name: todo-frontend
     restart: unless-stopped
     environment:
-      # Hostnames the SSR server renders for (Angular rejects any other Host /
-      # X-Forwarded-Host with 400 once this is set). Empty = no check, but Angular
-      # then falls back to client-side rendering for every request and warns that
-      # this becomes a 400 in a future version. Production: the public domain plus
-      # localhost for the healthcheck, e.g. todo.example.com,localhost,127.0.0.1
-      - NG_ALLOWED_HOSTS=${NG_ALLOWED_HOSTS:-}
-      # X-Forwarded-* headers a reverse proxy may send. Any other X-Forwarded-*
-      # header (e.g. X-Forwarded-For from Caddy/nginx) makes SSR fall back to
-      # client-side rendering.
+      # Hostnames the SSR server accepts. Angular 22 answers 400 to any other
+      # Host / X-Forwarded-Host (and to every request when this is empty), so the
+      # default keeps localhost for the healthcheck. Production: the public domain
+      # plus localhost, e.g. todo.example.com,localhost,127.0.0.1
+      - NG_ALLOWED_HOSTS=${NG_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # X-Forwarded-* headers a reverse proxy may send. Angular ignores any other
+      # X-Forwarded-* header (e.g. X-Forwarded-Port) and logs a warning.
       - NG_TRUST_PROXY_HEADERS=${NG_TRUST_PROXY_HEADERS:-x-forwarded-host,x-forwarded-proto,x-forwarded-for}
     ports:
       # Loopback only: the reverse proxy on the host reaches it at 127.0.0.1:4200.
