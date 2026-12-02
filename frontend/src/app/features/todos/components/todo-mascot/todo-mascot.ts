@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterNextRender,
   effect,
   inject,
   input,
@@ -9,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 
-export type MascotState = 'idle' | 'joy';
+export type MascotState = 'idle' | 'joy' | 'trip';
 
 /**
  * The character drawn on the "Add task" button: the button is its belly, with
@@ -30,9 +32,16 @@ export type MascotState = 'idle' | 'joy';
 })
 export class TodoMascotComponent {
   readonly #destroyRef = inject(DestroyRef);
+  readonly #host: HTMLElement = inject(ElementRef).nativeElement;
 
   /** Matches the length of the joy keyframes in the stylesheet. */
   static readonly JOY_MS = 700;
+  /** Rest between two trips across the screen, counted from the landing. */
+  static readonly TRIP_PAUSE_MS = 30_000;
+  /** Matches the length of the trip keyframes in the stylesheet. */
+  static readonly TRIP_MS = 3600;
+  /** How far past the screen edge it goes, so spinning limbs are gone too. */
+  static readonly OFFSCREEN_PX = 48;
 
   /** Every change after creation makes the mascot celebrate. */
   readonly celebrationTick = input.required<number>();
@@ -48,7 +57,11 @@ export class TodoMascotComponent {
    * closes and must not celebrate the same task again.
    */
   #seenTick: number | null = null;
+  /** A task was completed during a trip: celebrate once it is back. */
+  #owesJoy = false;
+  /** Ends the current joy or trip. */
   #timer: ReturnType<typeof setTimeout> | null = null;
+  #tripTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     effect(() => {
@@ -56,10 +69,27 @@ export class TodoMascotComponent {
       const changed = this.#seenTick !== null && tick !== this.#seenTick;
       this.#seenTick = tick;
       if (changed && untracked(this.enabled)) {
-        untracked(() => this.#celebrate());
+        untracked(() => this.#onTaskCompleted());
       }
     });
-    this.#destroyRef.onDestroy(() => this.#clearTimer());
+    effect(() => {
+      if (!this.enabled()) {
+        untracked(() => this.#stop());
+      }
+    });
+    afterNextRender(() => this.#scheduleTrip());
+    this.#destroyRef.onDestroy(() => {
+      this.#clearTimer();
+      this.#clearTripTimer();
+    });
+  }
+
+  #onTaskCompleted(): void {
+    if (this.state() === 'trip') {
+      this.#owesJoy = true;
+    } else {
+      this.#celebrate();
+    }
   }
 
   #celebrate(): void {
@@ -70,6 +100,80 @@ export class TodoMascotComponent {
       () => this.state.set('idle'),
       TodoMascotComponent.JOY_MS,
     );
+  }
+
+  #scheduleTrip(): void {
+    this.#clearTripTimer();
+    this.#tripTimer = setTimeout(() => {
+      if (this.#canTravel()) {
+        this.#startTrip();
+      } else {
+        this.#scheduleTrip();
+      }
+    }, TodoMascotComponent.TRIP_PAUSE_MS);
+  }
+
+  #canTravel(): boolean {
+    return (
+      this.enabled() &&
+      this.state() === 'idle' &&
+      !document.hidden &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !this.#host.closest('button')?.disabled &&
+      // The top layer would put it above an open dialog
+      !document.querySelector('.p-dialog-mask, .p-overlay-mask') &&
+      typeof this.#host.showPopover === 'function'
+    );
+  }
+
+  /**
+   * The list column clips its content, so for the trip the drawing moves to
+   * the browser's top layer (as a popover), pinned where the button is.
+   */
+  #startTrip(): void {
+    const rect = this.#host.getBoundingClientRect();
+    const margin = TodoMascotComponent.OFFSCREEN_PX;
+    const width = document.documentElement.clientWidth;
+    const vars = {
+      '--trip-left': rect.left,
+      '--trip-top': rect.top,
+      '--trip-width': rect.width,
+      '--trip-height': rect.height,
+      '--trip-exit': -(rect.right + margin),
+      '--trip-entry': width - rect.left + margin,
+    };
+    for (const [name, px] of Object.entries(vars)) {
+      this.#host.style.setProperty(name, `${px}px`);
+    }
+    this.#host.setAttribute('popover', 'manual');
+    this.#host.showPopover();
+
+    this.state.set('trip');
+    this.#timer = setTimeout(() => this.#land(), TodoMascotComponent.TRIP_MS);
+  }
+
+  #land(): void {
+    this.#stop();
+    if (this.#owesJoy) {
+      this.#owesJoy = false;
+      this.#celebrate();
+    }
+    this.#scheduleTrip();
+  }
+
+  /** Back on the button, standing still. */
+  #stop(): void {
+    this.#clearTimer();
+    // Removing the attribute also closes the popover
+    this.#host.removeAttribute('popover');
+    this.state.set('idle');
+  }
+
+  #clearTripTimer(): void {
+    if (this.#tripTimer !== null) {
+      clearTimeout(this.#tripTimer);
+      this.#tripTimer = null;
+    }
   }
 
   #clearTimer(): void {

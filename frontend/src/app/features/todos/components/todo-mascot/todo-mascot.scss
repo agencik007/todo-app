@@ -1,4 +1,5 @@
 // The mascot fills its parent button (the belly); head, arms and legs stick out.
+// (For a trip across the screen it is pinned over the button instead.)
 // The parent steers it with:
 //   --mascot-radius, --mascot-shadow, --mascot-plus-turn  (hover, focus)
 //   --mascot-play, --mascot-hit                           (still and click-through
@@ -8,6 +9,7 @@
 
 $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
+$trip-duration: 3600ms; // TodoMascotComponent.TRIP_MS
 
 :host {
   position: absolute;
@@ -18,6 +20,8 @@ $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
 }
 
 .rig,
+.hop,
+.spin,
 .breath {
   position: absolute;
   inset: 0;
@@ -26,6 +30,14 @@ $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
 
 .rig {
   transform-origin: 50% 100%;
+}
+
+.hop {
+  transform-origin: 50% 120%; // the feet
+}
+
+.spin {
+  transform-origin: 50% 37%; // middle of the figure, head to feet
 }
 
 /* ---------- Belly ---------- */
@@ -290,6 +302,150 @@ $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
   }
 }
 
+/* ============================================================
+   Trip: somersaults off the left edge, back in from the right
+   ============================================================ */
+// The popover only lifts the drawing out of the clipping list column; undo the
+// browser's popover box and pin it over the button (see #startTrip).
+:host([popover]) {
+  position: fixed;
+  inset: auto;
+  left: var(--trip-left);
+  top: var(--trip-top);
+  width: var(--trip-width);
+  height: var(--trip-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
+:host([data-state='trip']) {
+  // A flying belly must not swallow clicks meant for the list
+  .torso,
+  .head {
+    pointer-events: none;
+  }
+
+  .rig {
+    animation: mascot-trip-travel $trip-duration linear;
+  }
+
+  .hop {
+    animation: mascot-trip-hop $trip-duration linear;
+  }
+
+  .spin {
+    animation: mascot-trip-spin $trip-duration linear;
+  }
+
+  // Arms stretched out while flying
+  .arm--left {
+    transform: rotate(110deg);
+  }
+
+  .arm--right {
+    transform: rotate(-110deg);
+  }
+}
+
+// 0-6% crouch, 6-66% three somersaults to the left, 66-72% out of sight,
+// 72-92% back in from the right with a last one, 92-100% landing.
+@keyframes mascot-trip-travel {
+  0%,
+  6% {
+    transform: none;
+  }
+
+  // Holds off the left edge, then jumps to the right one without crossing
+  66% {
+    transform: translateX(var(--trip-exit));
+    animation-timing-function: step-end;
+  }
+
+  72% {
+    transform: translateX(var(--trip-entry));
+  }
+
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+// Ballistic arcs: slowing on the way up, speeding up on the way down
+@keyframes mascot-trip-hop {
+  0% {
+    transform: none;
+  }
+
+  6% {
+    transform: scale(1.1, 0.88);
+    animation-timing-function: ease-out;
+  }
+
+  16%,
+  36%,
+  56% {
+    transform: translateY(-44px);
+    animation-timing-function: ease-in;
+  }
+
+  26%,
+  46% {
+    transform: scale(1.06, 0.93);
+    animation-timing-function: ease-out;
+  }
+
+  66% {
+    transform: none;
+  }
+
+  72% {
+    transform: translateY(-28px);
+    animation-timing-function: ease-out;
+  }
+
+  81% {
+    transform: translateY(-64px);
+    animation-timing-function: ease-in;
+  }
+
+  92% {
+    transform: scale(1.14, 0.82);
+    animation-timing-function: ease-out;
+  }
+
+  96% {
+    transform: translateY(-6px) scale(0.96, 1.05);
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// Negative: rolling towards the left
+@keyframes mascot-trip-spin {
+  0%,
+  6% {
+    transform: rotate(0deg);
+  }
+
+  66%,
+  72% {
+    transform: rotate(-1080deg);
+  }
+
+  92%,
+  100% {
+    transform: rotate(-1440deg);
+  }
+}
+
 @keyframes mascot-breathe {
   50% {
     transform: translateY(-1.5px);
@@ -423,6 +579,8 @@ $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
 @media (prefers-reduced-motion: reduce) {
   :host([data-state]) {
     .rig,
+    .hop,
+    .spin,
     .breath,
     .eyes,
     .arm,
