@@ -95,7 +95,9 @@ jobs:
           tags: ${{ env.FRONTEND_IMAGE }}:${{ steps.sha.outputs.sha }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           # Baked into the bundle: the public origin the browser calls the API at.
-          build-args: API_URL=${{ vars.PUBLIC_URL }}
+          build-args: |
+            API_URL=${{ vars.PUBLIC_URL }}
+            PRIMEUI_LICENSE=${{ vars.PRIMEUI_LICENSE }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
 
