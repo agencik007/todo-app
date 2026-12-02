@@ -25,8 +25,8 @@
       </p>
 
       <p-message
-        styleClass="w-full text-left"
         severity="info"
+        class="w-full text-left"
       >
         {{ 'AUTH.CHECK_EMAIL.EXPIRE' | translate }}
       </p-message>
@@ -50,8 +50,8 @@
 
       @if (resendStatus() === 'success') {
         <p-message
-          styleClass="w-full text-left"
           severity="success"
+          class="w-full text-left"
         >
           {{ 'AUTH.CHECK_EMAIL.RESEND_SUCCESS' | translate }}
         </p-message>

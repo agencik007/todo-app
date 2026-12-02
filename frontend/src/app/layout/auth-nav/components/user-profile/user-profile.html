@@ -201,8 +201,8 @@
                   <span class="setting-hint">{{ 'NAV.APP_BADGE_HINT' | translate }}</span>
                 </span>
                 <p-toggleswitch
-                  styleClass="setting-switch"
                   inputId="app-badge-input"
+                  class="setting-switch"
                   ariaLabelledBy="app-badge-label"
                   [ngModel]="appBadgeEnabled()"
                   (ngModelChange)="onAppBadgeChange($event)"
@@ -238,8 +238,8 @@
                 }
               </span>
               <p-toggleswitch
-                styleClass="setting-switch"
                 inputId="push-input"
+                class="setting-switch"
                 ariaLabelledBy="push-label"
                 [pt]="{
                   input: {
@@ -272,8 +272,8 @@
                 >
               </span>
               <p-toggleswitch
-                styleClass="setting-switch"
                 inputId="email-reminders-input"
+                class="setting-switch"
                 ariaLabelledBy="email-reminders-label"
                 [pt]="{ input: { 'aria-describedby': 'email-reminders-hint' } }"
                 [ngModel]="emailRemindersChecked()"
@@ -295,8 +295,8 @@
                 <span class="setting-hint">{{ 'NAV.WEATHER_EFFECTS_HINT' | translate }}</span>
               </span>
               <p-toggleswitch
-                styleClass="setting-switch"
                 inputId="weather-effects-input"
+                class="setting-switch"
                 ariaLabelledBy="weather-effects-label"
                 [ngModel]="weatherEffectsEnabled()"
                 (ngModelChange)="onWeatherEffectsChange($event)"
