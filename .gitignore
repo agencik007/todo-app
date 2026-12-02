@@ -84,7 +84,7 @@ dist/
 .bazelrc.user
 
 # Production env with secrets — never commit!
-docker/docker.prod.env
+docker/docker.prod.env*
 docker/docker.env
 
 # Logs
