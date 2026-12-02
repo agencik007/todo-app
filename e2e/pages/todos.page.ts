@@ -24,6 +24,11 @@ export class TodosPage {
     return this.page.getByRole('button', { name: 'Add task' }).last();
   }
 
+  /** The character drawn on the "Add task" button (decorative, so no role). */
+  mascot(): Locator {
+    return this.page.locator('app-todo-mascot');
+  }
+
   filter(name: 'All' | 'To do' | 'Completed'): Locator {
     // Accessible name is the label plus the count, e.g. "To do 3".
     return this.page.getByRole('button', { name: new RegExp(`^${name} \\d+$`) });
