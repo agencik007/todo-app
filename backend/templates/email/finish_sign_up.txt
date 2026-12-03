@@ -1,0 +1,14 @@
+{% extends "base.txt" %}
+{% block content -%}
+{{ t.greeting }}
+
+{{ t.message }}
+
+{{ t.action_text }}
+
+{{ t.button_text }}: {{ action_url }}
+
+{{ t.expiry_text }}
+
+{{ t.ignore_text }}
+{%- endblock %}

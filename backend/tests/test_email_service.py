@@ -12,7 +12,7 @@ from models.user import User
 from services import email_service
 from services.email_service import TRANSLATIONS, format_hours, render_email
 
-TEMPLATES = ["email_verification", "password_reset", "reminder"]
+TEMPLATES = ["email_verification", "finish_sign_up", "password_reset", "reminder"]
 LANGUAGES = ["en", "pl"]
 ACTION_URL = "http://localhost:4200/reset-password/abc_DEF-123"
 

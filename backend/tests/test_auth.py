@@ -477,3 +477,163 @@ class TestAuthAPI:
         assert response.status_code == 403
         data = response.json()
         assert data["detail"]["messageCode"] == "AUTH_EMAIL_NOT_VERIFIED"
+
+
+class TestUnverifiedAccountRecovery:
+    """An unverified account must never become a dead end for its owner."""
+
+    @staticmethod
+    def _unverified_user(test_db: Session, verification_expires_at) -> User:
+        user = User(
+            email="squatted@example.com",
+            hashed_password=hash_password("attackerpass123"),
+            is_active=True,
+            is_verified=False,
+            language="en",
+            email_verification_token=hash_one_time_token("old_token"),
+            email_verification_expires_at=verification_expires_at,
+        )
+        test_db.add(user)
+        test_db.commit()
+        test_db.refresh(user)
+        return user
+
+    @staticmethod
+    def _capture_emails(monkeypatch) -> list[dict]:
+        from routes import auth as auth_routes
+
+        sent: list[dict] = []
+
+        def capture(kind):
+            def fake_send(to_email, token, expires_in_hours, language="en"):
+                sent.append(
+                    {"kind": kind, "to": to_email, "token": token, "language": language}
+                )
+                return True
+
+            return fake_send
+
+        for kind in ("verification", "finish_sign_up"):
+            monkeypatch.setattr(auth_routes, f"send_{kind}_email", capture(kind))
+        return sent
+
+    def test_register_over_expired_unverified_account_sends_finish_link(
+        self, client: TestClient, test_db: Session, monkeypatch
+    ):
+        """Registering again must not set a password without proof of the mailbox."""
+        from services.auth_service import verify_password
+
+        sent = self._capture_emails(monkeypatch)
+        user = self._unverified_user(test_db, datetime.now(UTC) - timedelta(minutes=1))
+
+        response = client.post(
+            "/auth/register",
+            json={
+                "email": "squatted@example.com",
+                "password": "ownerpass123",
+                "language": "pl",
+            },
+        )
+
+        assert response.status_code == 201
+        assert response.json()["id"] == user.id
+        assert not response.json()["isVerified"]
+        test_db.refresh(user)
+        assert verify_password("attackerpass123", user.hashed_password)
+        assert user.language == "en"
+        assert [(mail["kind"], mail["to"], mail["language"]) for mail in sent] == [
+            ("finish_sign_up", "squatted@example.com", "en")
+        ]
+
+        finished = client.post(
+            "/auth/reset-password",
+            json={"token": sent[0]["token"], "new_password": "chosenpass123"},
+        )
+
+        assert finished.status_code == 200
+        login = client.post(
+            "/auth/login",
+            json={"email": "squatted@example.com", "password": "chosenpass123"},
+        )
+        assert login.status_code == 200
+
+    def test_register_over_pending_unverified_account_is_rejected(
+        self, client: TestClient, test_db: Session, monkeypatch
+    ):
+        """While a link is still valid, nobody can replace the pending sign-up."""
+        sent = self._capture_emails(monkeypatch)
+        self._unverified_user(test_db, datetime.now(UTC) + timedelta(hours=1))
+
+        response = client.post(
+            "/auth/register",
+            json={"email": "squatted@example.com", "password": "ownerpass123"},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"]["messageCode"] == (
+            "AUTH_EMAIL_ALREADY_REGISTERED"
+        )
+        assert sent == []
+
+    def test_repeated_registration_does_not_resend_a_pending_finish_link(
+        self, client: TestClient, test_db: Session, monkeypatch
+    ):
+        """Registering again and again must not flood the mailbox."""
+        sent = self._capture_emails(monkeypatch)
+        user = self._unverified_user(test_db, None)
+        sign_up = {"email": "squatted@example.com", "password": "ownerpass123"}
+
+        first = client.post("/auth/register", json=sign_up)
+        second = client.post("/auth/register", json=sign_up)
+
+        assert first.status_code == second.status_code == 201
+        assert len(sent) == 1
+        test_db.refresh(user)
+        assert user.password_reset_token == hash_one_time_token(sent[0]["token"])
+
+        user.password_reset_expires_at = datetime.now(UTC) - timedelta(minutes=1)
+        test_db.commit()
+        client.post("/auth/register", json=sign_up)
+
+        assert len(sent) == 2
+
+    def test_register_over_unverified_account_without_link_sends_finish_link(
+        self, client: TestClient, test_db: Session, monkeypatch
+    ):
+        """An unverified account with no pending link counts as expired."""
+        sent = self._capture_emails(monkeypatch)
+        self._unverified_user(test_db, None)
+
+        response = client.post(
+            "/auth/register",
+            json={"email": "squatted@example.com", "password": "ownerpass123"},
+        )
+
+        assert response.status_code == 201
+        assert [mail["kind"] for mail in sent] == ["finish_sign_up"]
+
+    def test_reset_password_verifies_the_email(
+        self, client: TestClient, test_db: Session
+    ):
+        """A valid reset link proves the mailbox, so the account becomes usable."""
+        user = self._unverified_user(test_db, datetime.now(UTC) - timedelta(minutes=1))
+        user.password_reset_token = hash_one_time_token("reset_token")
+        user.password_reset_expires_at = datetime.now(UTC) + timedelta(hours=1)
+        test_db.commit()
+
+        response = client.post(
+            "/auth/reset-password",
+            json={"token": "reset_token", "new_password": "ownerpass123"},
+        )
+
+        assert response.status_code == 200
+        test_db.refresh(user)
+        assert user.is_verified
+        assert user.email_verification_token is None
+        assert user.email_verification_expires_at is None
+
+        login = client.post(
+            "/auth/login",
+            json={"email": "squatted@example.com", "password": "ownerpass123"},
+        )
+        assert login.status_code == 200

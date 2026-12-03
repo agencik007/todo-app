@@ -35,6 +35,7 @@ from services.auth_service import (
     rotate_refresh_token,
 )
 from services.email_service import (
+    send_finish_sign_up_email,
     send_password_reset_email,
     send_verification_email,
 )
@@ -60,6 +61,45 @@ SECURE_COOKIES = os.getenv("SECURE_COOKIES", "False").lower() == "true"
 def _create_verification_token() -> str:
     """Create a cryptographically secure verification token."""
     return secrets.token_urlsafe(32)
+
+
+def _is_abandoned_sign_up(user: User) -> bool:
+    """Whether an account is unverified and has no verification link still valid."""
+    expires_at = user.email_verification_expires_at
+    return not user.is_verified and (
+        expires_at is None or expires_at <= datetime.now(UTC)
+    )
+
+
+def _issue_password_reset_token(db: Session, user: User) -> str:
+    """Store a new password reset token for the user and return the raw value."""
+    raw_token = secrets.token_urlsafe(32)
+    user.password_reset_token = hash_one_time_token(raw_token)
+    user.password_reset_expires_at = datetime.now(UTC) + timedelta(
+        hours=PASSWORD_RESET_EXPIRY_HOURS
+    )
+    db.commit()
+    return raw_token
+
+
+def _send_finish_sign_up_link(db: Session, user: User) -> None:
+    """
+    Email an unverified account a link to set a password and verify itself.
+
+    Nothing is sent while an earlier link is still valid: registration allows
+    far more attempts than forgot-password, so it would otherwise flood the
+    mailbox and keep invalidating the link the owner is about to use.
+    """
+    expires_at = user.password_reset_expires_at
+    if expires_at is not None and expires_at > datetime.now(UTC):
+        return
+    token = _issue_password_reset_token(db, user)
+    try:
+        send_finish_sign_up_email(
+            user.email, token, PASSWORD_RESET_EXPIRY_HOURS, language=user.language
+        )
+    except Exception:
+        logger.exception("Error sending finish sign-up email")
 
 
 def _create_access_token(user: User) -> str:
@@ -115,13 +155,19 @@ def register(request: Request, user_data: UserCreate, db: Session = Depends(get_
     Raises:
         HTTPException: If email is already registered.
     """
-    # Check if user already exists
     existing_user = db.query(User).filter(User.email == user_data.email).first()
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=api_error(ApiMessages.AUTH_EMAIL_ALREADY_REGISTERED),
-        )
+    if existing_user is not None:
+        if not _is_abandoned_sign_up(existing_user):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error(ApiMessages.AUTH_EMAIL_ALREADY_REGISTERED),
+            )
+        # Nobody proved this mailbox and its link has expired. Refusing would
+        # lock the owner out for good, and storing the new password would let
+        # a stranger choose it, so only the mailbox gets a link to set one.
+        _send_finish_sign_up_link(db, existing_user)
+        existing_user.message = ApiMessages.AUTH_REGISTER_SUCCESS.value
+        return existing_user
 
     # Create new user with verification token
     verification_token = _create_verification_token()
@@ -356,13 +402,7 @@ def forgot_password(
     user = db.query(User).filter(User.email == reset_request.email).first()
 
     if user:
-        # Generate reset token with expiration
-        raw_reset_token = secrets.token_urlsafe(32)
-        user.password_reset_token = hash_one_time_token(raw_reset_token)
-        user.password_reset_expires_at = datetime.now(UTC) + timedelta(
-            hours=PASSWORD_RESET_EXPIRY_HOURS
-        )
-        db.commit()
+        raw_reset_token = _issue_password_reset_token(db, user)
 
         # Send reset email
         try:
@@ -419,6 +459,11 @@ def reset_password(
     user.hashed_password = hash_password(reset_data.new_password)
     user.password_reset_token = None
     user.password_reset_expires_at = None
+    # The reset link reached the mailbox, which proves the address too.
+    # Without this an unverified account whose link expired could never log in.
+    user.is_verified = True
+    user.email_verification_token = None
+    user.email_verification_expires_at = None
     db.commit()
 
     # Invalidate any existing sessions - a password reset should log out
