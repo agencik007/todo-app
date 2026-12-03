@@ -1,6 +1,25 @@
 // Minimal app-level styles
 // PrimeNG handles most styling through its theme
 
+// The dev-only test bars: bottom left corner, above the weather scene, so a
+// scene can be replayed while the previous one is still running.
+.dev-tools {
+  position: fixed;
+  bottom: calc(var(--app-space-3) + var(--app-safe-bottom));
+  left: calc(var(--app-space-3) + var(--app-safe-left));
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  // The gaps beside a narrower bar must not swallow clicks
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
 .app-update-toast {
   display: flex;
   flex: 1;

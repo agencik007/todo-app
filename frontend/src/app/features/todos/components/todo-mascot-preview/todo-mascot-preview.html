@@ -1,0 +1,58 @@
+<div
+  role="toolbar"
+  class="preview-bar"
+  [attr.aria-label]="'MASCOT_PREVIEW.TITLE' | translate"
+>
+  <button
+    type="button"
+    tooltipPosition="top"
+    size="lg"
+    aria-controls="mascot-preview-states"
+    appIconButton
+    [variant]="isOpen() ? 'primary' : 'ghost'"
+    [pTooltip]="'MASCOT_PREVIEW.TITLE' | translate"
+    [attr.aria-label]="'MASCOT_PREVIEW.TITLE' | translate"
+    [attr.aria-expanded]="isOpen()"
+    (click)="onToggleOpen()"
+  >
+    <i class="pi pi-face-smile"></i>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      id="mascot-preview-states"
+      class="preview-bar__states"
+    >
+      @for (item of items(); track item.action) {
+        <p-button
+          size="small"
+          severity="secondary"
+          [text]="true"
+          [label]="item.label | translate"
+          [disabled]="item.disabled"
+          (onClick)="onPlay(item.action, $event)"
+        />
+      }
+      <p-button
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        [label]="(enabled() ? 'MASCOT_PREVIEW.DISABLE' : 'MASCOT_PREVIEW.ENABLE') | translate"
+        (onClick)="onToggleEnabled()"
+      />
+
+      <p class="preview-bar__status">
+        @if (state(); as current) {
+          {{ 'MASCOT_PREVIEW.STATE' | translate }}
+          <code>{{ enabled() ? current : 'plain' }}</code>
+        } @else {
+          {{ 'MASCOT_PREVIEW.MISSING' | translate }}
+          <a routerLink="/todos">{{ 'MASCOT_PREVIEW.GO_TO_LIST' | translate }}</a>
+        }
+        @if (reducedMotion()) {
+          <span>{{ 'MASCOT_PREVIEW.REDUCED_MOTION' | translate }}</span>
+        }
+      </p>
+    </div>
+  }
+</div>

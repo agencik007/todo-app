@@ -1,0 +1,33 @@
+// Stacked above the weather bar by App's .dev-tools. Narrow enough on phones to
+// leave the "Add task" button free.
+.preview-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--app-space-1);
+  max-width: min(34rem, calc(100vw - 6rem));
+  padding: var(--app-space-1);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--app-radius-lg);
+  background: var(--p-content-background);
+  box-shadow: var(--app-shadow-md);
+}
+
+.preview-bar__states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding-left: var(--app-space-1);
+  border-left: 1px solid var(--p-content-border-color);
+}
+
+.preview-bar__status {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin: 0;
+  padding: 0 var(--app-space-2);
+  color: var(--p-text-muted-color);
+  font-size: var(--app-text-sm);
+}

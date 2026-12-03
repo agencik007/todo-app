@@ -1,12 +1,3 @@
-// Bottom left corner, above the weather scene, so a scene can be replayed
-// while the previous one is still running.
-:host {
-  position: fixed;
-  bottom: calc(var(--app-space-3) + var(--app-safe-bottom));
-  left: calc(var(--app-space-3) + var(--app-safe-left));
-  z-index: 1001;
-}
-
 .preview-bar,
 .preview-bar__scenes {
   display: flex;

@@ -419,6 +419,23 @@
       "DELETE_CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć grupę \"{{name}}\"? Zadania z tej grupy staną się niezgrupowane."
     }
   },
+  "MASCOT_PREVIEW": {
+    "TITLE": "Podgląd maskotki",
+    "STATE": "Stan:",
+    "IDLE": "Spoczynek",
+    "BLINK": "Mrugnięcie",
+    "ANTIC": "Psikus",
+    "WANDER": "Rozglądanie",
+    "JOY": "Radość",
+    "TRIP": "Lot",
+    "JUMP": "Skok",
+    "FORM": "Formularz",
+    "DISABLE": "Wyłącz",
+    "ENABLE": "Włącz",
+    "MISSING": "Maskotki nie ma na ekranie.",
+    "GO_TO_LIST": "Przejdź do listy zadań",
+    "REDUCED_MOTION": "Włączone ograniczenie ruchu, więc nic się nie porusza."
+  },
   "WEATHER": {
     "PREVIEW": {
       "TITLE": "Podgląd animacji pogody",

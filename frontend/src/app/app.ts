@@ -13,6 +13,7 @@ import { ToastModule } from 'primeng/toast';
 import { AppUpdateService } from './core/services/app-update.service';
 import { CommandPaletteService } from './core/services/command-palette.service';
 import { LoginAnimationService } from './core/services/login-animation.service';
+import { TodoMascotPreviewComponent } from './features/todos/components/todo-mascot-preview/todo-mascot-preview';
 import { AuthNavComponent } from './layout/auth-nav/components/auth-nav/auth-nav';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette';
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
@@ -35,6 +36,7 @@ import { WeatherEffectsComponent } from './shared/components/weather-effects/wea
     LoginAnimationComponent,
     WeatherEffectsComponent,
     WeatherEffectsPreviewComponent,
+    TodoMascotPreviewComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -49,7 +51,7 @@ export class App implements OnInit {
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';
-  /** Shows the weather scene test bar (`ng serve` only). */
+  /** Shows the mascot and weather test bars (`ng serve` only). */
   protected readonly isDevMode = isDevMode();
   private readonly translate = inject(TranslateService);
   private readonly document = inject(DOCUMENT);
