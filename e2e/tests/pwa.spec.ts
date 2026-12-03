@@ -405,8 +405,12 @@ test('weather requests go past the service worker', async ({ page, context, logg
   );
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 50.06, longitude: 19.94 });
+  const weather = new WeatherPage(page);
   await new TodosPage(page).goto();
   await installServiceWorker(page);
+  // The reload above looks the place up; once it shows, it is cached and no
+  // lookup is left in flight to write the cache back after we clear it.
+  await expect(weather.widget).toHaveAccessibleName(/^Kraków/);
 
   // The place name is cached on the device; look it up again.
   await page.evaluate(() => localStorage.removeItem('weather_place'));
@@ -415,7 +419,7 @@ test('weather requests go past the service worker', async ({ page, context, logg
   await page.reload();
   expect((await forecast).fromServiceWorker()).toBe(false);
   expect((await place).fromServiceWorker()).toBe(false);
-  await expect(new WeatherPage(page).widget).toHaveAccessibleName(/^Kraków – Clear sky/);
+  await expect(weather.widget).toHaveAccessibleName(/^Kraków – Clear sky/);
 });
 
 for (const viewport of [
