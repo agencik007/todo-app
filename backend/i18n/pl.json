@@ -10,6 +10,18 @@
     "fallback_text": "Przycisk nie działa? Skopiuj ten link do przeglądarki:",
     "ignore_text": "Jeśli to nie Ty zakładasz konto w Todo App, zignoruj tę wiadomość."
   },
+  "finish_sign_up": {
+    "subject": "Dokończ zakładanie konta – Todo App",
+    "preheader": "Ustaw hasło, aby zacząć korzystać z konta w Todo App.",
+    "title": "Dokończ zakładanie konta",
+    "greeting": "Cześć!",
+    "message": "Ktoś właśnie próbował zarejestrować ten adres, który ma już konto bez potwierdzonego e-maila.",
+    "action_text": "Jeśli to Ty, ustaw hasło przyciskiem poniżej. To jednocześnie potwierdzi Twój e-mail.",
+    "button_text": "Ustaw hasło",
+    "expiry_text": "Link jest ważny przez {duration} i działa tylko raz.",
+    "fallback_text": "Przycisk nie działa? Skopiuj ten link do przeglądarki:",
+    "ignore_text": "Jeśli to nie Ty, zignoruj tę wiadomość – nic się nie zmieni."
+  },
   "password_reset": {
     "subject": "Zresetuj hasło – Todo App",
     "preheader": "Ustaw nowe hasło do konta w Todo App.",

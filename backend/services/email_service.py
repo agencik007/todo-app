@@ -255,6 +255,19 @@ def send_verification_email(
     )
 
 
+def send_finish_sign_up_email(
+    to_email: str, reset_token: str, expires_in_hours: int, language: str = "en"
+) -> bool:
+    """Send the link that finishes an abandoned sign-up by setting a password."""
+    return send_templated_email(
+        to_email,
+        "finish_sign_up",
+        language,
+        action_url=f"{FRONTEND_URL}/reset-password/{reset_token}",
+        duration=format_hours(language, expires_in_hours),
+    )
+
+
 def send_password_reset_email(
     to_email: str, reset_token: str, expires_in_hours: int, language: str = "en"
 ) -> bool:
