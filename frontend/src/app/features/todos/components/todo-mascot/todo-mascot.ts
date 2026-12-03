@@ -3,15 +3,22 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   OnInit,
   afterNextRender,
   booleanAttribute,
   effect,
   inject,
   input,
+  isDevMode,
   signal,
   untracked,
 } from '@angular/core';
+import {
+  MascotPreviewAction,
+  MascotPreviewService,
+  MascotPreviewTarget,
+} from '../../../../core/services/mascot-preview.service';
 
 /** `away`: hidden until `jumpIn()`; `jump`: flying there. */
 export type MascotState = 'idle' | 'joy' | 'trip' | 'away' | 'jump';
@@ -45,9 +52,11 @@ interface Point {
     '[class.is-guide]': '!!guide()',
   },
 })
-export class TodoMascotComponent implements OnInit {
+export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly #destroyRef = inject(DestroyRef);
   readonly #host: HTMLElement = inject(ElementRef).nativeElement;
+  readonly #injector = inject(Injector);
+  readonly #preview = inject(MascotPreviewService);
 
   /** Matches the length of the joy keyframes in the stylesheet. */
   static readonly JOY_MS = 700;
@@ -149,6 +158,9 @@ export class TodoMascotComponent implements OnInit {
     afterNextRender(() => {
       this.#scheduleTrip();
       this.#watchGaze();
+      if (isDevMode()) {
+        this.#destroyRef.onDestroy(this.#preview.register(this));
+      }
     });
     this.#destroyRef.onDestroy(() => {
       this.#clearTimer();
@@ -202,6 +214,7 @@ export class TodoMascotComponent implements OnInit {
       !this.guide() &&
       this.state() === 'idle' &&
       !document.hidden &&
+      !this.#preview.isOpen() &&
       !this.#reducedMotion() &&
       !this.#isDisabled() &&
       // The top layer would put it above an open dialog
@@ -477,6 +490,81 @@ export class TodoMascotComponent implements OnInit {
       clearTimeout(this.#timer);
       this.#timer = null;
     }
+  }
+
+  /**
+   * Plays a state on demand, for the dev-only preview bar. It interrupts
+   * whatever is running.
+   */
+  playPreview(action: MascotPreviewAction, from: DOMRect | null): void {
+    if (!this.enabled()) {
+      return;
+    }
+    if (action === 'form') {
+      this.#host.closest('button')?.click();
+      return;
+    }
+    this.#stop();
+    this.#owesJoy = false;
+    // An interrupted trip would only have planned the next one on landing
+    this.#scheduleTrip();
+
+    switch (action) {
+      case 'joy':
+        this.#celebrate();
+        break;
+      case 'trip':
+        if (typeof this.#host.showPopover === 'function') {
+          this.run.update((n) => n + 1);
+          this.#startTrip();
+        }
+        break;
+      case 'jump':
+        // No new drawing here: jumpIn() animates the one on screen
+        this.jumpIn(from);
+        break;
+      case 'wander':
+        this.#gazeTarget = {
+          x: Math.random() * innerWidth,
+          y: Math.random() * innerHeight,
+        };
+        this.#requestGaze();
+        this.#scheduleWander();
+        break;
+      case 'idle':
+        this.#restartIdle();
+        break;
+      case 'blink':
+        this.#restartIdle(['mascot-blink'], 0.43);
+        break;
+      case 'antic':
+        this.#restartIdle(['mascot-antic-hop', 'mascot-antic-wave'], 0.89);
+        break;
+    }
+  }
+
+  /**
+   * Draws it anew, so the idle loops start over, and skips the loops in
+   * `names` ahead to `at` (a share of their length).
+   */
+  #restartIdle(names: readonly string[] = [], at = 0): void {
+    this.run.update((n) => n + 1);
+    afterNextRender(
+      () => {
+        this.#requestGaze();
+        for (const animation of this.#host.getAnimations({ subtree: true })) {
+          // Angular prefixes keyframe names with the component's id
+          if (
+            animation instanceof CSSAnimation &&
+            names.some((name) => animation.animationName.endsWith(name))
+          ) {
+            const duration = animation.effect?.getComputedTiming().duration;
+            animation.currentTime = at * Number(duration);
+          }
+        }
+      },
+      { injector: this.#injector },
+    );
   }
 
   /**

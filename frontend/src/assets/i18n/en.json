@@ -419,6 +419,23 @@
       "DELETE_CONFIRM_MESSAGE": "Are you sure you want to delete \"{{name}}\"? Tasks in this group will become ungrouped."
     }
   },
+  "MASCOT_PREVIEW": {
+    "TITLE": "Mascot preview",
+    "STATE": "State:",
+    "IDLE": "Idle",
+    "BLINK": "Blink",
+    "ANTIC": "Mischief",
+    "WANDER": "Look around",
+    "JOY": "Joy",
+    "TRIP": "Trip",
+    "JUMP": "Jump",
+    "FORM": "Task form",
+    "DISABLE": "Turn off",
+    "ENABLE": "Turn on",
+    "MISSING": "The mascot isn't on screen.",
+    "GO_TO_LIST": "Go to the task list",
+    "REDUCED_MOTION": "Reduced motion is on, so nothing moves."
+  },
   "WEATHER": {
     "PREVIEW": {
       "TITLE": "Weather animation preview",

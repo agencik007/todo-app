@@ -49,9 +49,14 @@
     <app-weather-effects />
   }
   @if (isDevMode) {
-    @defer (on idle) {
-      <app-weather-effects-preview />
-    }
+    <div class="dev-tools">
+      @defer (on idle) {
+        <app-todo-mascot-preview />
+      }
+      @defer (on idle) {
+        <app-weather-effects-preview />
+      }
+    </div>
   }
   @defer (when isLoginAnimating(); prefetch on idle) {
     <app-login-animation />

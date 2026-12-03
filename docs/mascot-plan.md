@@ -98,6 +98,14 @@ Only `transform` and `opacity` move. The button (the hit area) stays still; its 
 `TodoStore.completedTick` grows when a task is completed (checkbox, `x` shortcut, command palette,
 also while offline), without waiting for the server.
 
+## Dev preview
+
+In `ng serve` a second button above the weather one (bottom left) unfolds `TodoMascotPreviewComponent`.
+It plays `idle`, a blink, the mischief, a glance, `joy`, `trip`, a jump and the task form on the mascot
+on screen, turns the mascot off and on, and shows its `data-state`. While it is unfolded no trip starts
+on its own. Mascots register with `MascotPreviewService` in dev mode only. A new state needs a button
+there.
+
 ## Later stages
 
 - `remind`: a speech bubble and a wave when tasks are due today or overdue (`dueStatus` in
