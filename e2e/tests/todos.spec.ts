@@ -144,6 +144,8 @@ test('the mascot can be turned off in the settings', async ({ page, loggedIn }) 
   await expect(todos.dialog).toBeVisible();
   await expect(todos.formMascot()).toHaveCount(0);
   await page.keyboard.press('Escape');
+  // While it closes, the form's own "Add task" button is still on the page
+  await expect(todos.dialog).toBeHidden();
   await todos.add('Added with the plain button');
 });
 
