@@ -158,7 +158,7 @@ def find_todo_by_client_id(
 @router.get("", response_model=list[Todo])
 def get_todos(
     skip: int = 0,
-    limit: int = 100,
+    limit: int | None = None,
     groupId: int | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_verified_user),
@@ -168,7 +168,7 @@ def get_todos(
 
     Args:
         skip: Number of records to skip (pagination).
-        limit: Maximum number of records to return.
+        limit: Maximum number of records to return; all of them by default.
         db: Database session.
         current_user: Current authenticated user.
 
