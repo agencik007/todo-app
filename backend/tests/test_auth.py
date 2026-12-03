@@ -575,6 +575,28 @@ class TestUnverifiedAccountRecovery:
         )
         assert sent == []
 
+    def test_repeated_registration_does_not_resend_a_pending_finish_link(
+        self, client: TestClient, test_db: Session, monkeypatch
+    ):
+        """Registering again and again must not flood the mailbox."""
+        sent = self._capture_emails(monkeypatch)
+        user = self._unverified_user(test_db, None)
+        sign_up = {"email": "squatted@example.com", "password": "ownerpass123"}
+
+        first = client.post("/auth/register", json=sign_up)
+        second = client.post("/auth/register", json=sign_up)
+
+        assert first.status_code == second.status_code == 201
+        assert len(sent) == 1
+        test_db.refresh(user)
+        assert user.password_reset_token == hash_one_time_token(sent[0]["token"])
+
+        user.password_reset_expires_at = datetime.now(UTC) - timedelta(minutes=1)
+        test_db.commit()
+        client.post("/auth/register", json=sign_up)
+
+        assert len(sent) == 2
+
     def test_register_over_unverified_account_without_link_sends_finish_link(
         self, client: TestClient, test_db: Session, monkeypatch
     ):

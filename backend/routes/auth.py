@@ -83,7 +83,16 @@ def _issue_password_reset_token(db: Session, user: User) -> str:
 
 
 def _send_finish_sign_up_link(db: Session, user: User) -> None:
-    """Email an unverified account a link to set a password and verify itself."""
+    """
+    Email an unverified account a link to set a password and verify itself.
+
+    Nothing is sent while an earlier link is still valid: registration allows
+    far more attempts than forgot-password, so it would otherwise flood the
+    mailbox and keep invalidating the link the owner is about to use.
+    """
+    expires_at = user.password_reset_expires_at
+    if expires_at is not None and expires_at > datetime.now(UTC):
+        return
     token = _issue_password_reset_token(db, user)
     try:
         send_finish_sign_up_email(
