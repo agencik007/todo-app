@@ -113,9 +113,9 @@
     },
     "CHECK_EMAIL": {
       "TITLE": "Check your E-mail inbox",
-      "MESSAGE": "We sent a verification link to:",
-      "INSTRUCTION": "Click the link in the E-mail message to activate your account and gain access to the application.",
-      "EXPIRE": "The verification link is valid for 24 hours.",
+      "MESSAGE": "We sent a link to:",
+      "INSTRUCTION": "Click the link in the E-mail message to activate your account. If this address already had an unconfirmed account, the link lets you set a password.",
+      "EXPIRE": "A verification link is valid for 24 hours, a password link for 1 hour.",
       "SPAM_FOLDER": "Check spam folder",
       "GO_TO_LOGIN": "Go to login",
       "RESEND_SUCCESS": "Verification E-mail has been sent again."
@@ -136,7 +136,7 @@
       }
     },
     "RESET_PASSWORD": {
-      "TITLE": "Reset password",
+      "TITLE": "Set a new password",
       "SUCCESS_TITLE": "Password changed!",
       "SUCCESS_MESSAGE": "Your password has been successfully updated. You can now log in using the new password.",
       "REDIRECTING": "Redirecting to login…",

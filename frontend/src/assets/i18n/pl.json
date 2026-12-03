@@ -113,9 +113,9 @@
     },
     "CHECK_EMAIL": {
       "TITLE": "Sprawdź swoją skrzynkę E-mail",
-      "MESSAGE": "Wysłaliśmy link weryfikacyjny na adres:",
-      "INSTRUCTION": "Kliknij w link w wiadomości E-mail, aby aktywować swoje konto i uzyskać dostęp do aplikacji.",
-      "EXPIRE": "Link weryfikacyjny jest ważny przez 24 godziny.",
+      "MESSAGE": "Wysłaliśmy link na adres:",
+      "INSTRUCTION": "Kliknij w link w wiadomości E-mail, aby aktywować konto. Jeśli ten adres miał już niepotwierdzone konto, link pozwoli ustawić hasło.",
+      "EXPIRE": "Link weryfikacyjny jest ważny przez 24 godziny, a link do hasła przez godzinę.",
       "SPAM_FOLDER": "Sprawdź folder spam",
       "GO_TO_LOGIN": "Przejdź do logowania",
       "RESEND_SUCCESS": "E-mail weryfikacyjny został wysłany ponownie."
@@ -136,7 +136,7 @@
       }
     },
     "RESET_PASSWORD": {
-      "TITLE": "Resetuj hasło",
+      "TITLE": "Ustaw nowe hasło",
       "SUCCESS_TITLE": "Hasło zmienione!",
       "SUCCESS_MESSAGE": "Twoje hasło zostało pomyślnie zaktualizowane. Możesz się teraz zalogować przy użyciu nowego hasła.",
       "REDIRECTING": "Przekierowywanie do logowania…",
