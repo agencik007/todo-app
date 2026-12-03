@@ -177,7 +177,7 @@ Every user-facing text (templates, `aria-label`s, tooltips, toasts) comes from t
 
 ## PWA (service worker)
 
-- The Angular service worker is registered only in the production build (`environment.serviceWorker`); `ng serve` runs without it. Check PWA behaviour (offline shell, update toast) on `make prod` or the e2e stack.
+- The Angular service worker is registered only in the production build (`environment.serviceWorker`); `ng serve` runs without it, and `AppUpdateService` unregisters a worker that a production build (the e2e stack, same `localhost:4200`) left behind. Check PWA behaviour (offline shell, update toast) on `make prod` or the e2e stack.
 - `ngsw-config.json` caches the app shell only. Never add `dataGroups` for API URLs: the cache is keyed by URL, not by user, so it would serve one user's data to the next one on a shared device (see `docs/pwa-plan.md`, decision D2).
 - Requests to third-party APIs (weather, place names) bypass the service worker: `serviceWorkerBypassInterceptor` adds `ngsw-bypass=true` to every absolute URL outside `API_URL`. The worker fetches what it handles under the CSP it was installed with and keeps it until its script changes, so without the bypass a host newly added to `connect-src` stays blocked for installed clients (the worker answers 504). Call third-party APIs through `HttpClient`/`httpResource` so they get it, and add their host to the CSP in `src/server.ts`.
 - A new backend-only path that users can open by navigation (a link, a bookmark) must be excluded in `navigationUrls`, or the service worker answers it with the app shell.

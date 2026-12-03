@@ -1,10 +1,17 @@
-import { DOCUMENT } from '@angular/common';
-import { ApplicationRef, DestroyRef, inject, Injectable } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  ApplicationRef,
+  DestroyRef,
+  inject,
+  Injectable,
+  PLATFORM_ID,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { filter, first, fromEvent, interval, merge } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 /**
  * Keeps the app on the latest release when the Angular service worker is on.
@@ -25,6 +32,7 @@ export class AppUpdateService {
   readonly #appRef = inject(ApplicationRef);
   readonly #destroyRef = inject(DestroyRef);
   readonly #document = inject(DOCUMENT);
+  readonly #platformId = inject(PLATFORM_ID);
 
   static readonly TOAST_KEY = 'app-update';
   static readonly CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -49,8 +57,53 @@ export class AppUpdateService {
       );
   }
 
-  /** Subscribes to service worker events. A no-op on the server and in dev. */
+  /**
+   * Removes a service worker that a production build left on this origin.
+   *
+   * The e2e stack serves its production image on the same localhost:4200 as
+   * `ng serve`. A tab open during a test run installs that build's worker,
+   * which then keeps answering with its cached app (no dev tools, no PrimeNG
+   * license) until it updates itself. The dev build never registers a worker,
+   * and without this it wouldn't remove one either.
+   */
+  async #removeLeftoverWorker(): Promise<void> {
+    const view = this.#document.defaultView;
+    const serviceWorker = view?.navigator.serviceWorker;
+    if (!view || !serviceWorker) {
+      return;
+    }
+
+    const registrations = await serviceWorker.getRegistrations();
+    const removed = await Promise.all(
+      registrations.map((registration) => registration.unregister()),
+    );
+    // The worker's caches outlive it: drop them, as its own kill switch does.
+    const cacheNames = (await view.caches?.keys()) ?? [];
+    await Promise.all(
+      cacheNames
+        .filter((name) => name.startsWith('ngsw:'))
+        .map((name) => view.caches.delete(name)),
+    );
+    // This page came from the worker's cache and may be stale: load it again.
+    // Unregistering takes effect at once, so the reload goes to the network.
+    if (serviceWorker.controller && removed.includes(true)) {
+      this.reload();
+    }
+  }
+
+  /**
+   * Subscribes to service worker events. On the server it does nothing; in dev
+   * it removes a leftover service worker instead.
+   */
   init(): void {
+    if (!environment.serviceWorker) {
+      if (isPlatformBrowser(this.#platformId)) {
+        this.#removeLeftoverWorker().catch((error: unknown) =>
+          console.error('Removing the leftover service worker failed', error),
+        );
+      }
+      return;
+    }
     if (!this.#swUpdate.isEnabled) {
       return;
     }
