@@ -499,25 +499,31 @@ class TestUnverifiedAccountRecovery:
         return user
 
     @staticmethod
-    def _capture_verification_emails(monkeypatch) -> list[dict]:
+    def _capture_emails(monkeypatch) -> list[dict]:
         from routes import auth as auth_routes
 
         sent: list[dict] = []
 
-        def fake_send(to_email, token, expires_in_hours, language="en"):
-            sent.append({"to": to_email, "token": token, "language": language})
-            return True
+        def capture(kind):
+            def fake_send(to_email, token, expires_in_hours, language="en"):
+                sent.append(
+                    {"kind": kind, "to": to_email, "token": token, "language": language}
+                )
+                return True
 
-        monkeypatch.setattr(auth_routes, "send_verification_email", fake_send)
+            return fake_send
+
+        for kind in ("verification", "finish_sign_up"):
+            monkeypatch.setattr(auth_routes, f"send_{kind}_email", capture(kind))
         return sent
 
-    def test_register_over_expired_unverified_account_takes_it_over(
+    def test_register_over_expired_unverified_account_sends_finish_link(
         self, client: TestClient, test_db: Session, monkeypatch
     ):
-        """The real owner can register again once the old link has expired."""
+        """Registering again must not set a password without proof of the mailbox."""
         from services.auth_service import verify_password
 
-        sent = self._capture_verification_emails(monkeypatch)
+        sent = self._capture_emails(monkeypatch)
         user = self._unverified_user(test_db, datetime.now(UTC) - timedelta(minutes=1))
 
         response = client.post(
@@ -533,19 +539,29 @@ class TestUnverifiedAccountRecovery:
         assert response.json()["id"] == user.id
         assert not response.json()["isVerified"]
         test_db.refresh(user)
-        assert verify_password("ownerpass123", user.hashed_password)
-        assert not verify_password("attackerpass123", user.hashed_password)
-        assert user.language == "pl"
-        assert user.email_verification_expires_at > datetime.now(UTC)
-        assert len(sent) == 1
-        assert sent[0]["to"] == "squatted@example.com"
-        assert user.email_verification_token == hash_one_time_token(sent[0]["token"])
+        assert verify_password("attackerpass123", user.hashed_password)
+        assert user.language == "en"
+        assert [(mail["kind"], mail["to"], mail["language"]) for mail in sent] == [
+            ("finish_sign_up", "squatted@example.com", "en")
+        ]
+
+        finished = client.post(
+            "/auth/reset-password",
+            json={"token": sent[0]["token"], "new_password": "chosenpass123"},
+        )
+
+        assert finished.status_code == 200
+        login = client.post(
+            "/auth/login",
+            json={"email": "squatted@example.com", "password": "chosenpass123"},
+        )
+        assert login.status_code == 200
 
     def test_register_over_pending_unverified_account_is_rejected(
         self, client: TestClient, test_db: Session, monkeypatch
     ):
         """While a link is still valid, nobody can replace the pending sign-up."""
-        sent = self._capture_verification_emails(monkeypatch)
+        sent = self._capture_emails(monkeypatch)
         self._unverified_user(test_db, datetime.now(UTC) + timedelta(hours=1))
 
         response = client.post(
@@ -559,11 +575,11 @@ class TestUnverifiedAccountRecovery:
         )
         assert sent == []
 
-    def test_register_over_unverified_account_without_link_takes_it_over(
+    def test_register_over_unverified_account_without_link_sends_finish_link(
         self, client: TestClient, test_db: Session, monkeypatch
     ):
         """An unverified account with no pending link counts as expired."""
-        self._capture_verification_emails(monkeypatch)
+        sent = self._capture_emails(monkeypatch)
         self._unverified_user(test_db, None)
 
         response = client.post(
@@ -572,6 +588,7 @@ class TestUnverifiedAccountRecovery:
         )
 
         assert response.status_code == 201
+        assert [mail["kind"] for mail in sent] == ["finish_sign_up"]
 
     def test_reset_password_verifies_the_email(
         self, client: TestClient, test_db: Session

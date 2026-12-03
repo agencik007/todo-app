@@ -35,6 +35,7 @@ from services.auth_service import (
     rotate_refresh_token,
 )
 from services.email_service import (
+    send_finish_sign_up_email,
     send_password_reset_email,
     send_verification_email,
 )
@@ -68,6 +69,28 @@ def _is_abandoned_sign_up(user: User) -> bool:
     return not user.is_verified and (
         expires_at is None or expires_at <= datetime.now(UTC)
     )
+
+
+def _issue_password_reset_token(db: Session, user: User) -> str:
+    """Store a new password reset token for the user and return the raw value."""
+    raw_token = secrets.token_urlsafe(32)
+    user.password_reset_token = hash_one_time_token(raw_token)
+    user.password_reset_expires_at = datetime.now(UTC) + timedelta(
+        hours=PASSWORD_RESET_EXPIRY_HOURS
+    )
+    db.commit()
+    return raw_token
+
+
+def _send_finish_sign_up_link(db: Session, user: User) -> None:
+    """Email an unverified account a link to set a password and verify itself."""
+    token = _issue_password_reset_token(db, user)
+    try:
+        send_finish_sign_up_email(
+            user.email, token, PASSWORD_RESET_EXPIRY_HOURS, language=user.language
+        )
+    except Exception:
+        logger.exception("Error sending finish sign-up email")
 
 
 def _create_access_token(user: User) -> str:
@@ -123,36 +146,34 @@ def register(request: Request, user_data: UserCreate, db: Session = Depends(get_
     Raises:
         HTTPException: If email is already registered.
     """
+    existing_user = db.query(User).filter(User.email == user_data.email).first()
+    if existing_user is not None:
+        if not _is_abandoned_sign_up(existing_user):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error(ApiMessages.AUTH_EMAIL_ALREADY_REGISTERED),
+            )
+        # Nobody proved this mailbox and its link has expired. Refusing would
+        # lock the owner out for good, and storing the new password would let
+        # a stranger choose it, so only the mailbox gets a link to set one.
+        _send_finish_sign_up_link(db, existing_user)
+        existing_user.message = ApiMessages.AUTH_REGISTER_SUCCESS.value
+        return existing_user
+
+    # Create new user with verification token
     verification_token = _create_verification_token()
-    verification_fields = {
-        "hashed_password": hash_password(user_data.password),
-        "language": user_data.language,
-        "email_verification_token": hash_one_time_token(verification_token),
-        "email_verification_expires_at": datetime.now(UTC)
+    new_user = User(
+        email=user_data.email,
+        hashed_password=hash_password(user_data.password),
+        is_active=True,
+        is_verified=False,
+        language=user_data.language,
+        email_verification_token=hash_one_time_token(verification_token),
+        email_verification_expires_at=datetime.now(UTC)
         + timedelta(hours=EMAIL_VERIFICATION_EXPIRY_HOURS),
-    }
+    )
 
-    new_user = db.query(User).filter(User.email == user_data.email).first()
-    if new_user is None:
-        new_user = User(
-            email=user_data.email,
-            is_active=True,
-            is_verified=False,
-            **verification_fields,
-        )
-        db.add(new_user)
-    elif _is_abandoned_sign_up(new_user):
-        # Nobody proved this mailbox and its link has expired: let whoever
-        # registers now start over, or a stranger's sign-up (or a missed
-        # link) would lock the owner out of their address for good.
-        for field, value in verification_fields.items():
-            setattr(new_user, field, value)
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=api_error(ApiMessages.AUTH_EMAIL_ALREADY_REGISTERED),
-        )
-
+    db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
@@ -372,13 +393,7 @@ def forgot_password(
     user = db.query(User).filter(User.email == reset_request.email).first()
 
     if user:
-        # Generate reset token with expiration
-        raw_reset_token = secrets.token_urlsafe(32)
-        user.password_reset_token = hash_one_time_token(raw_reset_token)
-        user.password_reset_expires_at = datetime.now(UTC) + timedelta(
-            hours=PASSWORD_RESET_EXPIRY_HOURS
-        )
-        db.commit()
+        raw_reset_token = _issue_password_reset_token(db, user)
 
         # Send reset email
         try:

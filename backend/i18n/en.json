@@ -10,6 +10,18 @@
     "fallback_text": "Button not working? Copy this link into your browser:",
     "ignore_text": "If you didn't create a Todo App account, you can ignore this message."
   },
+  "finish_sign_up": {
+    "subject": "Finish setting up your account – Todo App",
+    "preheader": "Set a password to start using your Todo App account.",
+    "title": "Finish setting up your account",
+    "greeting": "Hi!",
+    "message": "Someone just tried to sign up with this address, which has an account that was never confirmed.",
+    "action_text": "If it was you, set your password with the button below. This also confirms your email.",
+    "button_text": "Set password",
+    "expiry_text": "The link is valid for {duration} and works only once.",
+    "fallback_text": "Button not working? Copy this link into your browser:",
+    "ignore_text": "If it wasn't you, ignore this message – nothing changes."
+  },
   "password_reset": {
     "subject": "Reset your password – Todo App",
     "preheader": "Set a new password for your Todo App account.",
