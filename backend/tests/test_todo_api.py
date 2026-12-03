@@ -73,6 +73,22 @@ class TestTodoAPI:
         response = authenticated_client.post("/todos", json={"title": ""})
         assert response.status_code == 422
 
+    def test_get_todos_returns_all_without_a_limit(
+        self, authenticated_client: TestClient
+    ):
+        """The frontend sends no paging params, so nothing may be cut off."""
+        titles = [f"Todo {number}" for number in range(101)]
+        for index, title in enumerate(titles):
+            authenticated_client.post("/todos", json={"title": title, "index": index})
+
+        response = authenticated_client.get("/todos")
+
+        assert response.status_code == 200
+        assert [todo["title"] for todo in response.json()] == titles
+
+        limited = authenticated_client.get("/todos", params={"limit": 2})
+        assert len(limited.json()) == 2
+
     def test_get_todos_after_create(self, authenticated_client: TestClient):
         """Test GET /todos returns created todos."""
         # Create a todo first

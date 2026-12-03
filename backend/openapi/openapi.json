@@ -320,7 +320,7 @@
           "todos"
         ],
         "summary": "Get Todos",
-        "description": "Get all todos for current user.\n\nArgs:\n    skip: Number of records to skip (pagination).\n    limit: Maximum number of records to return.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Todo]: List of todo items.",
+        "description": "Get all todos for current user.\n\nArgs:\n    skip: Number of records to skip (pagination).\n    limit: Maximum number of records to return; all of them by default.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Todo]: List of todo items.",
         "operationId": "get_todos_todos_get",
         "security": [
           {
@@ -343,8 +343,14 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "default": 100,
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Limit"
             }
           },
