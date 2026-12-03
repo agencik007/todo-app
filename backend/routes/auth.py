@@ -166,8 +166,19 @@ def register(request: Request, user_data: UserCreate, db: Session = Depends(get_
         # lock the owner out for good, and storing the new password would let
         # a stranger choose it, so only the mailbox gets a link to set one.
         _send_finish_sign_up_link(db, existing_user)
-        existing_user.message = ApiMessages.AUTH_REGISTER_SUCCESS.value
-        return existing_user
+        # Answer from the request alone: the caller has not proved the mailbox,
+        # so nothing about the stored account may leak.
+        now = datetime.now(UTC)
+        return UserResponse(
+            id=0,
+            email=user_data.email,
+            language=user_data.language,
+            is_active=True,
+            is_verified=False,
+            created_at=now,
+            updated_at=now,
+            message=ApiMessages.AUTH_REGISTER_SUCCESS.value,
+        )
 
     # Create new user with verification token
     verification_token = _create_verification_token()
