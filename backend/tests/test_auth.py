@@ -536,8 +536,13 @@ class TestUnverifiedAccountRecovery:
         )
 
         assert response.status_code == 201
-        assert response.json()["id"] == user.id
-        assert not response.json()["isVerified"]
+        # The answer is built from the request: nothing of the stored account.
+        body = response.json()
+        assert body["id"] != user.id
+        assert body["email"] == "squatted@example.com"
+        assert body["language"] == "pl"
+        assert not body["isVerified"]
+        assert datetime.fromisoformat(body["createdAt"]) > user.created_at
         test_db.refresh(user)
         assert verify_password("attackerpass123", user.hashed_password)
         assert user.language == "en"
