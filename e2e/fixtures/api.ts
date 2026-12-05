@@ -89,7 +89,13 @@ export async function groupsViaApi(request: APIRequestContext, user: TestUser): 
 export async function createTodoViaApi(
   request: APIRequestContext,
   user: TestUser,
-  body: { title: string; dueDate?: string; dueTime?: string; completed?: boolean },
+  body: {
+    title: string;
+    dueDate?: string;
+    dueTime?: string;
+    completed?: boolean;
+    completedAt?: string;
+  },
 ): Promise<void> {
   const token = await loginViaApi(request, user);
   const response = await request.post(`${urls.api}/todos`, {
@@ -97,4 +103,20 @@ export async function createTodoViaApi(
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
+}
+
+export interface ApiTodo {
+  title: string;
+  completed: boolean;
+  completedAt: string | null;
+}
+
+/** The user's todos, read through the API. */
+export async function todosViaApi(request: APIRequestContext, user: TestUser): Promise<ApiTodo[]> {
+  const token = await loginViaApi(request, user);
+  const response = await request.get(`${urls.api}/todos`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return response.json();
 }

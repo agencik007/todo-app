@@ -1,5 +1,6 @@
-import { BrowserContext, Locator, Page } from '@playwright/test';
+import { APIRequestContext, BrowserContext, Locator, Page } from '@playwright/test';
 
+import { createTodoViaApi, TestUser, todosViaApi } from '../fixtures/api';
 import { expect, test } from '../fixtures/test';
 import { urls } from '../fixtures/env';
 import { weatherMock } from '../fixtures/weather';
@@ -68,6 +69,44 @@ async function installServiceWorker(page: Page): Promise<void> {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+}
+
+/**
+ * Starts an offline session on the todo list, once the offline snapshot holds
+ * `titles` (the tasks the account already has).
+ */
+async function startOfflineSession(
+  page: Page,
+  context: BrowserContext,
+  titles: string[],
+): Promise<void> {
+  await new TodosPage(page).goto();
+  await expect.poll(() => offlineTodoTitles(page)).toEqual(titles);
+  await installServiceWorker(page);
+  await goOffline(context);
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'You are offline.' })).toBeVisible();
+}
+
+/** Back online; waits until every queued change has reached the server. */
+async function reconnectAndSync(page: Page, context: BrowserContext): Promise<void> {
+  await reconnect(page, context);
+  await expect(page.getByRole('img', { name: 'Waiting to sync' })).toHaveCount(0);
+}
+
+/** Asserts that the user's only task was completed between `before` and `after`. */
+async function expectCompletedBetween(
+  request: APIRequestContext,
+  user: TestUser,
+  before: number,
+  after: number,
+): Promise<void> {
+  const [todo] = await todosViaApi(request, user);
+  expect(todo.completed).toBe(true);
+  expect(todo.completedAt).not.toBeNull();
+  const completedAt = Date.parse(todo.completedAt!);
+  expect(completedAt).toBeGreaterThanOrEqual(before);
+  expect(completedAt).toBeLessThanOrEqual(after);
 }
 
 /** Whether a modal's mask is the topmost element in the middle of `element`. */
@@ -338,6 +377,57 @@ test('a due date set offline is sent once the connection is back', async ({
 
   await page.reload();
   await expect(todos.dueChip('Dated offline')).toHaveText('Tomorrow');
+});
+
+test('keeps the click time of a completion made offline', async ({
+  page,
+  context,
+  request,
+  loggedIn,
+}) => {
+  await createTodoViaApi(request, loggedIn, { title: 'Finish me offline' });
+  const todos = new TodosPage(page);
+  await startOfflineSession(page, context, ['Finish me offline']);
+
+  const before = Date.now();
+  await todos.toggle('Finish me offline');
+  const after = Date.now();
+
+  await reconnectAndSync(page, context);
+  await expectCompletedBetween(request, loggedIn, before, after);
+});
+
+test('a task created and completed offline keeps its click time', async ({
+  page,
+  context,
+  request,
+  loggedIn,
+}) => {
+  const todos = new TodosPage(page);
+  await startOfflineSession(page, context, []);
+
+  await todos.add('Born offline');
+  const before = Date.now();
+  await todos.toggle('Born offline');
+  const after = Date.now();
+
+  await reconnectAndSync(page, context);
+  await expectCompletedBetween(request, loggedIn, before, after);
+});
+
+test('undoing offline leaves no completion time', async ({ page, context, request, loggedIn }) => {
+  await createTodoViaApi(request, loggedIn, { title: 'Undo me offline', completed: true });
+  const [seeded] = await todosViaApi(request, loggedIn);
+  expect(seeded.completedAt).not.toBeNull();
+  const todos = new TodosPage(page);
+  await startOfflineSession(page, context, ['Undo me offline']);
+
+  await todos.toggle('Undo me offline');
+
+  await reconnectAndSync(page, context);
+  const [todo] = await todosViaApi(request, loggedIn);
+  expect(todo.completed).toBe(false);
+  expect(todo.completedAt).toBeNull();
 });
 
 test('a create whose response was lost is retried without a duplicate', async ({

@@ -250,11 +250,16 @@ export class TodoStore {
   }
 
   toggleTodo(todo: Todo): void {
+    const completed = !todo.completed;
     // Right away, without waiting for the server (the toggle may be queued).
-    if (!todo.completed) {
+    if (completed) {
       this._completedTick.update((tick) => tick + 1);
     }
-    this.#update(todo.id, { completed: !todo.completed });
+    // The time of the click: a queued toggle reaches the server much later.
+    this.#update(todo.id, {
+      completed,
+      completedAt: completed ? new Date().toISOString() : null,
+    });
   }
 
   #update(id: number, changes: TodoUpdate, done?: () => void): void {
@@ -453,6 +458,7 @@ export class TodoStore {
                 title: todo.title,
                 description: todo.description,
                 completed: todo.completed,
+                completedAt: todo.completedAt,
                 groupId: todo.groupId,
                 clientId: todo.clientId,
                 dueDate: todo.dueDate,
