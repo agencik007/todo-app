@@ -2,7 +2,11 @@
 Completion time - works out what a todo's completed_at becomes after a write.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
+
+# Nothing was completed in this app before then; an older time means a reset
+# device clock, and one near year 1 can't even be read back from the database.
+EARLIEST_COMPLETED_AT = datetime(2000, 1, 1, tzinfo=UTC)
 
 
 def resolve_completed_at(
@@ -17,8 +21,9 @@ def resolve_completed_at(
     Work out the completion time of a todo that is written with a completed flag.
 
     The client sends the time of the click, which may reach the server much
-    later (offline changes). A time in the future means a wrong device clock;
-    it is replaced rather than rejected, so the queued change isn't lost.
+    later (offline changes). A time in the future or before
+    EARLIEST_COMPLETED_AT means a wrong device clock; it is replaced rather than
+    rejected, so the queued change isn't lost.
 
     Args:
         was_completed: Whether the stored todo is already completed.
@@ -34,7 +39,8 @@ def resolve_completed_at(
     if not completed:
         return None
     if requested is not None:
-        return min(requested, now)
+        # Compared as sent: converting a year-1 time to UTC would overflow.
+        return requested if EARLIEST_COMPLETED_AT <= requested <= now else now
     if was_completed:
         return current
     return now

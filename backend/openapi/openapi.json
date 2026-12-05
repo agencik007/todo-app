@@ -2147,7 +2147,7 @@
               }
             ],
             "title": "Completedat",
-            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future is replaced with the server time."
+            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future or before 2000 is replaced with the server time."
           }
         },
         "type": "object",
@@ -2203,7 +2203,7 @@
               }
             ],
             "title": "Completedat",
-            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future is replaced with the server time."
+            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future or before 2000 is replaced with the server time."
           },
           "index": {
             "anyOf": [

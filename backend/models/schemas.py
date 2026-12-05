@@ -107,7 +107,8 @@ def normalize_due_time(v: time | None) -> time | None:
 
 COMPLETED_AT_DESCRIPTION = (
     "When the todo was completed (with a UTC offset). Only read together with "
-    "completed; a time in the future is replaced with the server time."
+    "completed; a time in the future or before 2000 is replaced with the server "
+    "time."
 )
 
 

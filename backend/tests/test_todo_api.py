@@ -11,6 +11,7 @@ These tests verify that our REST API works correctly:
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
 from config.api_messages import ApiMessages, api_error
@@ -621,6 +622,30 @@ class TestTodoCompletion:
         after = datetime.now(UTC)
 
         assert before <= parse_time(stored) <= after
+
+    @pytest.mark.parametrize(
+        "implausible",
+        ["0001-01-01T00:00:00+05:00", "1970-01-01T00:00:00Z"],
+        ids=["year-1-with-offset", "reset-device-clock"],
+    )
+    def test_implausibly_old_time_is_replaced_with_server_time(
+        self, authenticated_client: TestClient, implausible: str
+    ):
+        """Test a time before 2000 is stamped with the server time, not rejected."""
+        todo_id = self._create(authenticated_client)
+
+        before = datetime.now(UTC)
+        stored = self._update(
+            authenticated_client,
+            todo_id,
+            {"completed": True, "completedAt": implausible},
+        )
+        after = datetime.now(UTC)
+        listed = authenticated_client.get("/todos")
+
+        assert before <= parse_time(stored) <= after
+        assert listed.status_code == 200
+        assert listed.json()[0]["completedAt"] == stored
 
     def test_repeated_completion_without_time_keeps_it(
         self, authenticated_client: TestClient
