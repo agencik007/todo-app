@@ -421,6 +421,8 @@
   },
   "MASCOT_PREVIEW": {
     "TITLE": "Podgląd maskotki",
+    "TIME_LEFT": "Do końca animacji: {{seconds}} s",
+    "NEXT_TRIP_CHECK": "Kolejna próba wypadu za {{seconds}} s. Zwiń przybornik, aby maskotka mogła wyruszyć.",
     "STATE": "Stan:",
     "IDLE": "Spoczynek",
     "BLINK": "Mrugnięcie",

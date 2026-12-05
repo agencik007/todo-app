@@ -18,6 +18,8 @@ export type MascotPreviewAction =
 export interface MascotPreviewTarget {
   readonly state: Signal<string>;
   readonly enabled: Signal<boolean>;
+  readonly animationEndsAt: Signal<number | null>;
+  readonly nextTripCheckAt: Signal<number | null>;
   /** `from`: where a jump starts (a screen rect). */
   playPreview(action: MascotPreviewAction, from: DOMRect | null): void;
 }

@@ -112,7 +112,8 @@ In `ng serve` a second button above the weather one (bottom left) unfolds `TodoM
 It plays `idle`, a blink, the mischief, a glance, `joy`, all three outings, dizziness, thinking, a jump and the task form on the mascot
 on screen, turns the mascot off and on, and shows its `data-state`. While it is unfolded no trip starts
 on its own. Mascots register with `MascotPreviewService` in dev mode only. A new state needs a button
-there.
+there. The expanded bar counts down the remaining seconds of timed animations
+and shows when the scheduler will next check whether a button outing can start.
 
 ## Later stages
 

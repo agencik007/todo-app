@@ -106,6 +106,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly formPose = input<'idle' | 'thinking' | 'urging'>('idle');
   readonly submitTarget = input<HTMLElement | null>(null);
   readonly #motion = signal<MascotState | 'thinking'>('idle');
+  readonly animationEndsAt = signal<number | null>(null);
+  readonly nextTripCheckAt = signal<number | null>(null);
   readonly state = computed(() =>
     this.#motion() === 'idle' ? this.formPose() : this.#motion(),
   );
@@ -208,7 +210,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.#motion.set('joy');
     // The drawing (and its eyes) was just made anew
     this.#requestGaze();
-    this.#timer = setTimeout(
+    this.#timeAnimation(
       () => this.#motion.set('idle'),
       TodoMascotComponent.JOY_MS,
     );
@@ -216,6 +218,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   #scheduleTrip(delay = TodoMascotComponent.TRIP_EVERY_MS): void {
     this.#clearTripTimer();
+    this.nextTripCheckAt.set(this.arriving() ? null : Date.now() + delay);
     this.#tripTimer = setTimeout(() => {
       if (this.#canTravel()) {
         this.#startTrip(this.#mascot.takeNextOuting());
@@ -303,7 +306,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     }
     this.#motion.set(outing);
     this.#requestGaze();
-    this.#timer = setTimeout(
+    this.#timeAnimation(
       () =>
         outing === 'walk' || this.#reducedMotion()
           ? this.#land()
@@ -314,7 +317,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   #startDizzy(): void {
     this.#motion.set('dizzy');
-    this.#timer = setTimeout(() => this.#land(), TodoMascotComponent.DIZZY_MS);
+    this.#timeAnimation(() => this.#land(), TodoMascotComponent.DIZZY_MS);
   }
 
   #land(): void {
@@ -556,7 +559,16 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     }
   }
 
+  #timeAnimation(finish: () => void, duration: number): void {
+    this.animationEndsAt.set(Date.now() + duration);
+    this.#timer = setTimeout(() => {
+      this.animationEndsAt.set(null);
+      finish();
+    }, duration);
+  }
+
   #clearTimer(): void {
+    this.animationEndsAt.set(null);
     if (this.#timer !== null) {
       clearTimeout(this.#timer);
       this.#timer = null;
@@ -602,7 +614,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         break;
       case 'thinking':
         this.#motion.set('thinking');
-        this.#timer = setTimeout(() => this.#land(), 4000);
+        this.#timeAnimation(() => this.#land(), 4000);
         break;
       case 'wander':
         this.#gazeTarget = {
@@ -696,6 +708,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
     this.#pin(to);
     this.#motion.set('jump');
+    this.animationEndsAt.set(Date.now() + options.duration);
     this.#requestGaze();
     this.#flight = [
       rig.animate(path, options),

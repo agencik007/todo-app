@@ -421,6 +421,8 @@
   },
   "MASCOT_PREVIEW": {
     "TITLE": "Mascot preview",
+    "TIME_LEFT": "Animation ends in {{seconds}} s",
+    "NEXT_TRIP_CHECK": "Next outing check in {{seconds}} s. Close the preview to allow outings.",
     "STATE": "State:",
     "IDLE": "Idle",
     "BLINK": "Blink",
