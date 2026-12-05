@@ -120,8 +120,10 @@ export class TodoFormComponent {
   save = output<TodoCreate>();
 
   /** The mascot on the dialog watches and points at it. */
-  readonly mascotPose = signal<'idle' | 'thinking' | 'urging'>('idle');
   readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
+  /** What the mascot on the dialog does: thinks on the description, then points at submit. */
+  readonly mascotPose = signal<'idle' | 'thinking' | 'urging'>('idle');
 
   readonly todoModel = linkedSignal<Todo | null, TodoFormModel>({
     source: this.todo,

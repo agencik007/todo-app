@@ -589,7 +589,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     }
     this.#stop();
     this.#owesJoy = false;
-    // An interrupted trip would only have planned the next one on landing
+    // The next outing comes a full interval after the previewed one
     this.#scheduleTrip();
 
     switch (action) {
