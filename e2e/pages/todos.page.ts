@@ -184,6 +184,7 @@ export class TodosPage {
   async pickReminder(label: string): Promise<void> {
     await this.reminderSelect().click();
     await this.page.getByRole('option', { name: label, exact: true }).click();
+    await expect(this.page.getByRole('option').first()).toBeHidden();
   }
 
   async rename(title: string, newTitle: string): Promise<void> {
