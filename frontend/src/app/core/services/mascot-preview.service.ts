@@ -10,6 +10,7 @@ export type MascotPreviewAction =
   | 'walk'
   | 'pirouette'
   | 'dizzy'
+  | 'thinking'
   | 'jump'
   | 'form';
 

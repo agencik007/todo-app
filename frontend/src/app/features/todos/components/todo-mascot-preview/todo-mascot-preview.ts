@@ -57,6 +57,7 @@ export class TodoMascotPreviewComponent {
     { action: 'walk', label: 'MASCOT_PREVIEW.WALK', moves: true },
     { action: 'pirouette', label: 'MASCOT_PREVIEW.PIROUETTE', moves: true },
     { action: 'dizzy', label: 'MASCOT_PREVIEW.DIZZY', moves: true },
+    { action: 'thinking', label: 'MASCOT_PREVIEW.THINKING', moves: false },
     { action: 'jump', label: 'MASCOT_PREVIEW.JUMP', moves: true },
     { action: 'form', label: 'MASCOT_PREVIEW.FORM', moves: false },
   ];

@@ -1,7 +1,6 @@
 # Task mascot plan
 
-> **Status:** `idle`, `joy`, `trip`, the eyes following the pointer and the jump onto the task form
-> implemented; the rest is a proposal.
+> **Status:** Idle, joy, gaze, three outings, dizzy landings and the task form poses are implemented.
 > **Scope:** `frontend/`, `e2e/`, docs.
 
 The "Add task" floating button becomes a lively mascot: the button is its body, with two big,
@@ -40,7 +39,7 @@ The eyes are what the mascot is about.
   file is made in Rive's editor and can't be written as code. `TodoMascotComponent`'s inputs allow
   swapping the drawing later.
 - **Calm idle with occasional mischief**, since the mascot sits next to a list people read.
-- **A trip across the screen every 30 s**, a deliberate exception to the calm.
+- **One of three outings every 30 s**, a deliberate exception to the calm.
 - **Joy on completing a task.**
 - **A "Mascot" switch in the user menu settings** (on by default): motion that never stops next to
   content must be possible to turn off (WCAG 2.2.2). Off leaves the plain "+" button.
@@ -93,6 +92,11 @@ form instead and back onto the button when it closes (save, Escape or ×).
 - Off in the settings: no perch. With `prefers-reduced-motion`: no jump, it is simply there and
   points, with its eyes straight ahead.
 
+On create and edit, focusing the description raises a hand and a thought bubble.
+Leaving the description makes both hands point at the submit button until the title
+or description regains focus. An empty title redirects the guide to the title field.
+With reduced motion the bubble, eyes and hands hold their poses.
+
 ## Motion rules
 
 Only `transform` and `opacity` move. The button (the hit area) stays still; its content jumps. With
@@ -104,7 +108,7 @@ also while offline), without waiting for the server.
 ## Dev preview
 
 In `ng serve` a second button above the weather one (bottom left) unfolds `TodoMascotPreviewComponent`.
-It plays `idle`, a blink, the mischief, a glance, `joy`, all three outings, dizziness, a jump and the task form on the mascot
+It plays `idle`, a blink, the mischief, a glance, `joy`, all three outings, dizziness, thinking, a jump and the task form on the mascot
 on screen, turns the mascot off and on, and shows its `data-state`. While it is unfolded no trip starts
 on its own. Mascots register with `MascotPreviewService` in dev mode only. A new state needs a button
 there.

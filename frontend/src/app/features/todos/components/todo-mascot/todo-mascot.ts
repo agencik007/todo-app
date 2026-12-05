@@ -7,6 +7,7 @@ import {
   OnInit,
   afterNextRender,
   booleanAttribute,
+  computed,
   effect,
   inject,
   input,
@@ -102,7 +103,12 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   /** Hidden until `jumpIn()` brings it. */
   readonly arriving = input(false, { transform: booleanAttribute });
 
-  readonly state = signal<MascotState>('idle');
+  readonly formPose = input<'idle' | 'thinking' | 'urging'>('idle');
+  readonly submitTarget = input<HTMLElement | null>(null);
+  readonly #motion = signal<MascotState | 'thinking'>('idle');
+  readonly state = computed(() =>
+    this.#motion() === 'idle' ? this.formPose() : this.#motion(),
+  );
   /** Keys the drawing, so a new celebration restarts its animations. */
   readonly run = signal(0);
 
@@ -147,6 +153,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     });
     // Typing, moving the caret or resizing re-aims the eyes and the arm
     effect((onCleanup) => {
+      this.state();
       const field = this.guide();
       if (!field) {
         return;
@@ -183,7 +190,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   ngOnInit(): void {
     if (this.arriving()) {
-      this.state.set('away');
+      this.#motion.set('away');
     }
   }
 
@@ -198,11 +205,11 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   #celebrate(): void {
     this.#clearTimer();
     this.run.update((n) => n + 1);
-    this.state.set('joy');
+    this.#motion.set('joy');
     // The drawing (and its eyes) was just made anew
     this.#requestGaze();
     this.#timer = setTimeout(
-      () => this.state.set('idle'),
+      () => this.#motion.set('idle'),
       TodoMascotComponent.JOY_MS,
     );
   }
@@ -294,7 +301,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         ];
       }
     }
-    this.state.set(outing);
+    this.#motion.set(outing);
     this.#requestGaze();
     this.#timer = setTimeout(
       () =>
@@ -306,7 +313,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   }
 
   #startDizzy(): void {
-    this.state.set('dizzy');
+    this.#motion.set('dizzy');
     this.#timer = setTimeout(() => this.#land(), TodoMascotComponent.DIZZY_MS);
   }
 
@@ -329,7 +336,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.#cancelFlight();
     // Removing the attribute also closes the popover
     this.#host.removeAttribute('popover');
-    this.state.set('idle');
+    this.#motion.set('idle');
   }
 
   #cancelFlight(): void {
@@ -410,9 +417,30 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     const flying = this.state() === 'trip' || this.state() === 'jump';
 
     // All reads before any write, so the frame lays out once
-    const target = field ? this.#caretPoint(field) : this.#gazeTarget;
+    const button =
+      this.state() === 'urging'
+        ? this.submitTarget()?.getBoundingClientRect()
+        : null;
+    const target = button
+      ? { x: button.left + button.width / 2, y: button.top + button.height / 2 }
+      : field
+        ? this.#caretPoint(field)
+        : this.#gazeTarget;
+    if (button && target) {
+      const host = this.#host.getBoundingClientRect();
+      for (const [side, x] of [
+        ['left', host.left],
+        ['right', host.right],
+      ] as const) {
+        const angle = Math.atan2(x - target.x, target.y - (host.top + 25));
+        this.#host.style.setProperty(`--urge-${side}`, `${angle}rad`);
+      }
+    }
     const still =
-      !target || flying || this.#reducedMotion() || this.#isDisabled();
+      !target ||
+      flying ||
+      (!button && this.#reducedMotion()) ||
+      this.#isDisabled();
     const rects = still ? [] : eyes.map((eye) => eye.getBoundingClientRect());
     const pointTurn = field && !flying ? this.#pointTurn(field) : null;
 
@@ -572,6 +600,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         // No new drawing here: jumpIn() animates the one on screen
         this.jumpIn(from);
         break;
+      case 'thinking':
+        this.#motion.set('thinking');
+        this.#timer = setTimeout(() => this.#land(), 4000);
+        break;
       case 'wander':
         this.#gazeTarget = {
           x: Math.random() * innerWidth,
@@ -663,7 +695,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     const options = { duration: TodoMascotComponent.JUMP_MS };
 
     this.#pin(to);
-    this.state.set('jump');
+    this.#motion.set('jump');
     this.#requestGaze();
     this.#flight = [
       rig.animate(path, options),

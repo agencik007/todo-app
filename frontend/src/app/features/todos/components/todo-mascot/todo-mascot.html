@@ -15,6 +15,13 @@
               }
             </span>
           }
+          @if (state() === 'thinking') {
+            <span class="thought">
+              @for (dot of [0, 1, 2]; track dot) {
+                <span></span>
+              }
+            </span>
+          }
           <span class="torso">
             @if (enabled()) {
               <span class="eyes">

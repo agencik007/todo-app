@@ -86,6 +86,27 @@ test('the mascot takes a trip across the screen every half minute', async ({
   expect(await todos.mascot().getAttribute('popover')).toBeNull();
 });
 
+test('a postponed walk keeps its turn when the task form closes', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await page.clock.install();
+  await page.reload();
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  await page.clock.fastForward(30_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'trip');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  await page.clock.fastForward(30_000);
+  expect(await todos.mascot().getAttribute('data-state')).toBe('idle');
+  await todos.addButton().click();
+  await expect(todos.formMascot()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(todos.mascot()).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.fastForward(30_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'walk');
+});
+
 test("the mascot's eyes follow the pointer", async ({ page }) => {
   const todos = new TodosPage(page);
   await expect(todos.mascotEye()).toBeVisible();
@@ -123,6 +144,43 @@ test('the mascot jumps onto the form and reads the title', async ({ page }) => {
   await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
 });
 
+for (const width of [390, 1280]) {
+  test(`the form mascot thinks and points at the submit button at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const todos = new TodosPage(page);
+    const mascot = todos.formMascot();
+    const title = todos.dialog.getByRole('textbox', { name: /^Title/ });
+    const description = todos.dialog.getByRole('textbox', { name: 'Description' });
+    await todos.addButton().click();
+    await expect(title).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(description).toBeFocused();
+    await expect(mascot).toHaveAttribute('data-state', 'thinking');
+    await page.keyboard.press('Tab');
+    await expect(mascot).toHaveAttribute('data-state', 'idle');
+    await title.fill('Watch the mascot');
+    for (const label of ['Add task', 'Save changes']) {
+      await description.click();
+      await expect(mascot).toHaveAttribute('data-state', 'thinking');
+      await page.keyboard.press('Tab');
+      await expect(mascot).toHaveAttribute('data-state', 'urging');
+      const submit = todos.dialog.getByRole('button', { name: label });
+      for (const side of ['left', 'right'] as const) {
+        await expect.poll(() => todos.armAlignment(side, submit)).toBeGreaterThan(0.95);
+      }
+      await title.focus();
+      await expect(mascot).toHaveAttribute('data-state', 'idle');
+      await submit.click();
+      await expect(todos.dialog).toBeHidden();
+      if (label === 'Add task') {
+        const row = todos.row('Watch the mascot');
+        await row.hover();
+        await row.getByRole('button', { name: 'Edit task' }).click();
+      }
+    }
+  });
+}
+
 test('with reduced motion the mascot keeps still, on the form too', async ({ page }) => {
   const todos = new TodosPage(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -136,6 +194,13 @@ test('with reduced motion the mascot keeps still, on the form too', async ({ pag
   await expect(todos.formMascot()).toHaveAttribute('data-state', 'idle');
   await expect(todos.mascotEye(todos.formMascot())).toBeVisible();
   expect(await todos.mascotAnimation(todos.formMascot(), '.arm--left')).toBe('none');
+  await todos.dialog.getByRole('textbox', { name: /^Title/ }).fill('Quiet task');
+  await todos.dialog.getByRole('textbox', { name: 'Description' }).focus();
+  await expect(todos.formMascot()).toHaveAttribute('data-state', 'thinking');
+  expect(await todos.mascotAnimation(todos.formMascot(), '.thought span')).toBe('none');
+  await page.keyboard.press('Tab');
+  await expect(todos.formMascot()).toHaveAttribute('data-state', 'urging');
+  expect(await todos.mascotAnimation(todos.formMascot(), '.arm--right')).toBe('none');
 });
 
 test('the mascot can be turned off in the settings', async ({ page, loggedIn }) => {

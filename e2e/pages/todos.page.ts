@@ -42,6 +42,19 @@ export class TodosPage {
     return mascot.locator('.eye').first();
   }
 
+  /** 1 means the arm points straight at the centre of the target. */
+  async armAlignment(side: 'left' | 'right', target: Locator): Promise<number> {
+    const box = await target.boundingBox();
+    if (!box) throw new Error('The target has no box');
+    return this.formMascot().locator('.arm--' + side).evaluate((arm, targetBox) => {
+      const rect = arm.getBoundingClientRect();
+      const matrix = new DOMMatrix(getComputedStyle(arm).transform);
+      const dx = targetBox.x + targetBox.width / 2 - (rect.x + rect.width / 2);
+      const dy = targetBox.y + targetBox.height / 2 - (rect.y + rect.height / 2);
+      return (-matrix.b * dx + matrix.a * dy) / Math.hypot(dx, dy);
+    }, box);
+  }
+
   /** The CSS animation running on a part of a mascot (`none` when still). */
   async mascotAnimation(mascot: Locator, part: string): Promise<string> {
     return mascot

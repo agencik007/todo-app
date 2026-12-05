@@ -333,6 +333,84 @@ $saccade: 90ms ease-out;
   }
 }
 
+:host([data-state='thinking']) {
+  .arm--left {
+    z-index: 1;
+    top: 72%;
+    height: 24px;
+    transform: rotate(-108deg);
+  }
+  .iris {
+    transform: translate(-2cqw, -6cqw);
+  }
+}
+.thought {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 5%;
+  display: flex;
+  gap: 3px;
+  padding: 6px 8px;
+  background: var(--p-content-background);
+  border-radius: var(--app-radius-full);
+  box-shadow: var(--app-shadow-sm);
+  &::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 6px;
+    height: 6px;
+    background: inherit;
+    border-radius: 50%;
+  }
+  span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--p-text-color);
+  }
+}
+:host([data-state='urging']) .arm {
+  z-index: 1;
+  height: 39px;
+  --point-turn: var(--urge-left, 0rad);
+  transform: rotate(var(--point-turn));
+  &--right {
+    --point-turn: var(--urge-right, 0rad);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-state='urging']) .arm {
+    animation: mascot-poke 2.6s ease-in-out infinite;
+  }
+  :host([data-state='thinking']) .iris {
+    animation: thinking-gaze 3s ease-in-out infinite alternate;
+  }
+  .thought span {
+    animation: thought-dot 1.4s ease-in-out infinite;
+    &:nth-child(2) {
+      animation-delay: 160ms;
+    }
+    &:nth-child(3) {
+      animation-delay: 320ms;
+    }
+  }
+}
+@keyframes thinking-gaze {
+  from {
+    transform: translate(-3cqw, -6cqw);
+  }
+  to {
+    transform: translate(3cqw, -7cqw);
+  }
+}
+@keyframes thought-dot {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 // Two pokes along the arm, then a rest
 @keyframes mascot-poke {
   0%,
