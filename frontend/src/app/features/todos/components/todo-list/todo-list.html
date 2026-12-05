@@ -515,14 +515,23 @@
               <app-todo-mascot
                 arriving
                 #formMascot
+                [submitTarget]="submitTarget"
                 [guide]="tf.titleInput()?.nativeElement ?? null"
+                [formPose]="
+                  tf.mascotPose() === 'urging' && !tf.todoModel().title.trim()
+                    ? 'idle'
+                    : tf.mascotPose()
+                "
               />
             </span>
           }
           <span class="p-dialog-title">
             {{ (editingTodo() ? 'TODOS.FORM.TITLE_EDIT' : 'TODOS.FORM.TITLE_ADD') | translate }}
           </span>
-          <div class="dialog-header-actions">
+          <div
+            class="dialog-header-actions"
+            #submitTarget
+          >
             <p-button
               type="button"
               size="small"

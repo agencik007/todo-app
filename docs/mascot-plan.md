@@ -1,7 +1,6 @@
 # Task mascot plan
 
-> **Status:** `idle`, `joy`, `trip`, the eyes following the pointer and the jump onto the task form
-> implemented; the rest is a proposal.
+> **Status:** Idle, joy, gaze, three outings, dizzy landings and the task form poses are implemented.
 > **Scope:** `frontend/`, `e2e/`, docs.
 
 The "Add task" floating button becomes a lively mascot: the button is its body, with two big,
@@ -40,7 +39,7 @@ The eyes are what the mascot is about.
   file is made in Rive's editor and can't be written as code. `TodoMascotComponent`'s inputs allow
   swapping the drawing later.
 - **Calm idle with occasional mischief**, since the mascot sits next to a list people read.
-- **A trip across the screen every 30 s**, a deliberate exception to the calm.
+- **One of three outings every 30 s**, a deliberate exception to the calm.
 - **Joy on completing a task.**
 - **A "Mascot" switch in the user menu settings** (on by default): motion that never stops next to
   content must be possible to turn off (WCAG 2.2.2). Off leaves the plain "+" button.
@@ -56,14 +55,18 @@ The eyes are what the mascot is about.
 
 ## Trip
 
-3.6 s, starting every 30 s: crouch, three somersaults to the left until off screen,
-back in from the right with a fourth one, landing on the button.
+Outings start 30 seconds apart. The first is a 3.6-second somersault trip off the left
+edge and back from the right. The next is a 12-second upright walk along the same route.
+The third is a three-second pirouette with five clockwise turns in the plane of
+the screen. The face stays visible throughout. The somersault and pirouette
+end with two seconds of swaying, circling eyes and orbiting stars. The cycle survives
+opening and closing the form. A postponed outing keeps its turn.
 
 - The list column clips its content, so for the trip the drawing is a `popover` in the browser's top
   layer, pinned over the button; the distances are measured when it starts.
 - The flying drawing lets clicks through; the empty button stays where it was and still works.
 - No trip with `prefers-reduced-motion`, with a dialog open, in a hidden tab, or when the button is
-  disabled. A task completed during a trip is celebrated after the landing.
+  disabled. A task completed during a trip is celebrated once the outing and any dizziness finish.
 
 ## On the task form
 
@@ -90,6 +93,11 @@ form instead and back onto the button when it closes (save, Escape or ×).
 - Off in the settings: no perch. With `prefers-reduced-motion`: no jump, it is simply there and
   points, with its eyes straight ahead.
 
+On create and edit, focusing the description raises a hand and a thought bubble.
+Leaving the description makes both hands point at the submit button until the title
+or description regains focus. An empty title redirects the guide to the title field.
+With reduced motion the bubble, eyes and hands hold their poses.
+
 ## Motion rules
 
 Only `transform` and `opacity` move. The button (the hit area) stays still; its content jumps. With
@@ -101,10 +109,11 @@ also while offline), without waiting for the server.
 ## Dev preview
 
 In `ng serve` a second button above the weather one (bottom left) unfolds `TodoMascotPreviewComponent`.
-It plays `idle`, a blink, the mischief, a glance, `joy`, `trip`, a jump and the task form on the mascot
+It plays `idle`, a blink, the mischief, a glance, `joy`, all three outings, dizziness, thinking, a jump and the task form on the mascot
 on screen, turns the mascot off and on, and shows its `data-state`. While it is unfolded no trip starts
 on its own. Mascots register with `MascotPreviewService` in dev mode only. A new state needs a button
-there.
+there. The expanded bar counts down the remaining seconds of timed animations
+and shows when the scheduler will next check whether a button outing can start.
 
 ## Later stages
 

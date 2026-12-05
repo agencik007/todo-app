@@ -18,6 +18,7 @@
       [formField]="todoForm.title"
       [class.ng-invalid]="todoForm.title().invalid() && todoForm.title().touched()"
       [class.ng-dirty]="todoForm.title().invalid() && todoForm.title().touched()"
+      (focus)="mascotPose.set('idle')"
     />
     @if (todoForm.title().touched() && todoForm.title().invalid()) {
       <small
@@ -39,6 +40,8 @@
       class="p-inputtext w-full description-input"
       [placeholder]="'TODOS.FORM.FIELD_DESCRIPTION_PLACEHOLDER' | translate"
       [formField]="todoForm.description"
+      (focus)="mascotPose.set('thinking')"
+      (blur)="mascotPose.set('urging')"
     >
     </textarea>
   </app-form-field>

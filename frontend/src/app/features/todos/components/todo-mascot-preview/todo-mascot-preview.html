@@ -45,6 +45,16 @@
         @if (state(); as current) {
           {{ 'MASCOT_PREVIEW.STATE' | translate }}
           <code>{{ enabled() ? current : 'plain' }}</code>
+          @if (enabled() && animationSeconds() !== null) {
+            <span>{{
+              'MASCOT_PREVIEW.TIME_LEFT' | translate: { seconds: animationSeconds() }
+            }}</span>
+          }
+          @if (enabled() && !reducedMotion() && tripSeconds() !== null) {
+            <span>{{
+              'MASCOT_PREVIEW.NEXT_TRIP_CHECK' | translate: { seconds: tripSeconds() }
+            }}</span>
+          }
         } @else {
           {{ 'MASCOT_PREVIEW.MISSING' | translate }}
           <a routerLink="/todos">{{ 'MASCOT_PREVIEW.GO_TO_LIST' | translate }}</a>

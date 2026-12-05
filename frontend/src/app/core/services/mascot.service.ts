@@ -1,5 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 
+const outings = ['trip', 'walk', 'pirouette'] as const;
+export type MascotOuting = (typeof outings)[number];
+
 /**
  * Whether the "Add task" button is drawn as the animated mascot. On by
  * default; the user can turn it off in the settings (it moves on its own next
@@ -13,6 +16,14 @@ export class MascotService {
 
   readonly #enabled = signal(this.#loadEnabled());
   readonly enabled = this.#enabled.asReadonly();
+
+  #outingIndex = 0;
+
+  takeNextOuting(): MascotOuting {
+    const outing = outings[this.#outingIndex];
+    this.#outingIndex = (this.#outingIndex + 1) % outings.length;
+    return outing;
+  }
 
   setEnabled(enabled: boolean): void {
     this.#enabled.set(enabled);

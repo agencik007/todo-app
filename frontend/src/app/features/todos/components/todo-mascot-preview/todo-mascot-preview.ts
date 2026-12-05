@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -54,6 +55,10 @@ export class TodoMascotPreviewComponent {
     { action: 'wander', label: 'MASCOT_PREVIEW.WANDER', moves: true },
     { action: 'joy', label: 'MASCOT_PREVIEW.JOY', moves: false },
     { action: 'trip', label: 'MASCOT_PREVIEW.TRIP', moves: true },
+    { action: 'walk', label: 'MASCOT_PREVIEW.WALK', moves: true },
+    { action: 'pirouette', label: 'MASCOT_PREVIEW.PIROUETTE', moves: true },
+    { action: 'dizzy', label: 'MASCOT_PREVIEW.DIZZY', moves: true },
+    { action: 'thinking', label: 'MASCOT_PREVIEW.THINKING', moves: false },
     { action: 'jump', label: 'MASCOT_PREVIEW.JUMP', moves: true },
     { action: 'form', label: 'MASCOT_PREVIEW.FORM', moves: false },
   ];
@@ -62,6 +67,13 @@ export class TodoMascotPreviewComponent {
   readonly target = this.#preview.target;
   readonly enabled = this.#mascot.enabled;
   readonly reducedMotion = signal(false);
+  readonly #now = signal(Date.now());
+  readonly animationSeconds = computed(() =>
+    this.#secondsUntil(this.target()?.animationEndsAt()),
+  );
+  readonly tripSeconds = computed(() =>
+    this.#secondsUntil(this.target()?.nextTripCheckAt()),
+  );
 
   readonly state = computed(() => this.target()?.state() ?? null);
   readonly items = computed(() => {
@@ -74,11 +86,25 @@ export class TodoMascotPreviewComponent {
   });
 
   constructor() {
+    effect((onCleanup) => {
+      if (this.isOpen() && this.enabled() && this.target()) {
+        this.#now.set(Date.now());
+        const timer = setInterval(() => this.#now.set(Date.now()), 250);
+        onCleanup(() => clearInterval(timer));
+      }
+    });
     const query = matchMedia('(prefers-reduced-motion: reduce)');
     const read = (): void => this.reducedMotion.set(query.matches);
     read();
     query.addEventListener('change', read);
     this.#destroyRef.onDestroy(() => query.removeEventListener('change', read));
+  }
+
+  #secondsUntil(deadline: number | null | undefined): number | null {
+    if (deadline == null) return null;
+    // A manually started animation can begin between two clock ticks.
+    const now = Math.max(this.#now(), Date.now());
+    return Math.max(0, Math.ceil((deadline - now) / 1000));
   }
 
   onToggleOpen(): void {
