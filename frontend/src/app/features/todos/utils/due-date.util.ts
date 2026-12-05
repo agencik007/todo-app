@@ -3,14 +3,8 @@ import { dateTimeFormat } from '../../../shared/utils/intl.util';
 
 export type DueStatus = 'overdue' | 'today' | 'upcoming';
 
-export const DUE_TIME_PRESETS: readonly {
-  key: 'MORNING' | 'AFTERNOON' | 'EVENING';
-  time: string;
-}[] = [
-  { key: 'MORNING', time: '09:00' },
-  { key: 'AFTERNOON', time: '14:00' },
-  { key: 'EVENING', time: '19:00' },
-];
+/** The one-click times of the due panel (`HH:MM`). */
+export const DUE_TIME_PRESETS: readonly string[] = ['09:00', '14:00', '19:00'];
 
 export interface ReminderOption {
   /** Minutes before the due moment; `null` = no reminder. */
@@ -103,7 +97,8 @@ export function dueStatus(
   return 'upcoming';
 }
 
-function formatTime(dueTime: string, lang: string): string {
+/** A time of day as the language writes it. */
+export function formatTime(dueTime: string, lang: string): string {
   return dateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).format(
     fromTimeString(dueTime),
   );

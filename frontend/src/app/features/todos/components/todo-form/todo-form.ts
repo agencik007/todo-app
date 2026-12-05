@@ -22,7 +22,6 @@ import {
   TodosService,
 } from '@api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DatePicker } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import {
@@ -46,20 +45,11 @@ import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { GroupStore } from '../../../groups/store/group.store';
 import {
-  addDays,
-  DUE_TIME_PRESETS,
-  fromIsoDate,
-  fromTimeString,
   REMINDER_OPTIONS_DATE_ONLY,
   REMINDER_OPTIONS_TIMED,
-  toIsoDate,
-  toTimeString,
 } from '../../utils/due-date.util';
+import { DueDateFieldComponent } from '../due-date-field/due-date-field';
 import { reduceSuggestion, SuggestionState } from './group-suggestion';
-
-/** Keeps the picker's value stable while other fields change. */
-const sameInstant = (a: Date | null, b: Date | null): boolean =>
-  a?.getTime() === b?.getTime();
 
 interface TodoFormModel {
   title: string;
@@ -104,10 +94,10 @@ const NO_SUGGESTION: GroupSuggestion = {
     FormField,
     InputTextModule,
     Select,
-    DatePicker,
     TranslatePipe,
     BadgeComponent,
     FormFieldComponent,
+    DueDateFieldComponent,
   ],
   templateUrl: './todo-form.html',
   styleUrl: './todo-form.scss',
@@ -150,27 +140,6 @@ export class TodoFormComponent {
 
   readonly groups = this.#groupStore.groups;
 
-  /** The pickers hold `Date`s; the model keeps the API's strings. */
-  readonly dueDateValue = computed(
-    () => {
-      const iso = this.todoModel().dueDate;
-      return iso ? fromIsoDate(iso) : null;
-    },
-    { equal: sameInstant },
-  );
-
-  readonly dueTimeValue = computed(
-    () => {
-      const time = this.todoModel().dueTime;
-      return time ? fromTimeString(time) : null;
-    },
-    { equal: sameInstant },
-  );
-
-  readonly hourFormat = computed(() =>
-    this.#language.currentLang() === 'pl' ? '24' : '12',
-  );
-
   /** The choices depend on whether the task has a time. */
   readonly reminderOptions = computed(() => {
     this.#language.currentLang();
@@ -199,8 +168,6 @@ export class TodoFormComponent {
   });
 
   readonly creatingGroup = signal(false);
-
-  readonly timePresets = DUE_TIME_PRESETS;
 
   /** Bumped by reset(), so the same text typed again asks again. */
   readonly #formRun = signal(0);
@@ -334,22 +301,23 @@ export class TodoFormComponent {
     this.suggestion.update((s) => ({ ...s, source: 'user', chip: null }));
   }
 
-  onDueDateChange(date: Date | null): void {
+  /** `null` clears the due moment, with its time and reminder. */
+  onDueDateChange(date: string | null): void {
     this.todoModel.update((m) => ({
       ...m,
-      dueDate: date ? toIsoDate(date) : null,
+      dueDate: date,
       dueTime: date ? m.dueTime : null,
       reminderOffsetMinutes: date ? m.reminderOffsetMinutes : null,
     }));
   }
 
-  onDueTimeChange(date: Date | null): void {
+  onDueTimeChange(time: string | null): void {
     this.todoModel.update((m) => ({
       ...m,
-      dueTime: date ? toTimeString(date) : null,
+      dueTime: time,
       // Date-only tasks have no "15 minutes / 1 hour before"; the server maps them to 0.
       reminderOffsetMinutes:
-        !date &&
+        !time &&
         (m.reminderOffsetMinutes === 15 || m.reminderOffsetMinutes === 60)
           ? 0
           : m.reminderOffsetMinutes,
@@ -358,19 +326,6 @@ export class TodoFormComponent {
 
   onReminderChange(offset: number | null): void {
     this.todoModel.update((m) => ({ ...m, reminderOffsetMinutes: offset }));
-  }
-
-  /** Sets the date to today (0) or tomorrow (1); the time stays. */
-  onQuickDate(offsetDays: 0 | 1): void {
-    this.todoModel.update((m) => ({
-      ...m,
-      dueDate: addDays(toIsoDate(new Date()), offsetDays),
-    }));
-  }
-
-  /** Sets the time of the chosen date; the date stays. */
-  onQuickTime(time: string): void {
-    this.todoModel.update((m) => ({ ...m, dueTime: time }));
   }
 
   onUndoSuggestion(): void {
