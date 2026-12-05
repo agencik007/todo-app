@@ -19,9 +19,14 @@ import {
   MascotPreviewService,
   MascotPreviewTarget,
 } from '../../../../core/services/mascot-preview.service';
+import {
+  MascotOuting,
+  MascotService,
+} from '../../../../core/services/mascot.service';
 
 /** `away`: hidden until `jumpIn()`; `jump`: flying there. */
-export type MascotState = 'idle' | 'joy' | 'trip' | 'away' | 'jump';
+export type MascotState =
+  'idle' | 'joy' | MascotOuting | 'dizzy' | 'away' | 'jump';
 
 /** A point on the screen in client coordinates. */
 interface Point {
@@ -56,6 +61,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly #destroyRef = inject(DestroyRef);
   readonly #host: HTMLElement = inject(ElementRef).nativeElement;
   readonly #injector = inject(Injector);
+  readonly #mascot = inject(MascotService);
   readonly #preview = inject(MascotPreviewService);
 
   /** Matches the length of the joy keyframes in the stylesheet. */
@@ -63,7 +69,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   /** From the start of one trip across the screen to the start of the next. */
   static readonly TRIP_EVERY_MS = 30_000;
   /** Matches the length of the trip keyframes in the stylesheet. */
-  static readonly TRIP_MS = 3600;
+  static readonly OUTING_MS = { trip: 3600, walk: 12_000, pirouette: 3000 };
+  static readonly DIZZY_MS = 2000;
   /** How far past the screen edge it goes, so spinning arms are gone too. */
   static readonly OFFSCREEN_PX = 48;
   /** A jump: the flight with its somersault, then the landing. */
@@ -132,7 +139,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     });
     effect(() => {
       if (!this.enabled()) {
-        untracked(() => this.#stop());
+        untracked(() => {
+          this.#owesJoy = false;
+          this.#stop();
+        });
       }
     });
     // Typing, moving the caret or resizing re-aims the eyes and the arm
@@ -178,7 +188,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   }
 
   #onTaskCompleted(): void {
-    if (this.state() === 'trip' || this.state() === 'jump') {
+    if (this.state() !== 'idle' && this.state() !== 'joy') {
       this.#owesJoy = true;
     } else {
       this.#celebrate();
@@ -201,10 +211,9 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.#clearTripTimer();
     this.#tripTimer = setTimeout(() => {
       if (this.#canTravel()) {
-        this.#startTrip();
-      } else {
-        this.#scheduleTrip();
+        this.#startTrip(this.#mascot.takeNextOuting());
       }
+      this.#scheduleTrip();
     }, delay);
   }
 
@@ -251,7 +260,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.#host.showPopover();
   }
 
-  #startTrip(): void {
+  #startTrip(outing: MascotOuting | 'dizzy'): void {
     const rect = this.#host.getBoundingClientRect();
     const margin = TodoMascotComponent.OFFSCREEN_PX;
     const width = document.documentElement.clientWidth;
@@ -262,22 +271,46 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     );
     this.#pin(rect);
 
-    this.state.set('trip');
-    // Spinning, the eyes can't aim at a point on the screen
+    if (outing === 'dizzy') {
+      this.#startDizzy();
+      return;
+    }
+    if (outing === 'walk') {
+      const exit = rect.right + margin;
+      const entry = width - rect.left + margin;
+      const crossing = exit / (exit + entry);
+      const rig = this.#host.querySelector<HTMLElement>('.rig');
+      if (rig) {
+        this.#flight = [
+          rig.animate(
+            [
+              { transform: 'translateX(0)' },
+              { offset: crossing, transform: `translateX(-${exit}px)` },
+              { offset: crossing, transform: `translateX(${entry}px)` },
+              { transform: 'translateX(0)' },
+            ],
+            TodoMascotComponent.OUTING_MS.walk,
+          ),
+        ];
+      }
+    }
+    this.state.set(outing);
     this.#requestGaze();
-    this.#timer = setTimeout(() => this.#land(), TodoMascotComponent.TRIP_MS);
-  }
-
-  #land(): void {
-    this.#stop();
-    this.#payJoy();
-    this.#requestGaze();
-    this.#scheduleTrip(
-      TodoMascotComponent.TRIP_EVERY_MS - TodoMascotComponent.TRIP_MS,
+    this.#timer = setTimeout(
+      () =>
+        outing === 'walk' || this.#reducedMotion()
+          ? this.#land()
+          : this.#startDizzy(),
+      TodoMascotComponent.OUTING_MS[outing],
     );
   }
 
-  #landJump(): void {
+  #startDizzy(): void {
+    this.state.set('dizzy');
+    this.#timer = setTimeout(() => this.#land(), TodoMascotComponent.DIZZY_MS);
+  }
+
+  #land(): void {
     this.#stop();
     this.#payJoy();
     this.#requestGaze();
@@ -330,6 +363,15 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         this.#lookAt(null);
       }
     };
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.#reducedMotionQuery = motion;
+    const onMotionChange = (): void => {
+      if (motion.matches && this.#host.hasAttribute('popover')) {
+        this.#land();
+      }
+      this.#requestGaze();
+    };
+    motion.addEventListener('change', onMotionChange);
     const root = document.documentElement;
 
     document.addEventListener('pointermove', onPointer, { passive: true });
@@ -337,6 +379,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     document.addEventListener('focusin', onFocus);
     root.addEventListener('pointerleave', onLeave);
     this.#destroyRef.onDestroy(() => {
+      motion.removeEventListener('change', onMotionChange);
       document.removeEventListener('pointermove', onPointer);
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('focusin', onFocus);
@@ -514,9 +557,15 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         this.#celebrate();
         break;
       case 'trip':
-        if (typeof this.#host.showPopover === 'function') {
+      case 'walk':
+      case 'pirouette':
+      case 'dizzy':
+        if (
+          !this.#reducedMotion() &&
+          typeof this.#host.showPopover === 'function'
+        ) {
           this.run.update((n) => n + 1);
-          this.#startTrip();
+          this.#startTrip(action);
         }
         break;
       case 'jump':
@@ -627,6 +676,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         options,
       ),
     ];
-    this.#flight[0].onfinish = (): void => this.#landJump();
+    this.#flight[0].onfinish = (): void => this.#land();
   }
 }

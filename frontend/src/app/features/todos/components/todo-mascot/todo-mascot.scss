@@ -437,6 +437,133 @@ $saccade: 90ms ease-out;
   }
 }
 
+:host([popover]) .torso {
+  pointer-events: none;
+}
+
+:host([data-state='walk']) {
+  .iris {
+    transform: translateX(-6cqw);
+  }
+  .hop {
+    animation: walk-hop 600ms ease-in-out infinite;
+  }
+  .arm {
+    animation: walk-arm 600ms ease-in-out infinite alternate;
+  }
+  .arm--right {
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes walk-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes walk-arm {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+
+:host([data-state='pirouette']) {
+  .spin {
+    animation: pirouette 3s ease-in-out;
+  }
+  .spin,
+  .breath {
+    transform-style: preserve-3d;
+  }
+  .torso,
+  .arm {
+    backface-visibility: hidden;
+  }
+  .breath::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mascot-radius, var(--app-radius-xl));
+    background: var(--p-primary-600);
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+  }
+}
+@keyframes pirouette {
+  to {
+    transform: rotateY(5turn);
+  }
+}
+
+:host([data-state='dizzy']) {
+  .rig {
+    animation: dizzy-sway 2s ease-in-out;
+  }
+  .iris {
+    animation: dizzy-eyes 500ms linear infinite;
+  }
+  .arm--left {
+    transform: rotate(12deg);
+  }
+  .arm--right {
+    transform: rotate(-12deg);
+  }
+}
+.stars {
+  position: absolute;
+  top: -25%;
+  left: 50%;
+  color: var(--p-amber-400);
+  span {
+    position: absolute;
+    animation: orbit-star 1.2s linear infinite;
+    &:nth-child(2) {
+      animation-delay: -400ms;
+    }
+    &:nth-child(3) {
+      animation-delay: -800ms;
+    }
+  }
+}
+@keyframes orbit-star {
+  from {
+    transform: translate(-50%, -50%) scaleY(0.3) rotate(0turn) translateX(22px)
+      rotate(0turn) scaleY(3.33);
+  }
+  to {
+    transform: translate(-50%, -50%) scaleY(0.3) rotate(1turn) translateX(22px)
+      rotate(-1turn) scaleY(3.33);
+  }
+}
+@keyframes dizzy-sway {
+  15%,
+  55% {
+    transform: rotate(-8deg);
+  }
+  35%,
+  70% {
+    transform: rotate(8deg);
+  }
+  82%,
+  94% {
+    transform: rotate(-3deg);
+  }
+  88% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes dizzy-eyes {
+  from {
+    transform: rotate(0turn) translateX(4cqw) rotate(0turn);
+  }
+  to {
+    transform: rotate(1turn) translateX(4cqw) rotate(-1turn);
+  }
+}
+
 // The jump's path is drawn by TodoMascotComponent.jumpIn (Web Animations)
 :host([data-state='trip']) {
   .rig {

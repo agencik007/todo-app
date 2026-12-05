@@ -1,7 +1,17 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
 
 export type MascotPreviewAction =
-  'idle' | 'blink' | 'antic' | 'wander' | 'joy' | 'trip' | 'jump' | 'form';
+  | 'idle'
+  | 'blink'
+  | 'antic'
+  | 'wander'
+  | 'joy'
+  | 'trip'
+  | 'walk'
+  | 'pirouette'
+  | 'dizzy'
+  | 'jump'
+  | 'form';
 
 /** A mascot on screen, as the dev-only preview bar sees it. */
 export interface MascotPreviewTarget {

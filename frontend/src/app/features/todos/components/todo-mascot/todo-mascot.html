@@ -8,6 +8,13 @@
             <span class="arm arm--right"></span>
           }
 
+          @if (state() === 'dizzy') {
+            <span class="stars">
+              @for (star of [0, 1, 2]; track star) {
+                <span>✦</span>
+              }
+            </span>
+          }
           <span class="torso">
             @if (enabled()) {
               <span class="eyes">

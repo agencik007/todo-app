@@ -62,8 +62,21 @@ test('the mascot takes a trip across the screen every half minute', async ({
   await expect(todos.row('Feed the cat').getByRole('checkbox')).toBeChecked();
   await expect(todos.mascot()).toHaveAttribute('data-state', 'trip');
   await page.clock.fastForward(3_600);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'dizzy');
+  await page.clock.fastForward(2_000);
   await expect(todos.mascot()).toHaveAttribute('data-state', 'joy');
   await page.clock.fastForward(700);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+
+  await page.clock.fastForward(23_700);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'walk');
+  await page.clock.fastForward(12_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  await page.clock.fastForward(18_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'pirouette');
+  await page.clock.fastForward(3_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'dizzy');
+  await page.clock.fastForward(2_000);
   await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
 
   // Sweeping the screen is exactly what reduced motion switches off
