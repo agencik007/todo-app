@@ -659,6 +659,20 @@ class TestTodoCompletion:
         assert parse_time(repeated) == parse_time(CLICK)
         assert parse_time(renamed) == parse_time(CLICK)
 
+    def test_completion_from_before_recording_is_not_backfilled(
+        self, authenticated_client: TestClient, test_db, test_user
+    ):
+        """Test a todo completed without a recorded time never gets one guessed."""
+        todo = Todo(
+            title="Old", completed=True, completed_at=None, user_id=test_user.id
+        )
+        test_db.add(todo)
+        test_db.commit()
+
+        stored = self._update(authenticated_client, todo.id, {"completed": True})
+
+        assert stored is None
+
     def test_redone_completion_takes_the_new_time(
         self, authenticated_client: TestClient
     ):
