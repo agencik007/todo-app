@@ -46,6 +46,7 @@ import { TodoStore } from '../../store/todo.store';
 import {
   DueStatus,
   dueStatus,
+  formatCompletedLabel,
   formatDueFull,
   formatDueLabel,
   reminderKey,
@@ -69,7 +70,12 @@ interface TodoRow {
   } | null;
   createdRelative: string;
   createdFull: string;
-  /** Null for a task never changed since it was created. */
+  /** Null unless the task is completed and the completion time is known. */
+  completed: { label: string; tooltip: string } | null;
+  /**
+   * Null for a task never changed since it was created, and when `completed`
+   * is shown (the last change is then usually the completion).
+   */
   updatedRelative: string | null;
   updatedFull: string | null;
 }
@@ -172,9 +178,30 @@ export class TodoListComponent implements OnInit {
       tomorrow: this.#translate.instant('TODOS.LIST.DUE_TOMORROW'),
       yesterday: this.#translate.instant('TODOS.LIST.DUE_YESTERDAY'),
     };
+    const completedWords = {
+      today: this.#translate.instant('TODOS.LIST.COMPLETED_TODAY'),
+      yesterday: this.#translate.instant('TODOS.LIST.COMPLETED_YESTERDAY'),
+    };
 
     return this.todos().map((todo) => {
-      const updated = todo.updatedAt !== todo.createdAt;
+      let completed: TodoRow['completed'] = null;
+      if (todo.completed && todo.completedAt) {
+        // `nowMs`, not `now`: a task completed since the last tick would be
+        // cut back to that tick.
+        const when = formatCompletedLabel(
+          todo.completedAt,
+          new Date(nowMs),
+          lang,
+          completedWords,
+        );
+        completed = {
+          label: this.#translate.instant('TODOS.LIST.COMPLETED_LABEL', {
+            when,
+          }),
+          tooltip: `${this.#translate.instant('TODOS.LIST.COMPLETED_AT')}: ${formatDateTime(todo.completedAt)}`,
+        };
+      }
+      const updated = !completed && todo.updatedAt !== todo.createdAt;
       let due: TodoRow['due'] = null;
       if (todo.dueDate) {
         const state = dueStatus(todo, now);
@@ -194,6 +221,7 @@ export class TodoListComponent implements OnInit {
         group: todo.groupId ? groups.get(todo.groupId) : undefined,
         createdRelative: relativeTimeFrom(todo.createdAt, lang, nowMs),
         createdFull: formatDateTime(todo.createdAt),
+        completed,
         updatedRelative: updated
           ? relativeTimeFrom(todo.updatedAt, lang, nowMs)
           : null,

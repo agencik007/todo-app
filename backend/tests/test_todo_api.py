@@ -9,6 +9,9 @@ These tests verify that our REST API works correctly:
 - DELETE /todos/{id} - delete todo
 """
 
+from datetime import UTC, datetime, timedelta
+
+import pytest
 from fastapi.testclient import TestClient
 
 from config.api_messages import ApiMessages, api_error
@@ -556,3 +559,160 @@ class TestTodoDueDate:
         )
 
         assert response.status_code == 422
+
+
+CLICK = "2026-01-02T13:00:00Z"
+LATER = "2026-01-03T09:00:00Z"
+
+
+def parse_time(value: str) -> datetime:
+    """Read a timestamp from a response (or a constant) as a datetime."""
+    return datetime.fromisoformat(value)
+
+
+class TestTodoCompletion:
+    """Test the completion time of a todo (completedAt)."""
+
+    def _create(self, client: TestClient) -> int:
+        return client.post("/todos", json={"title": "A"}).json()["id"]
+
+    def _update(self, client: TestClient, todo_id: int, body: dict) -> str | None:
+        response = client.put(f"/todos/{todo_id}", json=body)
+        assert response.status_code == 200
+        return response.json()["completedAt"]
+
+    def _complete_at_click(self, client: TestClient) -> int:
+        todo_id = self._create(client)
+        self._update(client, todo_id, {"completed": True, "completedAt": CLICK})
+        return todo_id
+
+    def test_completing_stores_the_click_time(self, authenticated_client: TestClient):
+        """Test PUT keeps the time the client sends with the completion."""
+        todo_id = self._create(authenticated_client)
+
+        stored = self._update(
+            authenticated_client, todo_id, {"completed": True, "completedAt": CLICK}
+        )
+
+        assert parse_time(stored) == parse_time(CLICK)
+
+    def test_completing_without_time_uses_server_time(
+        self, authenticated_client: TestClient
+    ):
+        """Test a completion without a time (previous frontend) is stamped."""
+        todo_id = self._create(authenticated_client)
+
+        before = datetime.now(UTC)
+        stored = self._update(authenticated_client, todo_id, {"completed": True})
+        after = datetime.now(UTC)
+
+        assert before <= parse_time(stored) <= after
+
+    def test_future_time_is_replaced_with_server_time(
+        self, authenticated_client: TestClient
+    ):
+        """Test a wrong device clock never gets the change rejected."""
+        todo_id = self._create(authenticated_client)
+        tomorrow = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+
+        before = datetime.now(UTC)
+        stored = self._update(
+            authenticated_client, todo_id, {"completed": True, "completedAt": tomorrow}
+        )
+        after = datetime.now(UTC)
+
+        assert before <= parse_time(stored) <= after
+
+    @pytest.mark.parametrize(
+        "implausible",
+        ["0001-01-01T00:00:00+05:00", "1970-01-01T00:00:00Z"],
+        ids=["year-1-with-offset", "reset-device-clock"],
+    )
+    def test_implausibly_old_time_is_replaced_with_server_time(
+        self, authenticated_client: TestClient, implausible: str
+    ):
+        """Test a time before 2000 is stamped with the server time, not rejected."""
+        todo_id = self._create(authenticated_client)
+
+        before = datetime.now(UTC)
+        stored = self._update(
+            authenticated_client,
+            todo_id,
+            {"completed": True, "completedAt": implausible},
+        )
+        after = datetime.now(UTC)
+        listed = authenticated_client.get("/todos")
+
+        assert before <= parse_time(stored) <= after
+        assert listed.status_code == 200
+        assert listed.json()[0]["completedAt"] == stored
+
+    def test_repeated_completion_without_time_keeps_it(
+        self, authenticated_client: TestClient
+    ):
+        """Test later updates without a time leave the completion time alone."""
+        todo_id = self._complete_at_click(authenticated_client)
+
+        repeated = self._update(authenticated_client, todo_id, {"completed": True})
+        renamed = self._update(authenticated_client, todo_id, {"title": "B"})
+
+        assert parse_time(repeated) == parse_time(CLICK)
+        assert parse_time(renamed) == parse_time(CLICK)
+
+    def test_completion_from_before_recording_is_not_backfilled(
+        self, authenticated_client: TestClient, test_db, test_user
+    ):
+        """Test a todo completed without a recorded time never gets one guessed."""
+        todo = Todo(
+            title="Old", completed=True, completed_at=None, user_id=test_user.id
+        )
+        test_db.add(todo)
+        test_db.commit()
+
+        stored = self._update(authenticated_client, todo.id, {"completed": True})
+
+        assert stored is None
+
+    def test_redone_completion_takes_the_new_time(
+        self, authenticated_client: TestClient
+    ):
+        """Test undo and redo merged into one change moves the time."""
+        todo_id = self._complete_at_click(authenticated_client)
+
+        stored = self._update(
+            authenticated_client, todo_id, {"completed": True, "completedAt": LATER}
+        )
+
+        assert parse_time(stored) == parse_time(LATER)
+
+    def test_undoing_clears_the_time(self, authenticated_client: TestClient):
+        """Test an uncompleted todo has no completion time."""
+        todo_id = self._complete_at_click(authenticated_client)
+
+        stored = self._update(
+            authenticated_client, todo_id, {"completed": False, "completedAt": CLICK}
+        )
+
+        assert stored is None
+
+    def test_time_without_completed_is_ignored(self, authenticated_client: TestClient):
+        """Test a completion time alone changes nothing."""
+        todo_id = self._create(authenticated_client)
+
+        stored = self._update(authenticated_client, todo_id, {"completedAt": CLICK})
+
+        assert stored is None
+
+    def test_create_completed(self, authenticated_client: TestClient):
+        """Test POST /todos follows the same rules."""
+        done = authenticated_client.post(
+            "/todos", json={"title": "A", "completed": True, "completedAt": CLICK}
+        )
+        open_todo = authenticated_client.post(
+            "/todos", json={"title": "B", "completed": False, "completedAt": CLICK}
+        )
+
+        assert done.status_code == 201
+        assert parse_time(done.json()["completedAt"]) == parse_time(CLICK)
+        assert open_todo.status_code == 201
+        assert open_todo.json()["completedAt"] is None

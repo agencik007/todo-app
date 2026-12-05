@@ -132,6 +132,24 @@ export function formatDueLabel(
   return dueTime ? `${label}, ${formatTime(dueTime, lang)}` : label;
 }
 
+/**
+ * When a task was completed, in the viewer's local time: "today, 2:00 PM",
+ * "yesterday, 2:00 PM" or the date. A time after `now` is shown as `now`.
+ */
+export function formatCompletedLabel(
+  completedAt: string,
+  now: Date,
+  lang: string,
+  words: { today: string; yesterday: string },
+): string {
+  const at = new Date(Math.min(Date.parse(completedAt), now.getTime()));
+  // Never in the future, so "tomorrow" can't come up.
+  return formatDueLabel(toIsoDate(at), toTimeString(at), now, lang, {
+    ...words,
+    tomorrow: words.today,
+  });
+}
+
 /** Weekday, day, month, year and time, for the tooltip. */
 export function formatDueFull(
   dueDate: string,

@@ -29,6 +29,7 @@ export interface Todo {
     userId: number;
     clientId?: string | null;
     ownerEmail?: string | null;
+    completedAt?: string | null;
     remindAt?: string | null;
     createdAt: string;
     updatedAt: string;

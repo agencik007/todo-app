@@ -2,7 +2,7 @@
 Todo routes - CRUD operations for todo items.
 """
 
-from datetime import date, time
+from datetime import UTC, date, datetime, time
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -26,6 +26,7 @@ from models.schemas import (
 from models.todo import Todo as TodoModel
 from models.user import User
 from services.auth_service import verify_token
+from services.completion import resolve_completed_at
 from services.embedder import (
     Embedder,
     embed_one,
@@ -325,6 +326,13 @@ def create_todo(
     todo_data["reminder_offset_minutes"] = validate_reminder(
         todo.due_date, todo.due_time, todo.reminder_offset_minutes
     )
+    todo_data["completed_at"] = resolve_completed_at(
+        was_completed=False,
+        completed=todo.completed,
+        current=None,
+        requested=todo.completed_at,
+        now=datetime.now(UTC),
+    )
     todo_data["user_id"] = current_user.id
     if todo.client_id is not None:
         todo_data["client_id"] = str(todo.client_id)
@@ -433,6 +441,18 @@ def update_todo(
             offset = todo.reminder_offset_minutes
         update_data["reminder_offset_minutes"] = validate_reminder(
             final_date, final_time, offset
+        )
+
+    # The completion time is only read together with the completed flag, and
+    # resolved before that flag overwrites the stored one.
+    requested_completed_at = update_data.pop("completed_at", None)
+    if update_data.get("completed") is not None:
+        todo.completed_at = resolve_completed_at(
+            was_completed=bool(todo.completed),
+            completed=update_data["completed"],
+            current=todo.completed_at,
+            requested=requested_completed_at,
+            now=datetime.now(UTC),
         )
 
     for field, value in update_data.items():

@@ -375,6 +375,26 @@
                       {{ row.createdRelative }}
                     </span>
 
+                    @if (row.completed; as completed) {
+                      <span
+                        class="meta-sep"
+                        aria-hidden="true"
+                        >·</span
+                      >
+                      <span
+                        tooltipPosition="top"
+                        class="meta-item"
+                        [pTooltip]="completed.tooltip"
+                        data-testid="completed-at"
+                      >
+                        <i
+                          class="pi pi-check"
+                          aria-hidden="true"
+                        ></i>
+                        <span>{{ completed.label }}</span>
+                      </span>
+                    }
+
                     @if (row.updatedRelative) {
                       <span
                         class="meta-sep"

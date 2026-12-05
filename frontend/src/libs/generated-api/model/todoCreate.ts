@@ -25,5 +25,6 @@ export interface TodoCreate {
     dueTime?: string | null;
     reminderOffsetMinutes?: number | null;
     clientId?: string | null;
+    completedAt?: string | null;
 }
 

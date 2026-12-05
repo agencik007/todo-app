@@ -16,6 +16,7 @@ export interface TodoUpdate {
     title?: string | null;
     description?: string | null;
     completed?: boolean | null;
+    completedAt?: string | null;
     index?: number | null;
     groupId?: number | null;
     dueDate?: string | null;

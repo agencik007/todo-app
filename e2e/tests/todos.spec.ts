@@ -1,3 +1,4 @@
+import { createTodoViaApi } from '../fixtures/api';
 import { expect, test } from '../fixtures/test';
 import { UserMenu } from '../pages/auth.pages';
 import { TodosPage } from '../pages/todos.page';
@@ -253,6 +254,50 @@ test('status filters show pending and completed tasks separately', async ({ page
   await todos.filter('All').click();
   await expect(todos.row('Pending task')).toBeVisible();
   await expect(todos.row('Done task')).toBeVisible();
+});
+
+test('shows when a task was completed', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await todos.add('Pay the rent');
+  await expect(todos.completedAt('Pay the rent')).toBeHidden();
+
+  await todos.toggle('Pay the rent');
+  const label = /^Completed today, \d{1,2}:\d{2}\s[AP]M$/;
+  await expect(todos.completedAt('Pay the rent')).toHaveText(label);
+
+  await page.reload();
+  await expect(todos.completedAt('Pay the rent')).toHaveText(label);
+
+  await todos.toggle('Pay the rent');
+  await expect(todos.completedAt('Pay the rent')).toBeHidden();
+});
+
+test('shows an older completion with its date', async ({ page, request, loggedIn }) => {
+  const todos = new TodosPage(page);
+  await createTodoViaApi(request, loggedIn, {
+    title: 'Old chore',
+    completed: true,
+    completedAt: '2025-11-28T12:00:00Z',
+  });
+  await page.reload();
+
+  const completed = todos.completedAt('Old chore');
+  await expect(completed).toContainText('Completed');
+  await expect(completed).toContainText('28');
+  await expect(completed).toContainText('2025');
+});
+
+test('hides the edited item on a completed task', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await todos.add('Sweep the floor');
+
+  await todos.toggle('Sweep the floor');
+  await expect(todos.completedAt('Sweep the floor')).toBeVisible();
+  await expect(todos.editedItem('Sweep the floor')).toHaveCount(0);
+
+  // Undone, the task counts as edited again.
+  await todos.toggle('Sweep the floor');
+  await expect(todos.editedItem('Sweep the floor')).toBeVisible();
 });
 
 test('closing the form gives focus back to the button that opened it', async ({ page }) => {
