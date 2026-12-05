@@ -42,6 +42,9 @@ class Todo(Base):
     title = Column(String, nullable=False)
     description = Column(String, nullable=True)
     completed = Column(Boolean, default=False)
+    # When the todo was completed (see services/completion.py); null while it is
+    # open, and for todos completed before this was recorded.
+    completed_at = Column(DateTime(timezone=True), nullable=True)
     index = Column(Integer, default=0, nullable=False)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True

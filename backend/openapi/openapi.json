@@ -1992,6 +1992,18 @@
             ],
             "title": "Owneremail"
           },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
           "remindAt": {
             "anyOf": [
               {
@@ -2123,6 +2135,19 @@
             ],
             "title": "Clientid",
             "description": "Client-generated id. Repeating a create with the same client_id returns the existing todo instead of creating a duplicate (offline changes are retried until they get through)."
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat",
+            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future is replaced with the server time."
           }
         },
         "type": "object",
@@ -2166,6 +2191,19 @@
               }
             ],
             "title": "Completed"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat",
+            "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future is replaced with the server time."
           },
           "index": {
             "anyOf": [

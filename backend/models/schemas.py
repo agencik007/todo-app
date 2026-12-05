@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     EmailStr,
@@ -104,6 +105,12 @@ def normalize_due_time(v: time | None) -> time | None:
     return v.replace(second=0, microsecond=0)
 
 
+COMPLETED_AT_DESCRIPTION = (
+    "When the todo was completed (with a UTC offset). Only read together with "
+    "completed; a time in the future is replaced with the server time."
+)
+
+
 class TodoCreate(TodoBase):
     """Schema for creating a new todo."""
 
@@ -115,6 +122,9 @@ class TodoCreate(TodoBase):
             "(offline changes are retried until they get through)."
         ),
     )
+    completed_at: AwareDatetime | None = Field(
+        default=None, description=COMPLETED_AT_DESCRIPTION
+    )
 
     _normalize_due_time = field_validator("due_time")(normalize_due_time)
 
@@ -125,6 +135,9 @@ class TodoUpdate(CamelBaseModel):
     title: str | None = None
     description: str | None = None
     completed: bool | None = None
+    completed_at: AwareDatetime | None = Field(
+        default=None, description=COMPLETED_AT_DESCRIPTION
+    )
     index: int | None = None
     group_id: int | None = None
     due_date: date | None = None
@@ -143,6 +156,7 @@ class Todo(TodoBase):
     user_id: int
     client_id: UUID | None = None
     owner_email: str | None = None
+    completed_at: datetime | None = None
     remind_at: datetime | None = None
     created_at: datetime
     updated_at: datetime

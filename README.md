@@ -15,7 +15,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and groups (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it). Groups, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
-- ✅ **Backend Tests** - 317 unit and integration tests with coverage (min. 80% enforced)
+- ✅ **Backend Tests** - 325 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Starter groups and local AI group suggestions** - a first-sign-in picker for starter groups and a group suggestion while typing a new task, computed by a small multilingual embedding model that runs inside the backend (no external AI service, no data leaves the server)
 - ✅ **E2E Tests** - Playwright tests of the full stack (register, verify email via MailHog, login, onboarding, tasks, due dates, group suggestions)
@@ -377,6 +377,7 @@ All `/todos`, `/groups`, `/users` and `/push` endpoints require an authenticated
 - `GET /groups/catalog` returns the starter groups (localised names) the user can pick from.
 - `POST /users/me/onboarding` takes `groupKeys` (catalogue keys), creates those groups and marks the account as onboarded (`onboardingCompleted` in `UserResponse`). A repeat call answers `409`. The frontend sends users who have not finished it to `/welcome`.
 - `/todos` accept `reminderOffsetMinutes` (minutes before the due moment: 0, 15, 60 or 1440 for a task with a time; 0 or 1440 for a date without a time, which fires at 9:00 in the user's time zone; `null` = no reminder) and return the read-only `remindAt` (UTC). A reminder needs a due date (`REMINDER_WITHOUT_DATE`), and the offset must be one of the allowed values (`REMINDER_INVALID_OFFSET`).
+- `/todos` accept `completedAt` (a timestamp with an offset) together with `completed` and return it (`null` while the task is open, and for tasks completed before it was recorded). A completion without it, or with a time in the future, is stamped with the server time.
 - `GET /push/config` returns `enabled` and the public VAPID key browsers subscribe with. `POST /push/subscriptions` answers `503` with `PUSH_UNAVAILABLE` while the keys are not configured (limited to 20 requests per minute per client). `POST /push/subscriptions` stores a browser's subscription: the endpoint must be an `https` URL on port 443 of the Firebase Cloud Messaging, Mozilla, Apple or Windows push hosts (anything else is rejected, so the server never calls arbitrary URLs), and the oldest subscription goes once a user has 20. `DELETE /push/subscriptions` removes one.
 - `POST /todos/suggest-group` takes a title and optional description and returns a suggested existing group or a catalogue group to create, with a confidence. Limited to 60 requests per minute per user; answers `503` with `SUGGESTIONS_UNAVAILABLE` when the feature is disabled or the model cannot be loaded.
 
@@ -386,7 +387,7 @@ All `/todos`, `/groups`, `/users` and `/push` endpoints require an authenticated
 
 ### Backend - Tests (Pytest)
 
-The application has a comprehensive suite of tests (currently **317**), including API tests for Todo, Auth, Groups and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
+The application has a comprehensive suite of tests (currently **325**), including API tests for Todo, Auth, Groups and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
 
 ```bash
 # In Docker (dev stack running)
