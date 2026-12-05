@@ -1,0 +1,145 @@
+<div class="field">
+  <button
+    type="button"
+    class="p-inputtext trigger"
+    aria-haspopup="dialog"
+    #trigger
+    [id]="inputId()"
+    [class.is-empty]="!date()"
+    [attr.title]="fullText()"
+    [attr.aria-label]="accessibleName()"
+    [attr.aria-expanded]="open()"
+    (click)="popover.toggle($event)"
+  >
+    <i
+      class="pi pi-calendar"
+      aria-hidden="true"
+    ></i>
+    <span class="trigger-text">
+      {{ text() ?? ('TODOS.FORM.FIELD_DUE_DATE_PLACEHOLDER' | translate) }}
+    </span>
+  </button>
+  @if (date()) {
+    <button
+      type="button"
+      class="clear"
+      [attr.aria-label]="'TODOS.FORM.DUE_CLEAR' | translate"
+      (click)="onClear()"
+    >
+      <i
+        class="pi pi-times"
+        aria-hidden="true"
+      ></i>
+    </button>
+  }
+</div>
+
+<div class="quick-picks">
+  <button
+    type="button"
+    class="quick-pick"
+    (click)="onQuickDate(0)"
+  >
+    {{ 'TODOS.FORM.DUE_TODAY' | translate }}
+  </button>
+  <span aria-hidden="true">·</span>
+  <button
+    type="button"
+    class="quick-pick"
+    (click)="onQuickDate(1)"
+  >
+    {{ 'TODOS.FORM.DUE_TOMORROW' | translate }}
+  </button>
+</div>
+
+<p-popover
+  styleClass="due-popover"
+  appendTo="body"
+  #popover
+  [ariaLabel]="'TODOS.FORM.FIELD_DUE_DATE' | translate"
+  (onShow)="onShow()"
+  (onHide)="onHide()"
+>
+  <ng-template #content>
+    <div
+      tabindex="-1"
+      pFocusTrap
+      class="panel"
+      #panel
+      data-testid="due-panel"
+    >
+      <p-datepicker
+        class="calendar"
+        [ngModel]="dateValue()"
+        [inline]="true"
+        (ngModelChange)="onDateSelect($event)"
+      />
+
+      <div
+        role="group"
+        class="time"
+        aria-labelledby="due-time-label"
+      >
+        <span
+          id="due-time-label"
+          class="time-label"
+        >
+          {{ 'TODOS.FORM.FIELD_DUE_TIME' | translate }}
+        </span>
+        <div class="choices">
+          <button
+            type="button"
+            class="choice"
+            [disabled]="!date()"
+            [attr.aria-pressed]="!!date() && !time()"
+            (click)="onPresetTime(null)"
+          >
+            {{ 'TODOS.FORM.DUE_NO_TIME' | translate }}
+          </button>
+          @for (preset of presets(); track preset.time) {
+            <button
+              type="button"
+              class="choice"
+              [disabled]="!date()"
+              [attr.aria-pressed]="!showCustomTime() && time() === preset.time"
+              (click)="onPresetTime(preset.time)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="choice"
+            [disabled]="!date()"
+            [attr.aria-pressed]="showCustomTime()"
+            (click)="onOtherTime()"
+          >
+            {{ 'TODOS.FORM.DUE_OTHER_TIME' | translate }}
+          </button>
+        </div>
+        @if (showCustomTime()) {
+          <div
+            class="custom-time"
+            data-testid="due-custom-time"
+          >
+            <p-datepicker
+              [timeOnly]="true"
+              [ngModel]="timeValue()"
+              [inline]="true"
+              [hourFormat]="hourFormat()"
+              (ngModelChange)="onCustomTime($event)"
+            />
+          </div>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="done"
+        (click)="popover.hide()"
+      >
+        {{ 'TODOS.FORM.DUE_DONE' | translate }}
+      </button>
+    </div>
+  </ng-template>
+</p-popover>

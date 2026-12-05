@@ -1,5 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+/** A preset time button in the due panel (English account). */
+export type DueTime = '9:00 AM' | '2:00 PM' | '7:00 PM';
+
 export class TodosPage {
   readonly dialog: Locator;
 
@@ -70,7 +73,7 @@ export class TodosPage {
       reminder,
     }: {
       description?: string;
-      due?: { date: 'Today' | 'Tomorrow'; time?: 'Morning' | 'Afternoon' | 'Evening' };
+      due?: { date: 'Today' | 'Tomorrow'; time?: DueTime };
       /** Label of a reminder option; needs a due date. */
       reminder?: string;
     } = {},
@@ -83,7 +86,7 @@ export class TodosPage {
     if (due) {
       await this.dialog.getByRole('button', { name: due.date, exact: true }).click();
       if (due.time) {
-        await this.dialog.getByRole('button', { name: due.time, exact: true }).click();
+        await this.setTime(due.time);
       }
     }
     if (reminder) {
@@ -114,13 +117,55 @@ export class TodosPage {
     return this.dueChip(title).locator('.pi-bell');
   }
 
-  /** Clears the due time in the open dialog (the date stays). */
-  async clearDueTime(): Promise<void> {
-    await this.dialog
-      .locator('p-datepicker')
-      .filter({ has: this.page.locator('#dueTime') })
-      .locator('.p-datepicker-clear-icon')
+  /** The "Due date" field of the open dialog; it opens the due panel. */
+  dueField(): Locator {
+    return this.dialog.locator('button#dueDate');
+  }
+
+  /** The calendar and time panel; it is drawn outside the dialog. */
+  duePanel(): Locator {
+    return this.page.getByTestId('due-panel');
+  }
+
+  async openDue(): Promise<void> {
+    await this.dueField().click();
+    await expect(this.duePanel()).toBeVisible();
+  }
+
+  async closeDue(): Promise<void> {
+    await this.duePanel().getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(this.duePanel()).toBeHidden();
+  }
+
+  /** A button in the open due panel: "No time", a preset or "Other…". */
+  timeButton(name: DueTime | 'No time' | 'Other…'): Locator {
+    return this.duePanel().getByRole('button', { name, exact: true });
+  }
+
+  /** Picks a day of the next month in the open due panel. */
+  async pickDayNextMonth(day: number): Promise<void> {
+    await this.duePanel().getByRole('button', { name: 'Next Month' }).click();
+    await this.duePanel()
+      .locator('td:not(.p-datepicker-other-month) .p-datepicker-day')
+      .getByText(String(day), { exact: true })
       .click();
+  }
+
+  /** Opens the due panel, picks the time and closes the panel. */
+  async setTime(name: DueTime | 'No time'): Promise<void> {
+    await this.openDue();
+    await this.timeButton(name).click();
+    await this.closeDue();
+  }
+
+  /** The clear button of the due field (date, time and reminder go). */
+  clearDueButton(): Locator {
+    return this.dialog.getByRole('button', { name: 'Clear due date' });
+  }
+
+  /** Removes the time in the due panel (the date stays). */
+  async clearDueTime(): Promise<void> {
+    await this.setTime('No time');
   }
 
   async pickReminder(label: string): Promise<void> {
@@ -143,32 +188,31 @@ export class TodosPage {
   }
 
   /**
-   * Opens the edit dialog and sets the due date with the quick buttons, or
-   * clears it with the date field's clear icon (it has no accessible name, so
-   * it is found by PrimeNG's class inside the due date field), then saves.
+   * Opens the edit dialog and sets the due date with the quick buttons (and a
+   * preset time in the due panel), or clears it, then saves.
    */
   async setDue(
     title: string,
-    due: { date: 'Today' | 'Tomorrow' | null; time?: 'Morning' | 'Afternoon' | 'Evening' },
+    due: { date: 'Today' | 'Tomorrow' | null; time?: DueTime },
   ): Promise<void> {
-    const row = this.row(title);
-    await row.hover();
-    await row.getByRole('button', { name: 'Edit task' }).click();
+    await this.openEdit(title);
     if (due.date === null) {
-      await this.dialog
-        .locator('p-datepicker')
-        .filter({ has: this.page.locator('#dueDate') })
-        .locator('.p-datepicker-clear-icon')
-        .click();
-      await expect(this.dialog.getByRole('button', { name: 'Morning' })).toBeHidden();
+      await this.clearDueButton().click();
+      await expect(this.clearDueButton()).toBeHidden();
     } else {
       await this.dialog.getByRole('button', { name: due.date, exact: true }).click();
       if (due.time) {
-        await this.dialog.getByRole('button', { name: due.time, exact: true }).click();
+        await this.setTime(due.time);
       }
     }
     await this.dialog.getByRole('button', { name: 'Save changes' }).click();
     await expect(this.dialog).toBeHidden();
+  }
+
+  async openEdit(title: string): Promise<void> {
+    const row = this.row(title);
+    await row.hover();
+    await row.getByRole('button', { name: 'Edit task' }).click();
   }
 
   async toggle(title: string): Promise<void> {

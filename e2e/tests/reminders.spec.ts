@@ -15,7 +15,7 @@ test.describe('task reminders', () => {
   test('sets a reminder and shows the bell', async ({ page }) => {
     const todos = new TodosPage(page);
     await todos.add('Call the dentist', {
-      due: { date: 'Tomorrow', time: 'Afternoon' },
+      due: { date: 'Tomorrow', time: '2:00 PM' },
       reminder: '15 minutes before',
     });
     await expect(todos.reminderBell('Call the dentist')).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('task reminders', () => {
       'The day before at 9:00',
     ]);
 
-    await todos.dialog.getByRole('button', { name: 'Afternoon', exact: true }).click();
+    await todos.setTime('2:00 PM');
     expect(await todos.reminderOptions()).toEqual([
       'No reminder',
       'At the time',
