@@ -208,6 +208,16 @@ export class TodosPage {
     return this.row(title).getByTestId('due-chip');
   }
 
+  /** The "Completed …" item in a task's row. */
+  completedAt(title: string): Locator {
+    return this.row(title).getByTestId('completed-at');
+  }
+
+  /** The "edited" item in a task's row (not the pencil of the edit button). */
+  editedItem(title: string): Locator {
+    return this.row(title).locator('.meta-item .pi-pencil');
+  }
+
   /**
    * Opens the edit dialog and sets the due date with the quick buttons (and a
    * preset time in the due panel), or clears it, then saves.
