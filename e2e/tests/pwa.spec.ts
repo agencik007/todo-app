@@ -88,25 +88,36 @@ async function startOfflineSession(
   await expect(page.getByRole('status').filter({ hasText: 'You are offline.' })).toBeVisible();
 }
 
-/** Back online; waits until every queued change has reached the server. */
+/**
+ * Back online; waits until the one queued change has reached the server. The
+ * "Waiting to sync" icons can't tell: while the todos reload there are no rows.
+ */
 async function reconnectAndSync(page: Page, context: BrowserContext): Promise<void> {
   await reconnect(page, context);
-  await expect(page.getByRole('img', { name: 'Waiting to sync' })).toHaveCount(0);
+  await expect(page.getByText('Changes made offline were saved (1).')).toBeVisible();
 }
 
-/** Asserts that the user's only task was completed between `before` and `after`. */
-async function expectCompletedBetween(
+/**
+ * Freezes the page's `Date` (timers keep running) an hour in the past, so a
+ * click gets a known time that the server won't mistake for a future one, even
+ * if its clock differs from the host's.
+ */
+async function pinClickTime(page: Page): Promise<Date> {
+  const clickTime = new Date(Date.now() - 60 * 60_000);
+  await page.clock.setFixedTime(clickTime);
+  return clickTime;
+}
+
+/** Asserts that the user's only task is stored as completed at `time`. */
+async function expectCompletedAt(
   request: APIRequestContext,
   user: TestUser,
-  before: number,
-  after: number,
+  time: Date,
 ): Promise<void> {
   const [todo] = await todosViaApi(request, user);
   expect(todo.completed).toBe(true);
   expect(todo.completedAt).not.toBeNull();
-  const completedAt = Date.parse(todo.completedAt!);
-  expect(completedAt).toBeGreaterThanOrEqual(before);
-  expect(completedAt).toBeLessThanOrEqual(after);
+  expect(new Date(todo.completedAt!)).toEqual(time);
 }
 
 /** Whether a modal's mask is the topmost element in the middle of `element`. */
@@ -389,12 +400,11 @@ test('keeps the click time of a completion made offline', async ({
   const todos = new TodosPage(page);
   await startOfflineSession(page, context, ['Finish me offline']);
 
-  const before = Date.now();
+  const clickTime = await pinClickTime(page);
   await todos.toggle('Finish me offline');
-  const after = Date.now();
 
   await reconnectAndSync(page, context);
-  await expectCompletedBetween(request, loggedIn, before, after);
+  await expectCompletedAt(request, loggedIn, clickTime);
 });
 
 test('a task created and completed offline keeps its click time', async ({
@@ -407,12 +417,11 @@ test('a task created and completed offline keeps its click time', async ({
   await startOfflineSession(page, context, []);
 
   await todos.add('Born offline');
-  const before = Date.now();
+  const clickTime = await pinClickTime(page);
   await todos.toggle('Born offline');
-  const after = Date.now();
 
   await reconnectAndSync(page, context);
-  await expectCompletedBetween(request, loggedIn, before, after);
+  await expectCompletedAt(request, loggedIn, clickTime);
 });
 
 test('undoing offline leaves no completion time', async ({ page, context, request, loggedIn }) => {
