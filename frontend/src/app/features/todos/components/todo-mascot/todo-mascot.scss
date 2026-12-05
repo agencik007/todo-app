@@ -548,31 +548,12 @@ $saccade: 90ms ease-out;
   }
 }
 
-:host([data-state='pirouette']) {
-  .spin {
-    animation: pirouette 3s ease-in-out;
-  }
-  .spin,
-  .breath {
-    transform-style: preserve-3d;
-  }
-  .torso,
-  .arm {
-    backface-visibility: hidden;
-  }
-  .breath::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--mascot-radius, var(--app-radius-xl));
-    background: var(--p-primary-600);
-    transform: rotateY(180deg);
-    backface-visibility: hidden;
-  }
+:host([data-state='pirouette']) .spin {
+  animation: pirouette 3s ease-in-out;
 }
 @keyframes pirouette {
   to {
-    transform: rotateY(5turn);
+    transform: rotate(5turn);
   }
 }
 

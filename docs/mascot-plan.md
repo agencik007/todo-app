@@ -57,7 +57,8 @@ The eyes are what the mascot is about.
 
 Outings start 30 seconds apart. The first is a 3.6-second somersault trip off the left
 edge and back from the right. The next is a 12-second upright walk along the same route.
-The third is a three-second pirouette with five turns. The somersault and pirouette
+The third is a three-second pirouette with five clockwise turns in the plane of
+the screen. The face stays visible throughout. The somersault and pirouette
 end with two seconds of swaying, circling eyes and orbiting stars. The cycle survives
 opening and closing the form. A postponed outing keeps its turn.
 
