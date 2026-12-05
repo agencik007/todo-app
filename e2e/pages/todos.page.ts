@@ -141,6 +141,13 @@ export class TodosPage {
   }
 
   async openDue(): Promise<void> {
+    // The panel closes on any scroll of the form, and a scroll event arrives a
+    // frame late. So scroll first (once the dialog stands still) and let the
+    // event pass before clicking.
+    await this.dueField().scrollIntoViewIfNeeded();
+    await this.page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
     await this.dueField().click();
     await expect(this.duePanel()).toBeVisible();
   }
