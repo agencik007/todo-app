@@ -179,7 +179,7 @@ test.describe('due field', () => {
       // Measure the panel where it comes to rest, not while it animates in.
       await todos.duePanel().evaluate(async (el) => {
         const running = el.closest('.p-popover')!.getAnimations();
-        await Promise.all(running.map((animation) => animation.finished));
+        await Promise.allSettled(running.map((animation) => animation.finished));
       });
       await expect(async () => {
         const box = (await todos.duePanel().boundingBox())!;
@@ -221,6 +221,21 @@ test.describe('due field', () => {
     await todos.timeButton('Other…').press('Enter');
     await todos.duePanel().getByRole('button', { name: 'Next hour' }).press('Enter');
     await expect(todos.dueField()).toContainText('Tomorrow, 8:00 PM');
+  });
+});
+
+test.describe('due field in Polish', () => {
+  test.use({ language: 'pl' });
+
+  test('the calendar week starts on Monday', async ({ page, loggedIn }) => {
+    void loggedIn;
+    await page.goto('/todos');
+    await page.getByRole('button', { name: 'Dodaj zadanie' }).first().click();
+    await page.getByRole('dialog').locator('button#dueDate').click();
+
+    const weekdays = page.getByTestId('due-panel').locator('th');
+    await expect(weekdays.first()).toHaveText('Pn');
+    await expect(weekdays.last()).toHaveText('Nd');
   });
 });
 

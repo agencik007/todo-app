@@ -90,6 +90,11 @@ export class DueDateFieldComponent {
     this.#language.currentLang() === 'pl' ? '24' : '12',
   );
 
+  /** Bound by hand: the calendar kept Sunday under the Polish PrimeNG strings. */
+  readonly firstDayOfWeek = computed(() =>
+    this.#language.currentLang() === 'pl' ? 1 : 0,
+  );
+
   readonly presets = computed(() => {
     const lang = this.#language.currentLang();
     return DUE_TIME_PRESETS.map((time) => ({

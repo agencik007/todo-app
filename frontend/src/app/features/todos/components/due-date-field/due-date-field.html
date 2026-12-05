@@ -72,6 +72,7 @@
         class="calendar"
         [ngModel]="dateValue()"
         [inline]="true"
+        [firstDayOfWeek]="firstDayOfWeek()"
         (ngModelChange)="onDateSelect($event)"
       />
 
