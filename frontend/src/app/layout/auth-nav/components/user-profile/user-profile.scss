@@ -144,7 +144,10 @@
   top: calc(100% + 12px);
   right: 1rem;
   width: 340px;
-  overflow: hidden;
+  // Taller than the window (landscape phone, small laptop): scroll inside the card.
+  max-height: calc(100dvh - 58px - var(--app-safe-top) - var(--app-space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 2002; // above the offline banner (2001)
   border-radius: var(--app-radius-xl);
   border: 1px solid var(--p-surface-200);
@@ -187,24 +190,6 @@
   }
 }
 
-// ─── Sliding panels ───────────────────────────────────────────────
-
-.panels-track {
-  display: flex;
-  width: 200%;
-  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &.show-settings {
-    transform: translateX(-50%);
-  }
-}
-
-.panel {
-  width: 50%;
-  flex-shrink: 0;
-  min-width: 0;
-}
-
 // ─── Dividers ─────────────────────────────────────────────────────
 
 .panel-divider {
@@ -245,40 +230,6 @@
   font-size: var(--app-text-xs);
   color: var(--p-text-color-secondary);
   line-height: 1;
-}
-
-.settings-gear-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--p-surface-200);
-  background: var(--p-surface-0);
-  color: var(--p-text-color-secondary);
-  cursor: pointer;
-  transition:
-    background var(--app-transition-base),
-    border-color var(--app-transition-base),
-    color var(--app-transition-base),
-    transform var(--app-transition-base);
-
-  i {
-    font-size: 0.9rem;
-    transition: transform 0.3s ease;
-  }
-
-  &:hover {
-    background: var(--p-primary-50);
-    border-color: var(--p-primary-300);
-    color: var(--p-primary-600);
-
-    i {
-      transform: rotate(60deg);
-    }
-  }
 }
 
 // ─── Actions list (profile panel bottom) ─────────────────────────
@@ -432,108 +383,6 @@
   }
 }
 
-// ─── Settings panel ───────────────────────────────────────────────
-
-.settings-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  background: var(--p-surface-50);
-}
-
-.settings-title {
-  font-size: var(--app-text-sm);
-  font-weight: var(--app-font-semibold);
-  color: var(--p-text-color);
-}
-
-.back-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--p-surface-200);
-  background: var(--p-surface-0);
-  color: var(--p-text-color-secondary);
-  cursor: pointer;
-  transition:
-    background var(--app-transition-base),
-    border-color var(--app-transition-base),
-    color var(--app-transition-base),
-    transform var(--app-transition-base);
-
-  i {
-    font-size: var(--app-text-xs);
-  }
-
-  &:hover {
-    background: var(--p-primary-50);
-    border-color: var(--p-primary-300);
-    color: var(--p-primary-600);
-    transform: translateX(-2px);
-  }
-}
-
-.settings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px 16px;
-}
-
-.setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--app-radius-md);
-  transition: background var(--app-transition-fast);
-
-  &:hover {
-    background: var(--p-surface-50);
-  }
-}
-
-.setting-row--link {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.setting-row--switch {
-  cursor: pointer;
-}
-
-.setting-label {
-  font-size: var(--app-text-sm);
-  font-weight: var(--app-font-medium);
-  color: var(--p-text-color);
-  flex-shrink: 0;
-}
-
-.setting-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-
-  // Long labels wrap instead of squeezing the switch beside them.
-  .setting-label {
-    flex-shrink: 1;
-  }
-}
-
-.setting-hint {
-  font-size: var(--app-text-xs);
-  color: var(--p-text-muted-color);
-}
-
 // ─── ng-deep overrides ────────────────────────────────────────────
 
 :host ::ng-deep {
@@ -543,43 +392,6 @@
     border: 2px solid var(--p-surface-100);
     background: var(--p-surface-0);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-
-  app-color-toggle,
-  app-theme-toggle,
-  app-language-selector,
-  app-background-toggle {
-    display: flex;
-    align-items: center;
-    height: 32px;
-    flex-shrink: 0;
-  }
-
-  // Same height, track and thumb as the theme toggle next to it.
-  .p-toggleswitch.setting-switch {
-    --p-toggleswitch-width: 52px;
-    --p-toggleswitch-height: 32px;
-    --p-toggleswitch-gap: 3px;
-    --p-toggleswitch-handle-size: 24px;
-    --p-toggleswitch-border-width: 1px;
-    --p-toggleswitch-border-color: var(--p-surface-300);
-    --p-toggleswitch-hover-border-color: var(--p-primary-color);
-    --p-toggleswitch-background: var(--p-surface-400);
-    --p-toggleswitch-hover-background: var(--p-surface-400);
-    --p-toggleswitch-checked-background: var(--p-primary-color);
-    --p-toggleswitch-checked-hover-background: var(--p-primary-color);
-    --p-toggleswitch-checked-border-color: var(--p-primary-color);
-    --p-toggleswitch-checked-hover-border-color: var(--p-primary-color);
-    --p-toggleswitch-handle-background: #ffffff;
-    --p-toggleswitch-handle-hover-background: #ffffff;
-    --p-toggleswitch-handle-checked-background: #ffffff;
-    --p-toggleswitch-handle-checked-hover-background: #ffffff;
-    flex: none;
-    min-width: var(--p-toggleswitch-width);
-
-    .p-toggleswitch-handle {
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
   }
 }
 
@@ -614,27 +426,13 @@
     border-color: rgba(255, 255, 255, 0.1);
   }
 
-  .user-card,
-  .settings-header {
+  .user-card {
     background: rgba(255, 255, 255, 0.04);
   }
 
   .panel-divider,
   .actions-divider {
     background: rgba(255, 255, 255, 0.08);
-  }
-
-  .settings-gear-btn,
-  .back-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.45);
-
-    &:hover {
-      background: rgba(var(--p-primary-500-rgb), 0.15);
-      border-color: var(--p-primary-500);
-      color: var(--p-primary-300);
-    }
   }
 
   .action-card {
@@ -680,25 +478,6 @@
       border-color: color-mix(in srgb, var(--p-red-500) 40%, transparent);
       color: var(--p-red-300);
     }
-  }
-
-  .setting-row:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .setting-label,
-  .settings-title {
-    color: rgba(255, 255, 255, 0.88);
-  }
-
-  .setting-hint {
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  ::ng-deep .p-toggleswitch.setting-switch:not(.p-toggleswitch-checked) {
-    --p-toggleswitch-background: var(--p-surface-800);
-    --p-toggleswitch-hover-background: var(--p-surface-800);
-    --p-toggleswitch-border-color: var(--p-surface-700);
   }
 
   .user-card-email {

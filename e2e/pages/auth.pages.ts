@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 import { TestUser } from '../fixtures/api';
 
@@ -73,9 +73,9 @@ export class GuestNav {
 
 export class UserMenu {
   readonly installApp: Locator;
-  /** In the settings panel; shown only in the installed app with the App Badging API. */
+  /** In the settings dialog; shown only in the installed app with the App Badging API. */
   readonly appBadge: Locator;
-  /** In the settings panel. */
+  /** In the settings dialog. */
   readonly mascot: Locator;
 
   constructor(readonly page: Page) {
@@ -88,9 +88,20 @@ export class UserMenu {
     await this.page.getByRole('button', { name: email }).click();
   }
 
+  /** The settings dialog (opened from the menu's "Settings" item). */
+  settingsDialog(): Locator {
+    return this.page.getByRole('dialog', { name: 'Settings' });
+  }
+
   async openSettings(email: string): Promise<void> {
     await this.open(email);
     await this.page.getByRole('button', { name: 'Settings' }).click();
+    await expect(this.settingsDialog()).toBeVisible();
+  }
+
+  async closeSettings(): Promise<void> {
+    await this.settingsDialog().getByRole('button', { name: 'Close' }).click();
+    await expect(this.settingsDialog()).toBeHidden();
   }
 
   async logout(email: string): Promise<void> {

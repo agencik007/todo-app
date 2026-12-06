@@ -231,7 +231,7 @@ test('the app icon shows the number of open tasks once turned on', async ({ page
   await menu.openSettings(loggedIn.email);
   await menu.appBadge.click();
   await expect.poll(lastBadge).toBe(2);
-  await menu.open(loggedIn.email); // the trigger toggles: closes the menu
+  await menu.closeSettings();
 
   await todos.toggle('First open task');
   await expect.poll(lastBadge).toBe(1);

@@ -531,6 +531,17 @@ export class TodoListComponent implements OnInit {
     this.#store.showEditForm(todo.id);
   }
 
+  /** Double-click on a row opens the same edit form as the pencil button. */
+  onRowDblClick(event: MouseEvent, row: TodoRow): void {
+    const target = event.target as HTMLElement | null;
+    // Controls inside the row keep their own behaviour (a double-click on the checkbox
+    // toggles it twice, on the delete button asks twice, ...).
+    if (!row.canEdit || target?.closest('button, a, input, p-checkbox')) return;
+    // The double-click also selects the word under the pointer; drop it.
+    getSelection()?.removeAllRanges();
+    this.editTodo(row.todo);
+  }
+
   saveTodo(todoData: TodoCreate): void {
     const editing = this.#store.editingTodo();
     if (editing) {

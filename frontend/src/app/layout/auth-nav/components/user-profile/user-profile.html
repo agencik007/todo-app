@@ -46,292 +46,107 @@
     ></i>
   </button>
 
-  <!-- Sliding Dropdown -->
+  <!-- Account dropdown -->
   @if (isMenuOpen()) {
     <div class="dropdown-menu">
-      <div
-        class="panels-track"
-        [class.show-settings]="activePanel() === 'settings'"
-      >
-        <!-- Panel 1: Profile / Account -->
-        <div class="panel">
-          <!-- User Card -->
-          <div class="user-card">
-            <p-avatar
-              size="large"
-              shape="circle"
-              class="user-card-avatar"
-              [label]="
-                !userAvatar() ? currentUser()?.email?.charAt(0)?.toUpperCase() || 'U' : undefined
-              "
-              [image]="sanitizedAvatarUrl()"
-            />
-            <div class="user-card-info">
-              <span class="user-card-email">
-                {{ currentUser()?.email }}
-              </span>
-              <span class="user-card-role">
-                {{ 'NAV.ACCOUNT' | translate }}
-              </span>
-            </div>
-            <button
-              type="button"
-              tooltipPosition="left"
-              class="settings-gear-btn"
-              [pTooltip]="'NAV.SETTINGS' | translate"
-              [attr.aria-label]="'NAV.SETTINGS' | translate"
-              (click)="activePanel.set('settings'); $event.stopPropagation()"
-            >
-              <i class="pi pi-cog"></i>
-            </button>
-          </div>
-
-          <div class="panel-divider"></div>
-
-          <!-- Action Cards -->
-          <div class="actions-list">
-            @if (canInstall()) {
-              <button
-                class="action-card action-card--upload"
-                (click)="onInstallApp()"
-              >
-                <span class="action-icon action-icon--blue">
-                  <i class="pi pi-download"></i>
-                </span>
-                <span class="action-label">{{ 'NAV.INSTALL_APP' | translate }}</span>
-                <i class="pi pi-chevron-right action-arrow"></i>
-              </button>
-            }
-
-            <button
-              class="action-card action-card--upload"
-              [disabled]="!canWrite()"
-              (click)="onTriggerFileUpload()"
-            >
-              <span class="action-icon action-icon--blue">
-                <i class="pi pi-upload"></i>
-              </span>
-              <span class="action-label">{{ 'NAV.CHANGE_AVATAR' | translate }}</span>
-              <i class="pi pi-chevron-right action-arrow"></i>
-            </button>
-
-            @if (userAvatar()) {
-              <button
-                class="action-card action-card--delete"
-                [disabled]="!canWrite()"
-                (click)="onDeleteAvatar()"
-              >
-                <span class="action-icon action-icon--red">
-                  <i class="pi pi-trash"></i>
-                </span>
-                <span class="action-label">{{ 'NAV.DELETE_AVATAR' | translate }}</span>
-                <i class="pi pi-chevron-right action-arrow"></i>
-              </button>
-            }
-
-            <button
-              class="action-card action-card--delete"
-              [disabled]="!canWrite()"
-              (click)="onOpenDeleteAccount()"
-            >
-              <span class="action-icon action-icon--red">
-                <i class="pi pi-user-minus"></i>
-              </span>
-              <span class="action-label">{{ 'NAV.DELETE_ACCOUNT.MENU' | translate }}</span>
-              <i class="pi pi-chevron-right action-arrow"></i>
-            </button>
-
-            <div class="actions-divider"></div>
-
-            <button
-              class="logout-btn"
-              [disabled]="!canWrite()"
-              (click)="onLogout()"
-            >
-              <i class="pi pi-sign-out"></i>
-              <span>{{ 'NAV.LOGOUT' | translate }}</span>
-            </button>
+      <div class="panel">
+        <!-- User Card -->
+        <div class="user-card">
+          <p-avatar
+            size="large"
+            shape="circle"
+            class="user-card-avatar"
+            [label]="
+              !userAvatar() ? currentUser()?.email?.charAt(0)?.toUpperCase() || 'U' : undefined
+            "
+            [image]="sanitizedAvatarUrl()"
+          />
+          <div class="user-card-info">
+            <span class="user-card-email">
+              {{ currentUser()?.email }}
+            </span>
+            <span class="user-card-role">
+              {{ 'NAV.ACCOUNT' | translate }}
+            </span>
           </div>
         </div>
 
-        <!-- Panel 2: Settings -->
-        <div class="panel">
-          <div class="settings-header">
+        <div class="panel-divider"></div>
+
+        <!-- Action Cards -->
+        <div class="actions-list">
+          @if (canInstall()) {
             <button
-              type="button"
-              class="back-btn"
-              (click)="activePanel.set('profile')"
+              class="action-card action-card--upload"
+              (click)="onInstallApp()"
             >
-              <i class="pi pi-arrow-left"></i>
+              <span class="action-icon action-icon--blue">
+                <i class="pi pi-download"></i>
+              </span>
+              <span class="action-label">{{ 'NAV.INSTALL_APP' | translate }}</span>
+              <i class="pi pi-chevron-right action-arrow"></i>
             </button>
-            <span class="settings-title">{{ 'NAV.SETTINGS' | translate }}</span>
-          </div>
+          }
 
-          <div class="panel-divider"></div>
+          <button
+            class="action-card action-card--upload"
+            (click)="onOpenSettings()"
+          >
+            <span class="action-icon action-icon--blue">
+              <i class="pi pi-cog"></i>
+            </span>
+            <span class="action-label">{{ 'NAV.SETTINGS' | translate }}</span>
+            <i class="pi pi-chevron-right action-arrow"></i>
+          </button>
 
-          <div class="settings-list">
-            <div class="setting-row">
-              <span class="setting-label">{{ 'COLOR_PALETTES.TITLE' | translate }}</span>
-              <app-color-toggle></app-color-toggle>
-            </div>
-            <div class="setting-row">
-              <span class="setting-label">{{ 'NAV.TOGGLE_BACKGROUND' | translate }}</span>
-              <app-background-toggle></app-background-toggle>
-            </div>
-            <div class="setting-row">
-              <span class="setting-label">{{ 'NAV.THEME' | translate }}</span>
-              <app-theme-toggle></app-theme-toggle>
-            </div>
-            <div class="setting-row">
-              <span class="setting-label">{{ 'NAV.LANGUAGE' | translate }}</span>
-              <app-language-selector></app-language-selector>
-            </div>
-            <label
-              for="mascot-input"
-              class="setting-row setting-row--switch"
+          <button
+            class="action-card action-card--upload"
+            [disabled]="!canWrite()"
+            (click)="onTriggerFileUpload()"
+          >
+            <span class="action-icon action-icon--blue">
+              <i class="pi pi-upload"></i>
+            </span>
+            <span class="action-label">{{ 'NAV.CHANGE_AVATAR' | translate }}</span>
+            <i class="pi pi-chevron-right action-arrow"></i>
+          </button>
+
+          @if (userAvatar()) {
+            <button
+              class="action-card action-card--delete"
+              [disabled]="!canWrite()"
+              (click)="onDeleteAvatar()"
             >
-              <span class="setting-text">
-                <span
-                  id="mascot-label"
-                  class="setting-label"
-                >
-                  {{ 'NAV.MASCOT' | translate }}
-                </span>
-                <span class="setting-hint">{{ 'NAV.MASCOT_HINT' | translate }}</span>
+              <span class="action-icon action-icon--red">
+                <i class="pi pi-trash"></i>
               </span>
-              <p-toggleswitch
-                inputId="mascot-input"
-                class="setting-switch"
-                ariaLabelledBy="mascot-label"
-                [ngModel]="mascotEnabled()"
-                (ngModelChange)="onMascotChange($event)"
-              />
-            </label>
-            @if (appBadgeAvailable) {
-              <label
-                for="app-badge-input"
-                class="setting-row setting-row--switch"
-              >
-                <span class="setting-text">
-                  <span
-                    id="app-badge-label"
-                    class="setting-label"
-                  >
-                    {{ 'NAV.APP_BADGE' | translate }}
-                  </span>
-                  <span class="setting-hint">{{ 'NAV.APP_BADGE_HINT' | translate }}</span>
-                </span>
-                <p-toggleswitch
-                  inputId="app-badge-input"
-                  class="setting-switch"
-                  ariaLabelledBy="app-badge-label"
-                  [ngModel]="appBadgeEnabled()"
-                  (ngModelChange)="onAppBadgeChange($event)"
-                />
-              </label>
-            }
-            <label
-              for="push-input"
-              class="setting-row setting-row--switch"
-            >
-              <span class="setting-text">
-                <span
-                  id="push-label"
-                  class="setting-label"
-                >
-                  {{ 'SETTINGS.NOTIFICATIONS.PUSH' | translate }}
-                </span>
-                @if (pushState() !== 'loading') {
-                  <span
-                    id="push-hint"
-                    class="setting-hint"
-                  >
-                    {{ 'SETTINGS.NOTIFICATIONS.PUSH_HINT.' + pushState() | translate }}
-                  </span>
-                }
-                @if (pushState() === 'unsupported' && showIosInstallHint()) {
-                  <span
-                    id="push-ios-hint"
-                    class="setting-hint"
-                  >
-                    {{ 'SETTINGS.NOTIFICATIONS.IOS_INSTALL' | translate }}
-                  </span>
-                }
-              </span>
-              <p-toggleswitch
-                inputId="push-input"
-                class="setting-switch"
-                ariaLabelledBy="push-label"
-                [pt]="{
-                  input: {
-                    'aria-describedby':
-                      pushState() === 'unsupported' && showIosInstallHint()
-                        ? 'push-hint push-ios-hint'
-                        : 'push-hint',
-                  },
-                }"
-                [ngModel]="pushChecked()"
-                [disabled]="pushSwitchDisabled()"
-                (ngModelChange)="onPushChange($event)"
-              />
-            </label>
-            <label
-              for="email-reminders-input"
-              class="setting-row setting-row--switch"
-            >
-              <span class="setting-text">
-                <span
-                  id="email-reminders-label"
-                  class="setting-label"
-                >
-                  {{ 'SETTINGS.NOTIFICATIONS.EMAIL' | translate }}
-                </span>
-                <span
-                  id="email-reminders-hint"
-                  class="setting-hint"
-                  >{{ 'SETTINGS.NOTIFICATIONS.EMAIL_HINT' | translate }}</span
-                >
-              </span>
-              <p-toggleswitch
-                inputId="email-reminders-input"
-                class="setting-switch"
-                ariaLabelledBy="email-reminders-label"
-                [pt]="{ input: { 'aria-describedby': 'email-reminders-hint' } }"
-                [ngModel]="emailRemindersChecked()"
-                [disabled]="!canWrite()"
-                (ngModelChange)="onEmailRemindersChange($event)"
-              />
-            </label>
-            <label
-              for="weather-effects-input"
-              class="setting-row setting-row--switch"
-            >
-              <span class="setting-text">
-                <span
-                  id="weather-effects-label"
-                  class="setting-label"
-                >
-                  {{ 'NAV.WEATHER_EFFECTS' | translate }}
-                </span>
-                <span class="setting-hint">{{ 'NAV.WEATHER_EFFECTS_HINT' | translate }}</span>
-              </span>
-              <p-toggleswitch
-                inputId="weather-effects-input"
-                class="setting-switch"
-                ariaLabelledBy="weather-effects-label"
-                [ngModel]="weatherEffectsEnabled()"
-                (ngModelChange)="onWeatherEffectsChange($event)"
-              />
-            </label>
-            <a
-              routerLink="/privacy"
-              class="setting-row setting-row--link"
-              (click)="isMenuOpen.set(false)"
-            >
-              <span class="setting-label">{{ 'NAV.PRIVACY' | translate }}</span>
-              <i class="pi pi-chevron-right"></i>
-            </a>
-          </div>
+              <span class="action-label">{{ 'NAV.DELETE_AVATAR' | translate }}</span>
+              <i class="pi pi-chevron-right action-arrow"></i>
+            </button>
+          }
+
+          <button
+            class="action-card action-card--delete"
+            [disabled]="!canWrite()"
+            (click)="onOpenDeleteAccount()"
+          >
+            <span class="action-icon action-icon--red">
+              <i class="pi pi-user-minus"></i>
+            </span>
+            <span class="action-label">{{ 'NAV.DELETE_ACCOUNT.MENU' | translate }}</span>
+            <i class="pi pi-chevron-right action-arrow"></i>
+          </button>
+
+          <div class="actions-divider"></div>
+
+          <button
+            class="logout-btn"
+            [disabled]="!canWrite()"
+            (click)="onLogout()"
+          >
+            <i class="pi pi-sign-out"></i>
+            <span>{{ 'NAV.LOGOUT' | translate }}</span>
+          </button>
         </div>
       </div>
     </div>
@@ -363,6 +178,8 @@
       }
     </div>
   </p-dialog>
+
+  <app-settings-dialog [(visible)]="isSettingsVisible" />
 
   <app-delete-account-dialog [(visible)]="isDeleteAccountVisible" />
 
