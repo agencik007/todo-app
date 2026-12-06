@@ -544,6 +544,16 @@
     "LOADING_STATISTICS": "Ładowanie statystyk…",
     "FINALIZING": "Finalizowanie…"
   },
+  "CHANGELOG": {
+    "TITLE": "Co nowego",
+    "BANNER_TITLE": "Co nowego w Todo",
+    "BANNER_LABEL": "Aktualizacja aplikacji",
+    "SEE_CHANGES": "Zobacz zmiany",
+    "VERSION": "Wersja {{version}}",
+    "NEW": "Nowe",
+    "EARLIER": "Wcześniej",
+    "EARLIER_HINT": "Zmiany sprzed wprowadzenia numeracji wydań."
+  },
   "SETTINGS": {
     "SECTION": {
       "APPEARANCE": "Wygląd",

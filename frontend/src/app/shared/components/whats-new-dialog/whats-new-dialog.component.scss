@@ -1,0 +1,68 @@
+// The dialog is appended to <body>, outside :host, so everything hangs off
+// `.whats-new`, which lives in the dialog's content.
+.whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-4);
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: var(--app-space-1);
+}
+
+.whats-new__release {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+
+  & + & {
+    padding-top: var(--app-space-4);
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}
+
+.whats-new__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin: 0;
+  font-size: var(--app-text-base);
+  font-weight: var(--app-font-semibold);
+  color: var(--p-text-color);
+}
+
+.whats-new__badge {
+  padding: 1px var(--app-space-2);
+  font-size: var(--app-text-xs);
+  font-weight: var(--app-font-semibold);
+  color: var(--p-primary-contrast-color);
+  background: var(--p-primary-color);
+  border-radius: var(--app-radius-md);
+}
+
+.whats-new__meta {
+  margin: 0;
+  font-size: var(--app-text-xs);
+  color: var(--p-text-muted-color);
+}
+
+.whats-new__list {
+  margin: var(--app-space-1) 0 0;
+  padding-left: var(--app-space-4);
+  font-size: var(--app-text-sm);
+  color: var(--p-text-color);
+
+  li + li {
+    margin-top: var(--app-space-1);
+  }
+}
+
+.whats-new__list--archive {
+  padding-left: 0;
+  list-style: none;
+}
+
+.whats-new__date {
+  display: block;
+  font-size: var(--app-text-xs);
+  color: var(--p-text-muted-color);
+}

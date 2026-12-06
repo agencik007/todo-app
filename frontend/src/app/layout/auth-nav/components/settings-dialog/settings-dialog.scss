@@ -45,6 +45,14 @@
   cursor: pointer;
 }
 
+.setting-row--button {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
 .setting-row--switch {
   cursor: pointer;
 }

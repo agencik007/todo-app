@@ -1,0 +1,186 @@
+{
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "title": {
+        "pl": "Co nowego w Todo",
+        "en": "What's new in Todo"
+      },
+      "highlights": [
+        {
+          "pl": "Kliknij zadanie dwukrotnie, aby je edytować.",
+          "en": "Double-click a task to edit it."
+        },
+        {
+          "pl": "Wszystkie preferencje znajdziesz teraz w oknie ustawień.",
+          "en": "You can now find all your preferences in the settings dialog."
+        },
+        {
+          "pl": "Historię zmian sprawdzisz w ustawieniach, w sekcji Aplikacja.",
+          "en": "Check the history of changes in the settings, under App."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Kliknij zadanie dwukrotnie, aby je edytować.",
+          "en": "Double-click a task to edit it."
+        },
+        {
+          "pl": "Preferencje aplikacji znajdziesz teraz w jednym oknie ustawień.",
+          "en": "App preferences are now in a single settings dialog."
+        },
+        {
+          "pl": "Po aktualizacji aplikacja pokazuje, co się zmieniło, a pełną historię zmian znajdziesz w ustawieniach.",
+          "en": "After an update the app shows what changed, and you can find the full history of changes in the settings."
+        },
+        {
+          "pl": "Późniejsze zmiany w zadaniu utworzonym offline synchronizują się poprawnie.",
+          "en": "Later changes to a task created offline now sync correctly."
+        }
+      ]
+    }
+  ],
+  "archive": [
+    {
+      "date": "2026-12-05",
+      "text": {
+        "pl": "Data i godzina terminu są teraz w jednym polu, z szybkim wyborem dnia i godziny. Przy ukończonym zadaniu zobaczysz moment jego wykonania, również gdy oznaczysz je jako gotowe bez internetu.",
+        "en": "The due date and time are now in one field, with a quick way to pick the day and time. A completed task shows when you finished it, even if you marked it as done offline."
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "text": {
+        "pl": "Przycisk dodawania zadania zyskał animowaną maskotkę. Towarzyszy Ci przy wypełnianiu formularza i reaguje na ukończenie zadania. Możesz ją wyłączyć w ustawieniach.",
+        "en": "The add task button now has an animated mascot. It keeps you company while you fill in the form and reacts when you complete a task. You can turn it off in the settings."
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "text": {
+        "pl": "Lista i formularze wyświetlają się sprawniej, a logowanie nie musi już czekać na załadowanie awatara.",
+        "en": "The list and forms load faster, and signing in no longer waits for your avatar to load."
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "text": {
+        "pl": "Ustaw termin zadania i opcjonalnie godzinę. Możesz wybrać, z jakim wyprzedzeniem chcesz dostać przypomnienie, oraz włączyć powiadomienia w przeglądarce lub przez e-mail.",
+        "en": "Set a due date for a task and, optionally, a time. Choose how far ahead you want a reminder and turn on notifications in your browser or by email."
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "text": {
+        "pl": "Przy pierwszym logowaniu możesz wybrać grupy na start. Kiedy wpisujesz nowe zadanie, aplikacja podpowiada pasującą grupę.",
+        "en": "On your first sign-in you can pick groups to start with. When you type a new task, the app suggests a matching group."
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "text": {
+        "pl": "Widżet pogody sam odświeża prognozę. Otwórz go, aby sprawdzić pogodę na kolejne 24 godziny i 7 dni. Możesz wyszukać miasto lub użyć swojej lokalizacji.",
+        "en": "The weather widget refreshes the forecast on its own. Open it to check the weather for the next 24 hours and 7 days. You can search for a city or use your location."
+      }
+    },
+    {
+      "date": "2026-10-20",
+      "text": {
+        "pl": "Filtry statusu i wiersze zadań można obsługiwać klawiaturą.",
+        "en": "You can use the keyboard with the status filters and task rows."
+      }
+    },
+    {
+      "date": "2026-10-17",
+      "text": {
+        "pl": "W tle aplikacji pojawiła się animowana zorza. Wiadomości e-mail zyskały nowy wygląd, a aplikacja zapamiętuje język wybrany przy rejestracji.",
+        "en": "The app background now has an animated aurora. Emails have a new look, and the app remembers the language you chose when signing up."
+      }
+    },
+    {
+      "date": "2026-10-15",
+      "text": {
+        "pl": "Dodawaj, edytuj i kończ zadania offline. Zmiany synchronizują się po powrocie połączenia. W zainstalowanej aplikacji pojawił się skrót „Nowe zadanie”, a na obsługiwanych urządzeniach także licznik otwartych zadań na ikonie.",
+        "en": "Add, edit and complete tasks offline. Changes sync when the connection returns. The installed app has a “New task” shortcut and, on supported devices, a counter of open tasks on its icon."
+      }
+    },
+    {
+      "date": "2026-10-14",
+      "text": {
+        "pl": "Aplikację można zainstalować z menu i otworzyć ostatnio zsynchronizowaną listę zadań bez internetu.",
+        "en": "You can install the app from the menu and open the last synced task list without internet."
+      }
+    },
+    {
+      "date": "2026-10-09",
+      "text": {
+        "pl": "Konto można usunąć z menu użytkownika. Polityka prywatności jest dostępna również przed zalogowaniem.",
+        "en": "You can delete your account from the user menu. The privacy policy is also available before you sign in."
+      }
+    },
+    {
+      "date": "2026-09-24",
+      "text": {
+        "pl": "Oznaczenia, przyciski i komunikaty formularzy są teraz spójne. Przy włączonym filtrze lista zachowuje kolejność zadań.",
+        "en": "Labels, buttons and form messages are now consistent. With a filter on, the list keeps the order of your tasks."
+      }
+    },
+    {
+      "date": "2026-07-14",
+      "text": {
+        "pl": "Lista zadań zyskała nowy wygląd, a formularze konta wyjaśniają wymagania dotyczące hasła.",
+        "en": "The task list has a new look, and the account forms explain the password requirements."
+      }
+    },
+    {
+      "date": "2026-05-01",
+      "text": {
+        "pl": "Ekrany logowania i rejestracji uwzględniają zapisany język oraz pokazują opcje dostępne dla gościa.",
+        "en": "The sign-in and sign-up screens use your saved language and show the options available to guests."
+      }
+    },
+    {
+      "date": "2026-04-22",
+      "text": {
+        "pl": "Zadania można porządkować w grupach i zarządzać grupami z palety poleceń. W nawigacji pojawiła się pogoda, na liście zadań daty względne, a po zalogowaniu animacja awatara.",
+        "en": "You can organize tasks in groups and manage groups from the command palette. The navigation shows the weather, the task list shows relative dates, and an avatar animation plays after you sign in."
+      }
+    },
+    {
+      "date": "2026-02-08",
+      "text": {
+        "pl": "Zadania można przestawiać przeciągnięciem, a nad listą sprawdzić statystyki. Możesz także zmienić kolor akcentu i wyszukać polecenie w menu.",
+        "en": "You can reorder tasks by dragging them and check statistics above the list. You can also change the accent color and search for a command in the menu."
+      }
+    },
+    {
+      "date": "2026-02-01",
+      "text": {
+        "pl": "Interfejs jest dostępny po polsku i angielsku.",
+        "en": "The interface is available in Polish and English."
+      }
+    },
+    {
+      "date": "2026-01-31",
+      "text": {
+        "pl": "Pojawiły się konta użytkowników z rejestracją, potwierdzeniem adresu e-mail, odzyskiwaniem hasła i awatarem. Motyw aplikacji może podążać za ustawieniami systemu.",
+        "en": "User accounts arrived, with sign-up, email confirmation, password recovery and an avatar. The app theme can follow your system settings."
+      }
+    },
+    {
+      "date": "2025-09-25",
+      "text": {
+        "pl": "Formularz wygodniej mieści się na małych ekranach i lepiej współpracuje z ciemnym motywem.",
+        "en": "The form fits small screens better and works better with the dark theme."
+      }
+    },
+    {
+      "date": "2025-09-23",
+      "text": {
+        "pl": "Pierwsza lista zadań. Możesz dodawać zadania, zmieniać ich treść, oznaczać je jako ukończone i usuwać.",
+        "en": "The first task list. You can add tasks, edit them, mark them as completed and delete them."
+      }
+    }
+  ]
+}

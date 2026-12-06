@@ -1,0 +1,44 @@
+<p-dialog
+  styleClass="premium-dialog"
+  appendTo="body"
+  [visible]="visible()"
+  [style]="{ width: '560px', maxWidth: '95vw' }"
+  [resizable]="false"
+  [modal]="true"
+  [header]="'CHANGELOG.TITLE' | translate"
+  [dismissableMask]="true"
+  [closeAriaLabel]="'COMMON.CLOSE' | translate"
+  (visibleChange)="onVisibleChange($event)"
+>
+  <div class="whats-new">
+    @for (release of releases(); track release.version) {
+      <section class="whats-new__release">
+        <h3 class="whats-new__heading">
+          <span>{{ 'CHANGELOG.VERSION' | translate: { version: release.version } }}</span>
+          @if (release.isNew) {
+            <span class="whats-new__badge">{{ 'CHANGELOG.NEW' | translate }}</span>
+          }
+        </h3>
+        <p class="whats-new__meta">{{ release.title }} · {{ release.date }}</p>
+        <ul class="whats-new__list">
+          @for (change of release.changes; track change) {
+            <li>{{ change }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="whats-new__release">
+      <h3 class="whats-new__heading">{{ 'CHANGELOG.EARLIER' | translate }}</h3>
+      <p class="whats-new__meta">{{ 'CHANGELOG.EARLIER_HINT' | translate }}</p>
+      <ul class="whats-new__list whats-new__list--archive">
+        @for (entry of archive(); track $index) {
+          <li>
+            <span class="whats-new__date">{{ entry.date }}</span>
+            {{ entry.text }}
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</p-dialog>
