@@ -49,7 +49,10 @@ test('"See changes" opens the history and acknowledges the version', async ({
   await whatsNew.banner.getByRole("button", { name: "See changes" }).click();
 
   await expect(whatsNew.dialog).toBeVisible();
-  await expect(whatsNew.dialog.getByText("New", { exact: true })).toBeVisible();
+  // Every release newer than the acknowledged one has its own badge
+  await expect(
+    whatsNew.dialog.getByText("New", { exact: true }).first(),
+  ).toBeVisible();
   await expect(
     whatsNew.dialog.getByRole("heading", { name: "Earlier" }),
   ).toBeVisible();
