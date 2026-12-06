@@ -12,6 +12,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Angular 22 Frontend** - Signals, zoneless change detection, Control Flow, Standalone Components, SSR
 - ✅ **Installable PWA** - web app manifest + Angular service worker: an "Install app" item in the user menu (Chromium browsers), the app shell loads offline and users get a prompt to reload after each release. The installed app has a "New task" shortcut on its icon, an optional count of open tasks on the icon (setting in the user menu; App Badging API), a nav bar that replaces the title bar on desktop (Window Controls Overlay), screenshots in the install dialog and iOS launch screens
 - ✅ **Mascot** - the "Add task" button is a small character with two big, realistic eyes and two arms: the eyes follow the mouse pointer, a touch or the focused element (and look around on their own when nothing happens), it breathes, blinks and now and then hops and waves, every 30 seconds it takes a turn somersaulting across the screen, walking with little hops or spinning in place. Stars orbit its head after the somersaults and the spin. It jumps for joy when you complete a task, and while the task form is open it sits on the form instead of vanishing: it somersaults onto it from the button, follows the title as you type, shows a thought bubble while you edit the description, then points at Add or Save (or the title if it is empty). It jumps back when the form closes. CSS plus a little TypeScript for the gaze (no animation library), still with `prefers-reduced-motion`, and it can be switched off in the user menu settings (kept in the browser), leaving a plain "+" button
+- ✅ **Release notes and versioning** - the app has a product version (`1.0.0`, the newest entry of `frontend/src/app/core/changelog/releases.json`). After an update a banner lists what is new, and the full history is under Settings → App → What's new (Polish and English, works offline). The root `CHANGELOG.md` is generated from the same file; see [Release notes and versioning](#release-notes-and-versioning)
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and groups (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it; changes made after a create was first sent are queued after it, not folded into it). Groups, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
@@ -114,6 +115,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 - ✅ First-sign-in onboarding (`/welcome`): pick starter groups from a catalogue (English and Polish names, depending on the account language) or skip
 - ✅ Group suggestions while creating a task: a local multilingual embedding model compares the title and description with your groups (and the tasks already in them) and suggests a group, or a catalogue group to create. Nothing is sent to a third party; see [AI group suggestions](#ai-group-suggestions)
 - ✅ User accounts: registration, email verification, password reset, avatar, self-service account deletion
+- ✅ "What's new": a dismissible banner after an update and a history of changes in the settings
 - ✅ Public privacy policy page (`/privacy`, English and Polish)
 - ✅ Security: password strength validation, refresh token rotation with reuse detection, rate limiting, CSP and security headers
 - ✅ Header weather widget (Open-Meteo forecast for your location, place name from BigDataCloud; only with your permission, or a city you search for) with a details dialog: now, the next 24 hours, 7 days, wind, UV, sunrise and sunset
@@ -424,7 +426,7 @@ make lint-frontend        # in Docker
 
 ### End-to-End Tests (Playwright)
 
-`e2e/` holds Playwright tests that drive the real app in Chromium: registration with email verification (the link is read from MailHog's API), login and logout, account deletion, the public privacy policy page, the first-sign-in starter group picker (`/welcome`), creating, editing, completing, filtering and deleting tasks, the completion time shown on a completed task, the mascot celebrating a completed task, its eyes following the pointer, jumping onto the task form and reading the title, cycling through its three outings and being switched off, due dates (the due field and its panel: quick picks, preset and custom times, clearing, keyboard use, `Esc`, fitting a phone and a desktop screen; the overdue state and a check that the quick picks keep the local day in a time zone east of UTC), the AI group suggestions in the task form (the real local embedding model; the medium-confidence and unavailable cases are mocked), task reminders (the options following the time, the bell on the due chip, the notifications setting without browser support), the weather widget, its forecast dialog and choosing a city with or without location access (the third-party weather APIs are mocked), and a smoke test that fails on any Content-Security-Policy violation. A separate Playwright project, `pwa`, runs `tests/pwa.spec.ts` with service workers allowed: the manifest with its icons, shortcut and screenshots, the iOS launch screens, the "New task" shortcut opening the form, the app icon badge, `no-cache` on the service worker files, the app shell loading offline (in both languages), the Install app item, a signed-in user changing tasks offline (kept across a reload) and the changes reaching the server once back online (including a due date set offline), a completion made offline keeping its click time after sync (also for a task created offline) and an offline undo leaving no completion time, a create whose response was lost being retried without a duplicate and keeping a completion, edit or delete made before the retry, logout deleting the offline copy, and weather requests skipping the service worker. Turning browser notifications on (`enables notifications`) is marked `test.fixme`: Playwright's Chromium cannot create a push subscription, so check it by hand (see [Task reminders](#task-reminders)). The `pwa` project runs Chromium in its new headless mode (`channel: 'chromium'`) so that `Notification.permission` follows `grantPermissions`; every other test blocks service workers so it always hits the network.
+`e2e/` holds Playwright tests that drive the real app in Chromium: registration with email verification (the link is read from MailHog's API), login and logout, account deletion, the public privacy policy page, the first-sign-in starter group picker (`/welcome`), creating, editing, completing, filtering and deleting tasks, the completion time shown on a completed task, the mascot celebrating a completed task, its eyes following the pointer, jumping onto the task form and reading the title, cycling through its three outings and being switched off, due dates (the due field and its panel: quick picks, preset and custom times, clearing, keyboard use, `Esc`, fitting a phone and a desktop screen; the overdue state and a check that the quick picks keep the local day in a time zone east of UTC), the AI group suggestions in the task form (the real local embedding model; the medium-confidence and unavailable cases are mocked), task reminders (the options following the time, the bell on the due chip, the notifications setting without browser support), the weather widget, its forecast dialog and choosing a city with or without location access (the third-party weather APIs are mocked), and the "What's new" banner (shown once after an update, closing it remembered, the history from the banner and from the settings, a newer stored version never bringing it back), and a smoke test that fails on any Content-Security-Policy violation. A separate Playwright project, `pwa`, runs `tests/pwa.spec.ts` with service workers allowed: the manifest with its icons, shortcut and screenshots, the iOS launch screens, the "New task" shortcut opening the form, the app icon badge, `no-cache` on the service worker files, the app shell loading offline (in both languages), the Install app item, a signed-in user changing tasks offline (kept across a reload) and the changes reaching the server once back online (including a due date set offline), a completion made offline keeping its click time after sync (also for a task created offline) and an offline undo leaving no completion time, a create whose response was lost being retried without a duplicate and keeping a completion, edit or delete made before the retry, logout deleting the offline copy, and weather requests skipping the service worker. Turning browser notifications on (`enables notifications`) is marked `test.fixme`: Playwright's Chromium cannot create a push subscription, so check it by hand (see [Task reminders](#task-reminders)). The `pwa` project runs Chromium in its new headless mode (`channel: 'chromium'`) so that `Notification.permission` follows `grantPermissions`; every other test blocks service workers so it always hits the network.
 
 They run against a separate, throwaway stack defined in `docker/docker-compose.e2e.yml`: production images (SSR frontend), a PostgreSQL database on tmpfs, MailHog, and rate limiting disabled (`TESTING=1`). Each test registers its own user, so tests are independent and run in parallel. `TESTING=1` also skips the backend's startup model warm-up, so the global setup (`e2e/fixtures/global-setup.ts`) loads the embedding model in every backend worker before the tests start.
 
@@ -452,10 +454,10 @@ make e2e-down                   # stop it and drop its data
 | Job        | What it checks                                                                                                                                                                                                                           |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `backend`  | `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database (the migrations must build the schema the models describe) and the full `pytest` suite (with the coverage gate) against PostgreSQL 15 |
-| `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier) and `npm run build` (SSR + prerender)                                                                                                                                        |
+| `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier), `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date) and `npm run build` (SSR + prerender)                                                                                                                                        |
 | `e2e`      | Builds the production Docker images, starts `docker/docker-compose.e2e.yml` and runs the Playwright tests                                                                                                                                |
 
-To reproduce the backend job locally, format and lint with `ruff format` / `ruff check` in `backend/` (configured in `backend/ruff.toml`; use the version pinned in `requirements-dev.txt`; the pre-commit hook already does this for staged files) and run `make test-backend`. For the frontend job, run `npm run lint` and `npm run format:check` in `frontend/` (`npx prettier --write .` fixes formatting). For the e2e job, run `make test-e2e`; when it fails in CI, the HTML report (with traces and screenshots) is attached to the run as the `playwright-report` artifact.
+To reproduce the backend job locally, format and lint with `ruff format` / `ruff check` in `backend/` (configured in `backend/ruff.toml`; use the version pinned in `requirements-dev.txt`; the pre-commit hook already does this for staged files) and run `make test-backend`. For the frontend job, run `npm run lint`, `npm run format:check` and `npm run check-releases` in `frontend/` (`npx prettier --write .` fixes formatting). For the e2e job, run `make test-e2e`; when it fails in CI, the HTML report (with traces and screenshots) is attached to the run as the `playwright-report` artifact.
 
 When CI passes on a push to `develop`, `.github/workflows/deploy.yml` deploys that commit to production — see [Continuous deployment](#continuous-deployment-github-actions).
 
@@ -886,7 +888,7 @@ todo-app/
 │   ├── AGENTS.md            # Frontend rules for contributors and AI agents
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── core/        # Guards, interceptors, services, store/ (AuthStore), config, models, tokens, utils
+│   │   │   ├── core/        # Guards, interceptors, services, store/ (AuthStore), config, models, tokens, utils, changelog/ (releases.json = release notes and app version)
 │   │   │   ├── features/    # auth/, groups/, onboarding/ (starter group picker), todos/ (components/ plus store/ or services/), legal/ (privacy policy)
 │   │   │   ├── shared/
 │   │   │   │   ├── ui/              # Design system primitives (badge, empty-state, form-field, icon-button)
@@ -899,7 +901,7 @@ todo-app/
 │   │   ├── assets/i18n/     # en.json, pl.json
 │   │   └── server.ts        # SSR server (security headers, CSP)
 │   ├── public/              # Served as-is: favicon.ico, icons/ (app icons, icon.svg = master, splash/ = iOS launch screens), screenshots/ (install dialog), manifest.webmanifest, theme-init.js
-│   ├── scripts/             # generate-icons.mjs + icons/ (masters of the full-bleed icons and the "New task" shortcut icon)
+│   ├── scripts/             # generate-icons.mjs + icons/ (masters of the full-bleed icons and the "New task" shortcut icon); changelog.mjs (validates releases.json, generates CHANGELOG.md)
 │   ├── ngsw-config.json     # Service worker: what it caches (app shell only) and which navigations it serves
 │   ├── angular.json
 │   ├── package.json
@@ -912,6 +914,7 @@ todo-app/
 ├── .dockerignore            # Keeps host node_modules out of image builds
 ├── Makefile                 # Entry point for all dev tasks
 ├── AGENTS.md                # Repo-wide guidelines for contributors and AI agents (area rules in backend/, frontend/, e2e/)
+├── CHANGELOG.md             # Release notes in Polish, generated from releases.json (do not edit by hand)
 ├── LICENSE                  # MIT
 ├── README.md                # This file
 └── .gitignore
@@ -958,6 +961,16 @@ Before adding a new ad-hoc button, badge or empty state, check whether one of th
 2. **Frontend**: Add components and a store under `features/<feature>/`; reuse `shared/ui` primitives and design tokens
 3. **Database**: Update SQLAlchemy model and generate a migration
 
+### Release notes and versioning
+
+The product version and the "What's new" texts live in one file, `frontend/src/app/core/changelog/releases.json` (newest release first). Every pull request that changes something a user can see adds a release at the top of `releases` in the same PR:
+
+- **Version:** a new feature raises MINOR (`1.1.0`), a fix raises PATCH (`1.0.1`), a change that breaks compatibility raises MAJOR. Purely technical PRs (refactors, tests, CI, docs, dependencies) add no release.
+- **Entry:** `version`, `date`, `title`, up to three `highlights` (shown in the update banner) and the full list of `changes`; every text has a `pl` and an `en` version and describes the effect for the user. Security fixes are described in general terms.
+- Run `npm run generate-changelog` in `frontend/` to refresh `CHANGELOG.md`; `npm run check-releases` (also run by CI) validates the entries and fails when the file is stale.
+- If two PRs raise the same version, the second one moves its entry to the next number after rebasing.
+- The banner appears when the running version is newer than the one this browser last acknowledged (kept in `localStorage`); a first visit only records the version.
+
 ### Best Practices
 
 - **Backend**: Use Pydantic for validation, SQLAlchemy for queries
@@ -977,6 +990,8 @@ ng generate component component-name  # Skeleton for a new component
 ng generate service service-name      # Skeleton for a new service
 npm run generate-api                  # Regenerate API types (@api) after backend changes
                                       # runs on the host: needs Python + backend deps, backend/.env and Java
+npm run check-releases                # Validate releases.json and check that CHANGELOG.md is up to date (CI runs it)
+npm run generate-changelog            # Regenerate the root CHANGELOG.md after editing releases.json
 npm run generate-icons                # Regenerate favicon.ico, app icons, shortcut icon and iOS launch screens (+ their <link> tags in src/index.html) after editing the master SVGs
 
 # Docker

@@ -1,5 +1,15 @@
 # Plan wersjonowania aplikacji i banera nowości
 
+## Proces wydań (decyzja: wariant A — ręcznie w PR)
+
+Merge do `develop` wdraża produkcję, więc wpis i numer wersji trafiają do tego samego PR co zmiana. Nie ma automatu z commitów ani osobnego commita „release”.
+
+1. **Źródło prawdy:** `frontend/src/app/core/changelog/releases.json` (najnowszy wpis na górze). Wpis: `version`, `date`, `title` i `highlights` (do 3) oraz `changes` (pełna lista), każde jako `{ "pl": "...", "en": "..." }`.
+2. **`CHANGELOG.md` jest generowany** z tego pliku (`npm run generate-changelog`); nie edytuje się go ręcznie. Archiwum sprzed numeracji trafia do katalogu jednorazowo jako wpisy bez numeru.
+3. **Kontrola w CI:** `npm run check-releases` (skrypt Node, bo frontend nie ma runnera testów) sprawdza unikalność i malejącą kolejność wersji, daty, komplet tekstów PL/EN, limit trzech wyróżnień oraz zgodność wygenerowanego `CHANGELOG.md` z katalogiem.
+4. **Reguła dla agentów** (w `AGENTS.md`, krok „Workflow — before you finish a task”): PR ze zmianą widoczną dla użytkownika dodaje wpis i podnosi wersję: nowa funkcja to MINOR, poprawka to PATCH, zmiana łamiąca kompatybilność to MAJOR. PR czysto techniczny (refactor, testy, CI, docs, zależności) nie dodaje wpisu. Opisy mówią o efekcie dla użytkownika; poprawki bezpieczeństwa opisujemy ogólnie.
+5. **Konflikt wersji:** gdy dwa PR-y podnoszą ten sam numer, drugi po rebase przenosi swój wpis na kolejny numer.
+
 ## Wydania i treść
 
 1. Pierwsze wydanie z historią zmian otrzyma proponowaną wersję produktu `1.0.0`. Starsze funkcje pozostaną datowanym archiwum z `CHANGELOG.md`. Obecne numery w metadanych API i paczkach npm mają własne znaczenie.
