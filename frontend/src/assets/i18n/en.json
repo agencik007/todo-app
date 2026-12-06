@@ -545,6 +545,11 @@
     "FINALIZING": "Finalizing…"
   },
   "SETTINGS": {
+    "SECTION": {
+      "APPEARANCE": "Appearance",
+      "NOTIFICATIONS": "Notifications",
+      "APP": "App"
+    },
     "NOTIFICATIONS": {
       "PUSH": "Browser notifications",
       "PUSH_HINT": {

@@ -1,0 +1,126 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  model,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DialogModule } from 'primeng/dialog';
+import { ToggleSwitch } from 'primeng/toggleswitch';
+import { AppBadgeService } from '../../../../core/services/app-badge.service';
+import { MascotService } from '../../../../core/services/mascot.service';
+import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
+import { WeatherService } from '../../../../core/services/weather.service';
+import { AuthStore } from '../../../../core/store/auth.store';
+import { BackgroundToggleComponent } from '../../../../shared/components/background-toggle/background-toggle.component';
+import { ColorToggleComponent } from '../../../../shared/components/color-toggle/color-toggle.component';
+import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector.component';
+import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle.component';
+
+@Component({
+  selector: 'app-settings-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    BackgroundToggleComponent,
+    ColorToggleComponent,
+    DialogModule,
+    FormsModule,
+    LanguageSelectorComponent,
+    RouterLink,
+    ThemeToggleComponent,
+    ToggleSwitch,
+    TranslatePipe,
+  ],
+  templateUrl: './settings-dialog.html',
+  styleUrl: './settings-dialog.scss',
+})
+export class SettingsDialogComponent {
+  // 1. Injects (readonly #private)
+  readonly #authStore = inject(AuthStore);
+  readonly #appBadge = inject(AppBadgeService);
+  readonly #mascot = inject(MascotService);
+  readonly #weather = inject(WeatherService);
+  readonly #pushNotifications = inject(PushNotificationsService);
+
+  // 3. Inputs / models
+  readonly visible = model(false);
+
+  // 6. Signals (always readonly)
+  readonly currentUser = this.#authStore.currentUser;
+  readonly appBadgeAvailable = this.#appBadge.available;
+  readonly appBadgeEnabled = this.#appBadge.enabled;
+  readonly mascotEnabled = this.#mascot.enabled;
+  readonly weatherEffectsEnabled = this.#weather.effectsEnabled;
+  /** False offline: the notification settings need the server. */
+  readonly canWrite = this.#authStore.canWrite;
+  readonly pushState = this.#pushNotifications.state;
+  readonly pushBusy = this.#pushNotifications.busy;
+  readonly showIosInstallHint = this.#pushNotifications.showIosInstallHint;
+  readonly pushChecked = computed(
+    () => this.#pushPending() ?? this.pushState() === 'on',
+  );
+  readonly emailRemindersChecked = computed(
+    () => this.#emailPending() ?? this.currentUser()?.emailReminders ?? false,
+  );
+  readonly pushSwitchDisabled = computed(
+    () =>
+      !['on', 'off'].includes(this.pushState()) ||
+      !this.canWrite() ||
+      this.pushBusy(),
+  );
+
+  /** The switches show the wanted value while the request is in flight. */
+  readonly #pushPending = signal<boolean | null>(null);
+  readonly #emailPending = signal<boolean | null>(null);
+
+  constructor() {
+    // Config and permission need the server; reload them when it is back.
+    effect(() => {
+      if (this.canWrite()) {
+        void this.#pushNotifications.refresh();
+      }
+    });
+  }
+
+  // 14. Event handlers (use 'on' prefix)
+  onMascotChange(enabled: boolean): void {
+    this.#mascot.setEnabled(enabled);
+  }
+
+  onAppBadgeChange(enabled: boolean): void {
+    this.#appBadge.setEnabled(enabled);
+  }
+
+  async onPushChange(enabled: boolean): Promise<void> {
+    this.#pushPending.set(enabled);
+    try {
+      if (enabled) {
+        await this.#pushNotifications.enable();
+      } else {
+        await this.#pushNotifications.disable();
+      }
+    } finally {
+      this.#pushPending.set(null);
+    }
+  }
+
+  async onEmailRemindersChange(enabled: boolean): Promise<void> {
+    this.#emailPending.set(enabled);
+    try {
+      await this.#authStore.setEmailReminders(enabled);
+    } catch {
+      // The interceptor showed the error; the switch returns to the saved value.
+    } finally {
+      this.#emailPending.set(null);
+    }
+  }
+
+  onWeatherEffectsChange(enabled: boolean): void {
+    this.#weather.setEffectsEnabled(enabled);
+  }
+}

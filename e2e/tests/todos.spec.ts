@@ -221,6 +221,25 @@ test('with reduced motion the mascot keeps still, on the form too', async ({ pag
   expect(await todos.mascotAnimation(todos.formMascot(), '.arm--right')).toBe('none');
 });
 
+test('the user menu and settings scroll on a short window', async ({ page, loggedIn }) => {
+  await page.setViewportSize({ width: 360, height: 360 });
+  const menu = new UserMenu(page);
+
+  // The account menu is taller than the window: the last item is reached by scrolling.
+  await menu.open(loggedIn.email);
+  const logout = page.getByRole('button', { name: 'Logout' });
+  await logout.scrollIntoViewIfNeeded();
+  await expect(logout).toBeInViewport();
+
+  // So is the last setting.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(menu.settingsDialog()).toBeVisible();
+  const privacy = menu.settingsDialog().getByRole('link', { name: 'Privacy policy' });
+  await expect(privacy).not.toBeInViewport();
+  await privacy.scrollIntoViewIfNeeded();
+  await expect(privacy).toBeInViewport();
+});
+
 test('the mascot can be turned off in the settings', async ({ page, loggedIn }) => {
   const todos = new TodosPage(page);
   const menu = new UserMenu(page);
@@ -229,7 +248,7 @@ test('the mascot can be turned off in the settings', async ({ page, loggedIn }) 
 
   await menu.openSettings(loggedIn.email);
   await menu.mascot.click();
-  await menu.open(loggedIn.email); // the trigger toggles: closes the menu
+  await menu.closeSettings();
   await expect(eye).toHaveCount(0);
 
   await page.reload();

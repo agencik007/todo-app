@@ -545,6 +545,11 @@
     "FINALIZING": "Finalizowanie…"
   },
   "SETTINGS": {
+    "SECTION": {
+      "APPEARANCE": "Wygląd",
+      "NOTIFICATIONS": "Powiadomienia",
+      "APP": "Aplikacja"
+    },
     "NOTIFICATIONS": {
       "PUSH": "Powiadomienia w przeglądarce",
       "PUSH_HINT": {
