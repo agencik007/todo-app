@@ -226,6 +226,7 @@
                 [cdkDragData]="todo"
                 (keydown.enter)="setFocus(idx)"
                 (focus)="setFocus(idx)"
+                (dblclick)="onRowDblClick($event, row)"
                 (click)="setFocus(idx)"
               >
                 <!-- Drag handle (hidden while filters are active — see canReorder) -->

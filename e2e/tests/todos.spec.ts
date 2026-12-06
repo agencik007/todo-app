@@ -32,6 +32,23 @@ test('creates, edits, completes and deletes a task', async ({ page }) => {
   await expect(page.getByText('No tasks')).toBeVisible();
 });
 
+test('a double-click on a task opens its edit dialog', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await todos.add('Call the dentist', { description: 'Before Friday' });
+
+  await todos.row('Call the dentist').getByText('Before Friday').dblclick();
+  await expect(todos.dialog).toBeVisible();
+  await expect(todos.dialog.getByRole('textbox', { name: /^Title/ })).toHaveValue(
+    'Call the dentist',
+  );
+  await todos.dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(todos.dialog).toBeHidden();
+
+  // Controls inside the row keep their own behaviour.
+  await todos.row('Call the dentist').getByRole('checkbox').dblclick();
+  await expect(todos.dialog).toBeHidden();
+});
+
 test('the mascot celebrates a completed task', async ({ page }) => {
   const todos = new TodosPage(page);
   await todos.add('Water the plants');
