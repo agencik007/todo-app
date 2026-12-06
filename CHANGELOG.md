@@ -4,6 +4,13 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.1.0 — 6 grudnia 2026
+
+**Co nowego w Todo**
+
+- Nowa opcja Święta w ustawieniach (sekcja Wygląd): maskotka dostaje czapkę mikołajową, a za stroną pada delikatny śnieg.
+- Opcja jest dostępna od 1 grudnia do 6 stycznia i po tym okresie wyłącza się sama. Śnieg nie pojawia się, gdy w systemie włączono ograniczenie animacji.
+
 ## 1.0.0 — 6 grudnia 2026
 
 **Co nowego w Todo**
