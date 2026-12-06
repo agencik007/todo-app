@@ -470,6 +470,76 @@ test('a create whose response was lost is retried without a duplicate', async ({
   await expect(todos.row('Sent twice')).toHaveCount(1);
 });
 
+/** Creates a task whose response is lost: the server has it, the app still queues the create. */
+async function createWithLostResponse(
+  page: Page,
+  context: BrowserContext,
+  title: string,
+): Promise<TodosPage> {
+  const todos = new TodosPage(page);
+  await todos.goto();
+  await expect(todos.addButton()).toBeEnabled();
+  await context.route(
+    '**/todos',
+    async (route) => {
+      await route.fetch();
+      await route.abort('internetdisconnected');
+    },
+    { times: 1 },
+  );
+  await todos.add(title);
+  await expect(todos.row(title).getByRole('img', { name: 'Waiting to sync' })).toBeVisible();
+  return todos;
+}
+
+test('a completion made after a lost create response is not lost', async ({
+  page,
+  context,
+  request,
+  loggedIn,
+}) => {
+  const todos = await createWithLostResponse(page, context, 'Done before sync');
+  await todos.toggle('Done before sync');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect
+    .poll(async () => (await todosViaApi(request, loggedIn)).map((t) => t.completed))
+    .toEqual([true]);
+  const [todo] = await todosViaApi(request, loggedIn);
+  expect(todo.completedAt).not.toBeNull();
+});
+
+test('an edit made after a lost create response is not lost', async ({
+  page,
+  context,
+  request,
+  loggedIn,
+}) => {
+  const todos = await createWithLostResponse(page, context, 'Before edit');
+  await todos.rename('Before edit', 'After edit');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect
+    .poll(async () => (await todosViaApi(request, loggedIn)).map((t) => t.title))
+    .toEqual(['After edit']);
+});
+
+test('a delete made after a lost create response removes the task', async ({
+  page,
+  context,
+  request,
+  loggedIn,
+}) => {
+  const todos = await createWithLostResponse(page, context, 'Gone before sync');
+  await todos.remove('Gone before sync');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(async () => (await todosViaApi(request, loggedIn)).length).toBe(0);
+  // The create was sent first and reached the server; the delete must have followed it.
+  await page.reload();
+  await expect(todos.row('Gone before sync')).toHaveCount(0);
+});
+
 test('logging out deletes the offline copy of the tasks', async ({ page, context, loggedIn }) => {
   const todos = new TodosPage(page);
   await todos.goto();

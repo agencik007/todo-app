@@ -218,7 +218,7 @@ export class TodoStore {
           }
           // The connection dropped: queue it. The same clientId makes the
           // retry return this todo if the first request did get through.
-          this.#queue({ kind: 'create', todo });
+          this.#queue({ kind: 'create', todo, attempted: true });
           this.hideForm();
         },
       });
@@ -335,7 +335,7 @@ export class TodoStore {
     if (change.kind === 'create') {
       // Numbered when queued, so two creates that failed together differ.
       change = {
-        kind: 'create',
+        ...change,
         todo: { ...change.todo, id: nextTempTodoId(pending) },
       };
     }
@@ -377,9 +377,16 @@ export class TodoStore {
     let dropped = 0;
     try {
       while (this.#authStore.canWrite()) {
-        const change = this.#offlineData.pendingChanges()[0];
+        let change = this.#offlineData.pendingChanges()[0];
         if (!change) {
           break;
+        }
+        if (change.kind === 'create' && !change.attempted) {
+          // From here the server may have the todo even if the answer never
+          // arrives, so later changes must not be folded into this create.
+          const attempted = { ...change, attempted: true };
+          this.#rewrite(change, attempted);
+          change = attempted;
         }
         this.#inFlight = change;
         const outcome = await this.#send(change);
@@ -532,7 +539,7 @@ export class TodoStore {
       // The group was deleted elsewhere: keep the todo, without the group.
       if (change.kind === 'create' && change.todo.groupId != null) {
         this.#rewrite(change, {
-          kind: 'create',
+          ...change,
           todo: { ...change.todo, groupId: null },
         });
         return 'again';
