@@ -486,27 +486,6 @@
         }
       </div>
 
-      <!-- Floating Action Button -->
-      @if (!loading() && !formVisible()) {
-        <button
-          type="button"
-          tooltipPosition="left"
-          class="fab"
-          #addButton
-          [pTooltip]="'TODOS.FAB.TOOLTIP' | translate"
-          [disabled]="!hasSession()"
-          [class.fab--mascot]="mascotEnabled()"
-          [attr.aria-label]="'TODOS.ADD_BUTTON' | translate"
-          (click)="showCreateForm()"
-        >
-          <app-todo-mascot
-            #fabMascot
-            [enabled]="mascotEnabled()"
-            [celebrationTick]="completedTick()"
-          />
-        </button>
-      }
-
       <!--
         Todo Form Dialog, 3.5rem shorter at most with the mascot, so a centred tall
         dialog leaves room above it for the mascot sitting on it. Not a margin or a
@@ -577,5 +556,29 @@
       <!-- Confirm Delete Dialog -->
       <p-confirm-dialog />
     </div>
+
+    <!--
+      Floating Action Button: a child of the page area, not of the scrolling column,
+      so it sits in the screen's bottom-right corner and doesn't scroll with the list.
+    -->
+    @if (!loading() && !formVisible()) {
+      <button
+        type="button"
+        tooltipPosition="left"
+        class="fab"
+        #addButton
+        [pTooltip]="'TODOS.FAB.TOOLTIP' | translate"
+        [disabled]="!hasSession()"
+        [class.fab--mascot]="mascotEnabled()"
+        [attr.aria-label]="'TODOS.ADD_BUTTON' | translate"
+        (click)="showCreateForm()"
+      >
+        <app-todo-mascot
+          #fabMascot
+          [enabled]="mascotEnabled()"
+          [celebrationTick]="completedTick()"
+        />
+      </button>
+    }
   </div>
 }

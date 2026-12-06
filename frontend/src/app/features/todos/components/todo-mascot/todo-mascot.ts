@@ -382,6 +382,16 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       this.#requestGaze();
     };
     motion.addEventListener('change', onMotionChange);
+    // A trip or a jump is pinned to screen coordinates measured when it began.
+    // Resizing, zooming or switching device emulation makes them stale, so it
+    // lands back in its place (which the layout has already moved).
+    const onResize = (): void => {
+      if (this.#host.hasAttribute('popover')) {
+        this.#land();
+      }
+      this.#requestGaze();
+    };
+    window.addEventListener('resize', onResize);
     const root = document.documentElement;
 
     document.addEventListener('pointermove', onPointer, { passive: true });
@@ -390,6 +400,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     root.addEventListener('pointerleave', onLeave);
     this.#destroyRef.onDestroy(() => {
       motion.removeEventListener('change', onMotionChange);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('pointermove', onPointer);
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('focusin', onFocus);
