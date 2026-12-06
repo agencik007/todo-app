@@ -15,10 +15,13 @@ export interface OfflineSnapshot {
 /**
  * A todo change made while the server couldn't be reached, waiting to be sent.
  * A todo created offline has a temporary negative id until the server answers;
- * its clientId makes a retried create return the same todo.
+ * its clientId makes a retried create return the same todo. A create that was
+ * already sent once (`attempted`) may exist on the server even though the
+ * answer never arrived, and the retry ignores any edits folded into it, so
+ * later changes of that todo are queued after it instead.
  */
 export type PendingTodoChange =
-  | { kind: 'create'; todo: Todo }
+  | { kind: 'create'; todo: Todo; attempted?: boolean }
   | { kind: 'update'; todoId: number; changes: TodoUpdate }
   | { kind: 'delete'; todoId: number };
 

@@ -14,6 +14,11 @@ export function nextTempTodoId(changes: PendingTodoChange[]): number {
   return Math.min(0, ...tempIds) - 1;
 }
 
+/** A create that was sent before, so the server may already have the todo. */
+function isAttemptedCreate(change: PendingTodoChange): boolean {
+  return change.kind === 'create' && change.attempted === true;
+}
+
 /** Only the fields an update actually sets. */
 function setFields(changes: TodoUpdate): Partial<Todo> {
   return Object.fromEntries(
@@ -26,7 +31,8 @@ function setFields(changes: TodoUpdate): Partial<Todo> {
  * of a todo created offline go into its create, edits of the same todo are
  * merged, and a delete replaces the edits, or drops the todo altogether when
  * it never reached the server. `inFlight` is being sent right now and is never
- * rewritten; a change to the same todo is queued after it instead.
+ * rewritten; a change to the same todo is queued after it instead. So is a
+ * change to a todo whose create was already attempted: the server may have it.
  */
 export function queueChange(
   changes: PendingTodoChange[],
@@ -39,7 +45,10 @@ export function queueChange(
 
   const id = change.todoId;
   const queued = changes.find(
-    (other) => other !== inFlight && pendingTodoId(other) === id,
+    (other) =>
+      other !== inFlight &&
+      !isAttemptedCreate(other) &&
+      pendingTodoId(other) === id,
   );
 
   if (change.kind === 'update') {
@@ -64,7 +73,10 @@ export function queueChange(
   }
 
   const others = changes.filter(
-    (other) => other === inFlight || pendingTodoId(other) !== id,
+    (other) =>
+      other === inFlight ||
+      isAttemptedCreate(other) ||
+      pendingTodoId(other) !== id,
   );
   return queued?.kind === 'create' ? others : [...others, change];
 }
