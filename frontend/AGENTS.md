@@ -191,6 +191,16 @@ Every user-facing text (templates, `aria-label`s, tooltips, toasts) comes from t
 
 ---
 
+## Release notes and app version
+
+`core/changelog/releases.json` is the single source of the app version and of the "What's new" texts; the rules for adding a release live in step 6 of the root [`AGENTS.md`](../AGENTS.md#workflow--before-you-finish-a-task). How it works:
+
+- `ChangelogService` exposes the bundled notes and decides whether the update banner shows: the running version (newest release) against the last acknowledged one in `localStorage` (`changelog_seen_version`). It reads storage only in `init()`, called from `App` in `afterNextRender`, so nothing differs between the server and the first browser render. A first visit (nothing stored) records the running version without a banner; a stored version newer than the running one is never lowered.
+- `WhatsNewBannerComponent` (non-modal, never takes focus) and `WhatsNewDialogComponent` (history, mounted in `app.html` with `@defer`) read the service; the settings dialog's "What's new" row opens the history. Texts come from the catalog (`pl`/`en`), the UI chrome from the `CHANGELOG` i18n block.
+- Versions are compared numerically per component (`compareVersions`), never as strings.
+
+---
+
 ## SSR
 
 Remember to register parameterized routes in `app.routes.server.ts`.
@@ -218,4 +228,5 @@ There is no unit test runner yet (`angular.json` has no `test` target), so these
 1. `make lint-frontend`.
 2. `npm run format:check` in `frontend/` (fix with `npx prettier --write .`).
 3. `ng build` passes.
-4. Changed a user-facing flow → run and update the e2e tests ([`e2e/AGENTS.md`](../e2e/AGENTS.md)).
+4. `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date — CI runs it).
+5. Changed a user-facing flow → run and update the e2e tests ([`e2e/AGENTS.md`](../e2e/AGENTS.md)).

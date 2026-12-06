@@ -198,6 +198,22 @@
           />
         </label>
       }
+      <button
+        type="button"
+        class="setting-row setting-row--link setting-row--button"
+        (click)="onWhatsNew()"
+      >
+        <span class="setting-text">
+          <span class="setting-label">{{ 'CHANGELOG.TITLE' | translate }}</span>
+          <span class="setting-hint">
+            {{ 'CHANGELOG.VERSION' | translate: { version: appVersion } }}
+          </span>
+        </span>
+        <i
+          class="pi pi-chevron-right"
+          aria-hidden="true"
+        ></i>
+      </button>
       <a
         routerLink="/privacy"
         class="setting-row setting-row--link"

@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AppBadgeService } from '../../../../core/services/app-badge.service';
+import { ChangelogService } from '../../../../core/services/changelog.service';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
 import { WeatherService } from '../../../../core/services/weather.service';
@@ -43,6 +44,7 @@ export class SettingsDialogComponent {
   // 1. Injects (readonly #private)
   readonly #authStore = inject(AuthStore);
   readonly #appBadge = inject(AppBadgeService);
+  readonly #changelog = inject(ChangelogService);
   readonly #mascot = inject(MascotService);
   readonly #weather = inject(WeatherService);
   readonly #pushNotifications = inject(PushNotificationsService);
@@ -52,6 +54,7 @@ export class SettingsDialogComponent {
 
   // 6. Signals (always readonly)
   readonly currentUser = this.#authStore.currentUser;
+  readonly appVersion = this.#changelog.currentVersion;
   readonly appBadgeAvailable = this.#appBadge.available;
   readonly appBadgeEnabled = this.#appBadge.enabled;
   readonly mascotEnabled = this.#mascot.enabled;
@@ -90,6 +93,11 @@ export class SettingsDialogComponent {
   // 14. Event handlers (use 'on' prefix)
   onMascotChange(enabled: boolean): void {
     this.#mascot.setEnabled(enabled);
+  }
+
+  onWhatsNew(): void {
+    this.visible.set(false);
+    this.#changelog.openHistory();
   }
 
   onAppBadgeChange(enabled: boolean): void {

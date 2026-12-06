@@ -72,9 +72,10 @@ All major operations are managed via the root `Makefile`. Always prefer Docker-b
 3. **Frontend:** run lint (`make lint-frontend`) before considering the task done.
 4. **Tests:** if you touched backend logic → run `make test-backend`. The frontend has no unit test runner yet, so lint + `ng build` are the checks there. If you changed a user-facing flow (auth, todos, anything the e2e tests click through) → run `make test-e2e` and update the tests.
 5. **i18n:** new API messages must have keys in both `frontend/src/assets/i18n/en.json` and `pl.json` under `API_MESSAGES`.
-6. **CI:** `.github/workflows/ci.yml` runs `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database, `pytest`, frontend lint + Prettier check (`npm run format:check`) + build, and the Playwright e2e tests against the production Docker images on every PR. Run the same checks locally before pushing, and update the workflow when you change the Python/Node versions in `docker/Dockerfile.*`. Every push to `develop` that passes CI is deployed to production by `.github/workflows/deploy.yml` (images to GHCR, then `make deploy` over SSH, which dumps the database and runs the migrations; if the deploy or the smoke test fails, the job restores that dump when the schema changed and redeploys the last good release) — a merge to `develop` is a release.
-7. **Docs:** if your change is one of the triggers listed in [Keeping README.md up to date](#keeping-readmemd-up-to-date) → update `README.md` (and the matching `AGENTS.md`, if it affects agent workflow) **in the same change**.
-8. **Git:** commit, branch and open the PR following [Git — commits, branches, PRs](#git--commits-branches-prs).
+6. **Release notes:** if the change is visible to users (a new feature, a fix they would notice, a change to how something works) → add a release at the top of `releases` in `frontend/src/app/core/changelog/releases.json` **in the same PR** and bump the version: new feature → MINOR, fix → PATCH, breaking change → MAJOR (the newest release's number is the app version; `package.json` versions are unrelated). Write `pl` and `en` texts that describe the effect for the user (no "we", no internals; security fixes only in general terms), up to three `highlights` for the update banner, then run `npm run generate-changelog` in `frontend/` to refresh the root `CHANGELOG.md` (never edit it by hand). Purely technical PRs (refactor, tests, CI, docs, dependency bumps) add no release. If another PR already took your version number, move your entry to the next one. `npm run check-releases` validates the file and CI runs it.
+7. **CI:** `.github/workflows/ci.yml` runs `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database, `pytest`, frontend lint + Prettier check (`npm run format:check`) + release notes check (`npm run check-releases`) + build, and the Playwright e2e tests against the production Docker images on every PR. Run the same checks locally before pushing, and update the workflow when you change the Python/Node versions in `docker/Dockerfile.*`. Every push to `develop` that passes CI is deployed to production by `.github/workflows/deploy.yml` (images to GHCR, then `make deploy` over SSH, which dumps the database and runs the migrations; if the deploy or the smoke test fails, the job restores that dump when the schema changed and redeploys the last good release) — a merge to `develop` is a release.
+8. **Docs:** if your change is one of the triggers listed in [Keeping README.md up to date](#keeping-readmemd-up-to-date) → update `README.md` (and the matching `AGENTS.md`, if it affects agent workflow) **in the same change**.
+9. **Git:** commit, branch and open the PR following [Git — commits, branches, PRs](#git--commits-branches-prs).
 
 ---
 
@@ -136,9 +137,9 @@ frontend/
   AGENTS.md      # frontend rules (Angular, design system, forms)
   public/        # served as-is: favicon.ico, icons/ (generated app icons; icons/icon.svg is a master), manifest.webmanifest
   ngsw-config.json # service worker config (PWA): app shell caching and navigation fallback
-  scripts/       # generate-icons.mjs (`npm run generate-icons`) + icons/icon-maskable.svg master
+  scripts/       # generate-icons.mjs (`npm run generate-icons`) + icons/icon-maskable.svg master; changelog.mjs (`npm run check-releases` / `generate-changelog`)
 frontend/src/app/
-  core/          # guards, interceptors, services, tokens, store/ (AuthStore)
+  core/          # guards, interceptors, services, tokens, store/ (AuthStore), changelog/ (releases.json: release notes + app version)
   features/      # auth/, groups/, todos/ (components/; groups and todos also have store/), legal/ (privacy policy)
   shared/        # ui/ (design system primitives), components, global-styling, pipes, utils
   layout/
@@ -147,6 +148,7 @@ docker/          # Dockerfiles and docker-compose configurations (docker-compose
 e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/; AGENTS.md = e2e rules
 .github/workflows/ # CI, CD and backup.yml (nightly age-encrypted DB dump as an artifact); .github/dependabot.yml = dependency update PRs
 .husky/          # Git hooks (Husky, installed by `npm install` in the root): pre-commit = lint-staged (Prettier + ESLint on staged frontend files, `ruff` on staged Python — these run on the host); post-checkout = rebuild/migrate the running dev stack after a branch switch
+CHANGELOG.md     # release notes in Polish, generated from releases.json — never edit by hand
 Makefile         # root entry point for all development tasks
 ```
 

@@ -1,0 +1,38 @@
+@if (visible()) {
+  <aside
+    class="whats-new-banner"
+    [attr.aria-label]="'CHANGELOG.BANNER_LABEL' | translate"
+  >
+    <i
+      class="pi pi-megaphone whats-new-banner__icon"
+      aria-hidden="true"
+    ></i>
+    <div class="whats-new-banner__text">
+      <p class="whats-new-banner__title">
+        {{ 'CHANGELOG.BANNER_TITLE' | translate }}
+        <span class="whats-new-banner__meta">
+          {{ 'CHANGELOG.VERSION' | translate: { version: version } }} · {{ date() }}
+        </span>
+      </p>
+      <ul class="whats-new-banner__list">
+        @for (highlight of highlights(); track highlight) {
+          <li>{{ highlight }}</li>
+        }
+      </ul>
+    </div>
+    <div class="whats-new-banner__actions">
+      <p-button
+        size="small"
+        [label]="'CHANGELOG.SEE_CHANGES' | translate"
+        (onClick)="onSeeChanges()"
+      />
+      <p-button
+        size="small"
+        severity="secondary"
+        [text]="true"
+        [label]="'COMMON.CLOSE' | translate"
+        (onClick)="onDismiss()"
+      />
+    </div>
+  </aside>
+}

@@ -12,7 +12,9 @@
     "generate-api": "python ../backend/openapi/export_openapi.py && openapi-generator-cli generate -i ../backend/openapi/openapi.json -g typescript-angular -o src/libs/generated-api --skip-validate-spec",
     "serve:ssr": "node dist/frontend/server/server.mjs",
     "format:check": "prettier --check .",
-    "generate-icons": "node scripts/generate-icons.mjs"
+    "generate-icons": "node scripts/generate-icons.mjs",
+    "generate-changelog": "node scripts/changelog.mjs generate",
+    "check-releases": "node scripts/changelog.mjs check"
   },
   "private": true,
   "dependencies": {
