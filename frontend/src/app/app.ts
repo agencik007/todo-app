@@ -13,10 +13,12 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { AppUpdateService } from './core/services/app-update.service';
 import { ChangelogService } from './core/services/changelog.service';
+import { ChristmasService } from './core/services/christmas.service';
 import { CommandPaletteService } from './core/services/command-palette.service';
 import { LoginAnimationService } from './core/services/login-animation.service';
 import { TodoMascotPreviewComponent } from './features/todos/components/todo-mascot-preview/todo-mascot-preview';
 import { AuthNavComponent } from './layout/auth-nav/components/auth-nav/auth-nav';
+import { ChristmasSnowComponent } from './shared/components/christmas-snow/christmas-snow.component';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette';
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
 import { LoginAnimationComponent } from './shared/components/login-animation/login-animation';
@@ -34,6 +36,7 @@ import { WhatsNewDialogComponent } from './shared/components/whats-new-dialog/wh
     ToastModule,
     ButtonModule,
     TranslatePipe,
+    ChristmasSnowComponent,
     CommandPaletteComponent,
     DynamicBackgroundComponent,
     OfflineBannerComponent,
@@ -56,6 +59,7 @@ export class App implements OnInit {
   protected readonly isLoginAnimating = inject(LoginAnimationService)
     .isAnimating;
   protected readonly isHistoryOpen = this.#changelog.historyOpen;
+  protected readonly isChristmasActive = inject(ChristmasService).active;
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';

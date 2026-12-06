@@ -77,11 +77,14 @@ export class UserMenu {
   readonly appBadge: Locator;
   /** In the settings dialog. */
   readonly mascot: Locator;
+  /** In the settings dialog; offered from 1 December to 6 January only. */
+  readonly christmas: Locator;
 
   constructor(readonly page: Page) {
     this.installApp = page.getByRole('button', { name: 'Install app' });
     this.appBadge = page.getByRole('switch', { name: 'App icon badge' });
     this.mascot = page.getByRole('switch', { name: 'Mascot' });
+    this.christmas = page.getByRole('switch', { name: 'Christmas' });
   }
 
   async open(email: string): Promise<void> {

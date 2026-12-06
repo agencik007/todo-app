@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { createTodoViaApi } from '../fixtures/api';
 import { expect, test } from '../fixtures/test';
 import { UserMenu } from '../pages/auth.pages';
@@ -263,6 +264,81 @@ test('the mascot can be turned off in the settings', async ({ page, loggedIn }) 
   // While it closes, the form's own "Add task" button is still on the page
   await expect(todos.dialog).toBeHidden();
   await todos.add('Added with the plain button');
+});
+
+/** Reloads the page as if it were `date`, so the season window can be tested. */
+async function reloadAt(page: Page, date: string): Promise<void> {
+  await page.clock.setFixedTime(new Date(date));
+  await page.reload();
+}
+
+test('Christmas adds a Santa hat and snow, and is kept after a reload', async ({
+  page,
+  loggedIn,
+}) => {
+  const todos = new TodosPage(page);
+  const menu = new UserMenu(page);
+  await reloadAt(page, '2026-12-15T12:00:00');
+  await expect(todos.addButton()).toBeVisible();
+  // Off until it is chosen
+  await expect(todos.santaHat()).toHaveCount(0);
+  await expect(todos.snow()).toHaveCount(0);
+
+  await menu.openSettings(loggedIn.email);
+  await menu.christmas.click();
+  await menu.closeSettings();
+  await expect(todos.santaHat()).toBeVisible();
+  await expect(todos.snow()).toBeVisible();
+
+  await page.reload();
+  await expect(todos.santaHat()).toBeVisible();
+  await expect(todos.snow()).toBeVisible();
+
+  await menu.openSettings(loggedIn.email);
+  await menu.christmas.click();
+  await menu.closeSettings();
+  await expect(todos.santaHat()).toHaveCount(0);
+  await expect(todos.snow()).toHaveCount(0);
+});
+
+test('Christmas is on offer until 6 January only', async ({ page, loggedIn }) => {
+  const todos = new TodosPage(page);
+  const menu = new UserMenu(page);
+  await page.evaluate(() => localStorage.setItem('christmas_enabled', 'true'));
+
+  await reloadAt(page, '2027-01-06T23:30:00');
+  await expect(todos.santaHat()).toBeVisible();
+  await menu.openSettings(loggedIn.email);
+  await expect(menu.christmas).toBeVisible();
+  await menu.closeSettings();
+
+  // The choice is kept, but the hat, the snow and the switch are gone
+  await reloadAt(page, '2027-01-07T00:30:00');
+  await expect(todos.addButton()).toBeVisible();
+  await expect(todos.santaHat()).toHaveCount(0);
+  await expect(todos.snow()).toHaveCount(0);
+  await menu.openSettings(loggedIn.email);
+  await expect(menu.christmas).toHaveCount(0);
+});
+
+test('Christmas keeps the snow still for reduced motion and without the mascot', async ({
+  page,
+}) => {
+  const todos = new TodosPage(page);
+  await page.evaluate(() => localStorage.setItem('christmas_enabled', 'true'));
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reloadAt(page, '2026-12-24T18:00:00');
+  await expect(todos.santaHat()).toBeVisible();
+  await expect(todos.snow()).toBeHidden();
+
+  // No mascot, no hat, but the snow still falls
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => localStorage.setItem('mascot_enabled', 'false'));
+  await page.reload();
+  await expect(todos.addButton()).toBeVisible();
+  await expect(todos.santaHat()).toHaveCount(0);
+  await expect(todos.snow()).toBeVisible();
 });
 
 test('tasks persist after a reload', async ({ page }) => {

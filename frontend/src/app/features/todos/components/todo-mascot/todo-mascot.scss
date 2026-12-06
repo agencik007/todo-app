@@ -571,6 +571,55 @@ $saccade: 90ms ease-out;
     transform: rotate(-12deg);
   }
 }
+// Santa hat (Christmas setting): drawn on the top edge of the body, leaning to
+// one side with the pom-pom at the tip, so it moves with the character in
+// every state.
+.hat {
+  position: absolute;
+  top: -34cqw;
+  left: 50%;
+  width: 70cqw;
+  height: 44cqw;
+  transform: translateX(-50%) rotate(-9deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.hat-cone {
+  position: absolute;
+  inset: 0 0 8cqw;
+  background: linear-gradient(
+    135deg,
+    var(--app-christmas-red),
+    var(--app-christmas-red-dark)
+  );
+  clip-path: polygon(6% 100%, 94% 100%, 78% 40%, 66% 14%, 50% 22%, 28% 54%);
+}
+.hat-brim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15cqw;
+  border-radius: 8cqw;
+  background: var(--app-christmas-white);
+  box-shadow: 0 1cqw 2cqw rgb(0 0 0 / 18%);
+}
+.hat-pom {
+  position: absolute;
+  top: 0;
+  left: 66%;
+  width: 17cqw;
+  height: 17cqw;
+  transform: translate(-50%, -20%);
+  border-radius: 50%;
+  background: var(--app-christmas-white);
+  box-shadow: 0 1cqw 2cqw rgb(0 0 0 / 18%);
+}
+// The orbiting stars go up with the hat so it doesn't hide them
+:host(.has-hat) .stars {
+  top: -60%;
+}
+
 .stars {
   position: absolute;
   top: -25%;

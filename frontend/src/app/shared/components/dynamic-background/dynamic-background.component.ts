@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BackgroundService } from '../../../core/services/background.service';
+import { seededRandom } from '../../utils/seeded-random.util';
 
 interface Star {
   top: number;
@@ -7,15 +8,6 @@ interface Star {
   size: number;
   delay: number;
   duration: number;
-}
-
-// Small deterministic PRNG so the sparkles land in the same spots on every
-// render (and on the server during SSR, avoiding hydration mismatches).
-function seededRandom(seed: number): () => number {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
 }
 
 function createStars(count: number): Star[] {

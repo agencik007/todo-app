@@ -15,6 +15,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { ChristmasService } from '../../../../core/services/christmas.service';
 import {
   MascotPreviewAction,
   MascotPreviewService,
@@ -56,10 +57,12 @@ interface Point {
     '[attr.data-state]': 'state()',
     '[class.is-plain]': '!enabled()',
     '[class.is-guide]': '!!guide()',
+    '[class.has-hat]': 'hat()',
   },
 })
 export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly #destroyRef = inject(DestroyRef);
+  readonly #christmas = inject(ChristmasService);
   readonly #host: HTMLElement = inject(ElementRef).nativeElement;
   readonly #injector = inject(Injector);
   readonly #mascot = inject(MascotService);
@@ -102,6 +105,9 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly guide = input<HTMLInputElement | null>(null);
   /** Hidden until `jumpIn()` brings it. */
   readonly arriving = input(false, { transform: booleanAttribute });
+
+  /** The Santa hat: the Christmas setting is on, and there is a character. */
+  readonly hat = computed(() => this.enabled() && this.#christmas.active());
 
   readonly formPose = input<'idle' | 'thinking' | 'urging'>('idle');
   readonly submitTarget = input<HTMLElement | null>(null);

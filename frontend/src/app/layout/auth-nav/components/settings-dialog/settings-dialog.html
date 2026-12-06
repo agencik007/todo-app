@@ -79,6 +79,29 @@
           (ngModelChange)="onWeatherEffectsChange($event)"
         />
       </label>
+      @if (christmasInSeason()) {
+        <label
+          for="christmas-input"
+          class="setting-row setting-row--switch"
+        >
+          <span class="setting-text">
+            <span
+              id="christmas-label"
+              class="setting-label"
+            >
+              {{ 'NAV.CHRISTMAS' | translate }}
+            </span>
+            <span class="setting-hint">{{ 'NAV.CHRISTMAS_HINT' | translate }}</span>
+          </span>
+          <p-toggleswitch
+            inputId="christmas-input"
+            class="setting-switch"
+            ariaLabelledBy="christmas-label"
+            [ngModel]="christmasEnabled()"
+            (ngModelChange)="onChristmasChange($event)"
+          />
+        </label>
+      }
     </section>
 
     <section
