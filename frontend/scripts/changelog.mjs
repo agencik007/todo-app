@@ -173,7 +173,8 @@ if (mode === 'generate') {
 } else {
   let current = '';
   try {
-    current = readFileSync(CHANGELOG, 'utf8');
+    // A Windows checkout may have turned the line endings into CRLF.
+    current = readFileSync(CHANGELOG, 'utf8').replaceAll('\r\n', '\n');
   } catch {
     // A missing file is reported as stale below.
   }
