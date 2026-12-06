@@ -1,0 +1,52 @@
+// Snow behind every page, like the dynamic background: animate only
+// `transform` (the compositor handles it without repainting) and never put a
+// live `filter` on a moving layer. It comes after the background in the DOM, so
+// it is drawn over it, but still under all the content.
+:host {
+  --snow-color: var(--p-sky-400);
+
+  contain: strict;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:host-context(.dark) {
+  --snow-color: var(--p-surface-0);
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: var(--snow-color);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -5vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 105vh, 0);
+  }
+}
+
+// Half the flakes on a phone
+@media (max-width: 768px) {
+  .flake:nth-child(even) {
+    display: none;
+  }
+}
+
+// Snow that doesn't move is just dots: leave it out
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    display: none;
+  }
+}

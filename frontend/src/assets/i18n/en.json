@@ -14,6 +14,8 @@
     "MASCOT_HINT": "Animated character on the add button",
     "WEATHER_EFFECTS": "Weather animations",
     "WEATHER_EFFECTS_HINT": "A scene for the current weather every 30 minutes",
+    "CHRISTMAS": "Christmas",
+    "CHRISTMAS_HINT": "Santa hat and falling snow until January 6",
     "CHANGE_AVATAR": "Change Avatar",
     "DELETE_AVATAR": "Delete Avatar",
     "TOGGLE_BACKGROUND": "Toggle background",

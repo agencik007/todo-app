@@ -36,6 +36,11 @@
   --app-safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-safe-left: env(safe-area-inset-left, 0px);
 
+  // Święta (czapka mikołajowa maskotki): stałe, niezależne od palety i motywu
+  --app-christmas-red: #d8232f;
+  --app-christmas-red-dark: #a6141f;
+  --app-christmas-white: #fff;
+
   // Promienie
   --app-radius-xs: 4px;
   --app-radius-sm: 6px;

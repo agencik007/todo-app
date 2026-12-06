@@ -14,6 +14,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AppBadgeService } from '../../../../core/services/app-badge.service';
 import { ChangelogService } from '../../../../core/services/changelog.service';
+import { ChristmasService } from '../../../../core/services/christmas.service';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
 import { WeatherService } from '../../../../core/services/weather.service';
@@ -45,6 +46,7 @@ export class SettingsDialogComponent {
   readonly #authStore = inject(AuthStore);
   readonly #appBadge = inject(AppBadgeService);
   readonly #changelog = inject(ChangelogService);
+  readonly #christmas = inject(ChristmasService);
   readonly #mascot = inject(MascotService);
   readonly #weather = inject(WeatherService);
   readonly #pushNotifications = inject(PushNotificationsService);
@@ -59,6 +61,8 @@ export class SettingsDialogComponent {
   readonly appBadgeEnabled = this.#appBadge.enabled;
   readonly mascotEnabled = this.#mascot.enabled;
   readonly weatherEffectsEnabled = this.#weather.effectsEnabled;
+  readonly christmasEnabled = this.#christmas.enabled;
+  readonly christmasInSeason = this.#christmas.inSeason;
   /** False offline: the notification settings need the server. */
   readonly canWrite = this.#authStore.canWrite;
   readonly pushState = this.#pushNotifications.state;
@@ -130,5 +134,9 @@ export class SettingsDialogComponent {
 
   onWeatherEffectsChange(enabled: boolean): void {
     this.#weather.setEffectsEnabled(enabled);
+  }
+
+  onChristmasChange(enabled: boolean): void {
+    this.#christmas.setEnabled(enabled);
   }
 }

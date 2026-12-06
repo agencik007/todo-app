@@ -32,6 +32,16 @@ export class TodosPage {
     return this.page.locator('.fab app-todo-mascot');
   }
 
+  /** The Santa hat of the Christmas setting, on the button's character. */
+  santaHat(): Locator {
+    return this.mascot().locator('.hat');
+  }
+
+  /** The falling snow behind the page (Christmas setting). */
+  snow(): Locator {
+    return this.page.locator('app-christmas-snow');
+  }
+
   /** The same character sitting on the open task form. */
   formMascot(): Locator {
     return this.dialog.locator('app-todo-mascot');
