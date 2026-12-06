@@ -41,7 +41,7 @@ test('a double-click on a task opens its edit dialog', async ({ page }) => {
   await expect(todos.dialog.getByRole('textbox', { name: /^Title/ })).toHaveValue(
     'Call the dentist',
   );
-  await todos.dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.keyboard.press('Escape');
   await expect(todos.dialog).toBeHidden();
 
   // Controls inside the row keep their own behaviour.
@@ -222,7 +222,8 @@ test('with reduced motion the mascot keeps still, on the form too', async ({ pag
 });
 
 test('the user menu and settings scroll on a short window', async ({ page, loggedIn }) => {
-  await page.setViewportSize({ width: 360, height: 360 });
+  // Wide enough for the menu button to show the email (its accessible name).
+  await page.setViewportSize({ width: 1024, height: 360 });
   const menu = new UserMenu(page);
 
   // The account menu is taller than the window: the last item is reached by scrolling.
