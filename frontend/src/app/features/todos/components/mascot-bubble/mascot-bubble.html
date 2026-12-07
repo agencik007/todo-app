@@ -1,0 +1,18 @@
+<!-- What a screen reader hears; the bubble itself is only for the eyes. -->
+<span
+  role="status"
+  class="sr-only"
+  >{{ open() ? lines().join(' ') : '' }}</span
+>
+<div
+  class="bubble"
+  aria-hidden="true"
+  [attr.data-open]="open() ? '' : null"
+  (pointerleave)="onHold(false)"
+  (pointerenter)="onHold(true)"
+  (click)="onDismiss()"
+>
+  @for (line of lines(); track $index) {
+    <p class="line">{{ line }}</p>
+  }
+</div>

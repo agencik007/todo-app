@@ -3,19 +3,34 @@
   vertical-align: middle;
 }
 
+// Geometry in one place: a 1px border and a 2px inset on every side around 26px
+// thumbs, so the gap to the edge is the same above, below and at both ends.
 .theme-toggle {
-  width: 92px;
-  height: 32px;
-  background: var(--p-surface-400); /* Darker background for white icons */
-  border-radius: 20px;
+  --toggle-border: 1px;
+  --toggle-inset: 2px;
+  --toggle-cell: 26px;
+  --toggle-gap: 2px;
+  --toggle-step: calc(var(--toggle-cell) + var(--toggle-gap));
+
   position: relative;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
-  align-items: center;
-  padding: 0 4px;
   box-sizing: border-box;
-  border: 1px solid var(--p-surface-300);
+  width: calc(
+    3 * var(--toggle-cell) + 2 * var(--toggle-gap) + 2 * var(--toggle-inset) +
+      2 * var(--toggle-border)
+  );
+  height: calc(
+    var(--toggle-cell) + 2 * var(--toggle-inset) + 2 * var(--toggle-border)
+  );
+  padding: var(--toggle-inset);
+  // Darker than the page so the white icons read.
+  background: var(--p-surface-400);
+  border: var(--toggle-border) solid var(--p-surface-300);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .theme-toggle:hover {
@@ -29,42 +44,36 @@
 }
 
 .toggle-track {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--toggle-cell));
+  gap: var(--toggle-gap);
+  align-items: center;
 }
 
 .toggle-icon {
-  font-size: 14px;
   z-index: 2;
-  width: 26px;
-  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-  color: #ffffff !important; /* Force white icons */
-}
-
-.toggle-icon:hover {
-  color: var(--p-primary-color);
+  width: var(--toggle-cell);
+  height: var(--toggle-cell);
+  border-radius: 50%;
+  font-size: 14px;
+  color: #ffffff; // white on both the track and the primary thumb
 }
 
 .toggle-thumb {
   position: absolute;
-  width: 26px;
-  height: 26px;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--toggle-cell);
+  height: var(--toggle-cell);
   background: var(--p-primary-color);
   border-radius: 50%;
-  top: 50%;
-  margin-top: -13px;
-  left: 0;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  z-index: 1;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .mode-light .toggle-thumb {
@@ -72,25 +81,25 @@
 }
 
 .mode-system .toggle-thumb {
-  transform: translateX(29px);
+  transform: translateX(var(--toggle-step));
 }
 
 .mode-dark .toggle-thumb {
-  transform: translateX(58px);
+  transform: translateX(calc(2 * var(--toggle-step)));
 }
 
-/* Active Icon Colors */
-.mode-light .sun,
-.mode-system .system,
-.mode-dark .moon {
-  color: #ffffff !important;
-}
-
-/* Visual Weight Corrections */
+// Optical corrections: pi-desktop is wider than the sun and the moon, the moon's
+// crescent is heavier on its left side.
 .pi-moon {
   transform: rotate(-15deg) translateX(1px);
 }
 
 .pi-desktop {
   font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-thumb {
+    transition-duration: 0.01ms;
+  }
 }

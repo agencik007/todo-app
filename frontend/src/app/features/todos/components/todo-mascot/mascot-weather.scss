@@ -1,0 +1,653 @@
+// Weather on the mascot (see TodoMascotComponent and MascotWeatherService).
+// A second stylesheet of the same component (styleUrls), so each file stays
+// under the component style budget; it shares the component's encapsulation,
+// keyframes and `:host`.
+//
+// Rain, storm and snow are kept up while they last: a cloud above the head
+// (with drops, snow or lightning) and, in rain and storm, an umbrella held in
+// the right hand. Props show only while the mascot stands calm (idle, joy) and
+// fade out for everything else, so a trip or a somersault is never crowded.
+// The sun scene (data-state="sun") is one timeline of SUN_MS: the sun comes,
+// the shades drop on, and when it is hot a bead of sweat runs down while the
+// left hand wipes the brow. It ends on its own keyframes, so it needs no
+// separate exit.
+//
+// Everything that moves animates only transform, translate, rotate and
+// opacity. The props are hidden at rest: a rule below shows each one.
+
+@use 'sass:list';
+
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$sun-duration: 4000ms; // TodoMascotComponent.SUN_MS
+$storm-period: 6s;
+
+// The weather's states, calm only: one selector with :is(), so each rule is
+// emitted once however many scenes it covers.
+@mixin when-calm(
+  $scenes: (
+    rain,
+    storm,
+    snow,
+  )
+) {
+  $list: ();
+  @each $scene in $scenes {
+    $list: list.append($list, "[data-weather='#{$scene}']", comma);
+  }
+  // :not() keeps these ahead of the idle loops in todo-mascot.scss
+  :host(
+    :is(#{$list}):is([data-state='idle'], [data-state='joy']):not(.is-plain)
+  ) {
+    @content;
+  }
+}
+
+.eyes {
+  position: relative;
+}
+
+.sky,
+.umbrella,
+.sweat {
+  position: absolute;
+  pointer-events: none;
+}
+
+// A point on the top edge of the head; the cloud and the sun are placed from
+// it. With a Santa hat everything rises above the pom-pom.
+.sky {
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+:host(.has-hat) .sky {
+  translate: 0 -26cqw;
+}
+
+/* ---------- Cloud ---------- */
+.cloud {
+  --cloud: var(--p-surface-400);
+
+  position: absolute;
+  left: -24cqw;
+  top: -118cqw;
+  width: 76cqw;
+  height: 24cqw;
+  border-radius: 12cqw;
+  background: var(--cloud);
+  opacity: 0;
+  transform: translateY(6cqw) scale(0.92);
+  transform-origin: 50% 100%;
+  // Leaving: quicker than arriving
+  transition:
+    opacity 180ms $ease-out,
+    transform 180ms $ease-out;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  &::before {
+    left: 10cqw;
+    top: -14cqw;
+    width: 30cqw;
+    height: 30cqw;
+  }
+
+  &::after {
+    right: 10cqw;
+    top: -9cqw;
+    width: 24cqw;
+    height: 24cqw;
+  }
+}
+
+:host([data-weather='storm']) .cloud {
+  --cloud: var(--p-surface-600);
+}
+
+:host([data-weather='snow']) .cloud {
+  --cloud: var(--p-surface-300);
+}
+
+@include when-calm {
+  .cloud {
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+  }
+}
+
+.drop,
+.flake,
+.bolt {
+  position: absolute;
+  display: none;
+  opacity: 0;
+}
+
+.drop {
+  top: 100%;
+  left: calc(8cqw + var(--i) * 14cqw);
+  width: 1.5px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--p-sky-400);
+}
+
+.flake {
+  top: 100%;
+  left: calc(6cqw + var(--i) * 15cqw);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--p-surface-0);
+  box-shadow: 0 0 0 1px var(--p-sky-300);
+}
+
+// A bolt under the cloud, a flash now and then
+.bolt {
+  top: calc(100% - 2cqw);
+  left: 34cqw;
+  width: 14cqw;
+  height: 26cqw;
+  background: var(--p-amber-300);
+  clip-path: polygon(60% 0, 8% 56%, 44% 56%, 24% 100%, 92% 38%, 54% 38%);
+}
+
+@include when-calm((rain, storm)) {
+  .drop {
+    display: block;
+  }
+}
+
+@include when-calm((snow)) {
+  .flake {
+    display: block;
+  }
+}
+
+@include when-calm((storm)) {
+  .bolt {
+    display: block;
+  }
+}
+
+/* ---------- Umbrella ---------- */
+// Its origin is the right hand (the end of the raised arm), so it leans over
+// the head from there.
+.umbrella {
+  --pole: 46cqw;
+
+  left: 89cqw;
+  top: 6cqw;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  rotate: -12deg;
+  transform: translateY(6cqw) scale(0.92);
+  transform-origin: 0 0;
+  transition:
+    opacity 180ms $ease-out,
+    transform 180ms $ease-out;
+}
+
+// The pole is longer than the hat is high
+:host(.has-hat) .umbrella {
+  --pole: 74cqw;
+}
+
+.pole,
+.canopy {
+  position: absolute;
+}
+
+.pole {
+  left: -0.75px;
+  bottom: 0;
+  width: 1.5px;
+  height: var(--pole);
+  border-radius: 1px;
+  background: var(--p-surface-700);
+}
+
+.canopy {
+  left: -52cqw;
+  bottom: var(--pole);
+  width: 104cqw;
+  height: 36cqw;
+  border-radius: 104cqw 104cqw 0 0 / 36cqw 36cqw 0 0;
+  background: linear-gradient(
+    to bottom,
+    var(--p-amber-300),
+    var(--p-amber-400)
+  );
+  box-shadow: inset 0 -2.5cqw 0
+    color-mix(in srgb, var(--p-amber-700) 35%, transparent);
+}
+
+@include when-calm((rain, storm)) {
+  .umbrella {
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+  }
+
+  // The right hand holds it up, in front of the body
+  .arm--right {
+    z-index: 1;
+    animation: none;
+    transform: rotate(162deg);
+    transition: transform 260ms $spring;
+  }
+}
+
+/* ---------- Sun scene ---------- */
+.sun,
+.shades,
+.sweat {
+  opacity: 0;
+}
+
+.sun {
+  position: absolute;
+  left: -22cqw;
+  top: -92cqw;
+  width: 40cqw;
+  height: 40cqw;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--p-amber-200),
+    var(--p-amber-400)
+  );
+  pointer-events: none;
+
+  // The rays: a ring of wedges around the sun
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -9cqw;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      var(--p-amber-400) 0 9deg,
+      transparent 9deg 30deg
+    );
+    mask: radial-gradient(circle closest-side, transparent 0 74%, #000 75%);
+  }
+}
+
+// Over the eyes
+.shades {
+  position: absolute;
+  left: -5cqw;
+  right: -5cqw;
+  top: 5cqw;
+  z-index: 1;
+  display: flex;
+  gap: 3cqw;
+  height: 34cqw;
+  pointer-events: none;
+
+  > span {
+    flex: 1;
+    border-radius: 5cqw 5cqw 18cqw 18cqw;
+    background:
+      linear-gradient(
+        115deg,
+        transparent 38%,
+        rgb(255 255 255 / 22%) 40% 48%,
+        transparent 50%
+      ),
+      linear-gradient(155deg, var(--p-surface-600), var(--p-surface-950) 60%);
+    box-shadow: 0 0 0 1cqw var(--p-surface-950);
+  }
+
+  // The bridge
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 5cqw;
+    width: 9cqw;
+    height: 2.5cqw;
+    transform: translateX(-50%);
+    background: var(--p-surface-950);
+  }
+}
+
+// A bead of sweat at the temple
+.sweat {
+  left: 74cqw;
+  top: 8cqw;
+  width: 8cqw;
+  height: 8cqw;
+  border-radius: 0 50% 50% 50%;
+  background: var(--p-sky-300);
+  rotate: 45deg;
+}
+
+/* ============================================================
+   Motion: only without reduced motion (the scene itself is never
+   started with it, and the props stay still)
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  @include when-calm((rain, storm)) {
+    .drop {
+      animation: weather-drop 900ms linear infinite;
+      animation-delay: calc(var(--i) * -190ms);
+    }
+  }
+
+  @include when-calm((snow)) {
+    .flake {
+      animation: weather-flake 3200ms linear infinite;
+      animation-delay: calc(var(--i) * -640ms);
+    }
+  }
+
+  @include when-calm {
+    .cloud {
+      animation: weather-drift 5s ease-in-out infinite alternate;
+    }
+  }
+
+  // Cold: it shivers
+  :host([data-weather='snow'][data-state='idle']) .spin {
+    animation: weather-shiver 160ms linear infinite alternate;
+  }
+
+  // Storm: the umbrella tugs in the wind; each flash startles it
+  :host([data-weather='storm'][data-state='idle']) {
+    .umbrella {
+      animation: weather-wind 3s ease-in-out infinite alternate;
+    }
+
+    .bolt {
+      animation: weather-bolt $storm-period linear infinite;
+    }
+
+    .hop {
+      animation: weather-flinch $storm-period linear infinite;
+    }
+  }
+
+  // Sun scene
+  :host([data-state='sun']) {
+    .sun {
+      animation: sun-visit $sun-duration linear both;
+
+      &::before {
+        animation: sun-spin 8s linear infinite;
+      }
+    }
+
+    .shades {
+      animation: shades-on $sun-duration linear both;
+    }
+  }
+
+  :host(.is-sweating[data-state='sun']) {
+    .sweat {
+      animation: sweat-run $sun-duration linear both;
+    }
+
+    .arm--left {
+      z-index: 1;
+      animation: brow-wipe $sun-duration linear both;
+    }
+
+    // Panting
+    .breath {
+      animation: mascot-breathe 1.1s ease-in-out infinite;
+    }
+  }
+
+  :host([data-weather]),
+  :host([data-state='sun']) {
+    .drop,
+    .flake,
+    .sun,
+    .bolt,
+    .umbrella,
+    .arm--left {
+      animation-play-state: var(--mascot-play, running);
+    }
+  }
+}
+
+@keyframes weather-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  20%,
+  85% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(30cqw);
+  }
+}
+
+@keyframes weather-flake {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  50% {
+    translate: 3cqw 46cqw;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -2cqw 90cqw;
+  }
+}
+
+@keyframes weather-drift {
+  to {
+    translate: 4cqw 0;
+  }
+}
+
+@keyframes weather-shiver {
+  from {
+    translate: -0.5px 0;
+  }
+
+  to {
+    translate: 0.5px 0;
+  }
+}
+
+@keyframes weather-wind {
+  to {
+    rotate: -6deg;
+  }
+}
+
+// One flash: two pulses, then a long quiet
+@keyframes weather-bolt {
+  0%,
+  6%,
+  15%,
+  100% {
+    opacity: 0;
+  }
+
+  7%,
+  11% {
+    opacity: 1;
+  }
+
+  9% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes weather-flinch {
+  0%,
+  6%,
+  10%,
+  14%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+
+  7.5% {
+    transform: scale(1.07, 0.92);
+  }
+
+  11.5% {
+    transform: scale(1.05, 0.95);
+  }
+}
+
+// In 0-6.5%, out 92-100% (of SUN_MS)
+@keyframes sun-visit {
+  0% {
+    opacity: 0;
+    transform: translateY(8cqw) scale(0.9);
+    animation-timing-function: $ease-out;
+  }
+
+  6.5%,
+  92% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: $ease-out;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(4cqw) scale(0.95);
+  }
+}
+
+@keyframes sun-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+// Drop on after the sun is up (5-10.5%), off quicker than on (90-94.5%)
+@keyframes shades-on {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translateY(-14cqw);
+    animation-timing-function: $spring;
+  }
+
+  10.5%,
+  90% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: $ease-out;
+  }
+
+  94.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6cqw);
+  }
+}
+
+// Forms at the temple, runs down the cheek, and a second one follows
+@keyframes sweat-run {
+  0%,
+  14%,
+  46%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.6;
+  }
+
+  18%,
+  46.1% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  32% {
+    opacity: 1;
+    translate: 2cqw 22cqw;
+    scale: 1;
+  }
+
+  36% {
+    opacity: 0;
+    translate: 2cqw 26cqw;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  64% {
+    opacity: 1;
+    translate: 2cqw 22cqw;
+    scale: 1;
+  }
+
+  68% {
+    opacity: 0;
+    translate: 2cqw 26cqw;
+  }
+}
+
+// Up to the brow (28-36%), a few wipes, back down (60-68%). The angles run
+// the long way round (via 90deg and 180deg), so the arm swings up the outside.
+@keyframes brow-wipe {
+  0%,
+  28% {
+    transform: rotate(38deg);
+    animation-timing-function: $spring;
+  }
+
+  36% {
+    transform: rotate(232deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  42% {
+    transform: rotate(214deg);
+  }
+
+  48% {
+    transform: rotate(240deg);
+  }
+
+  54% {
+    transform: rotate(214deg);
+  }
+
+  60% {
+    transform: rotate(236deg);
+    animation-timing-function: $ease-out;
+  }
+
+  68%,
+  100% {
+    transform: rotate(38deg);
+  }
+}

@@ -1,10 +1,27 @@
-/** Canned answers of the weather widget's third-party APIs. */
+/** Canned answers of the mascot weather's third-party APIs. */
 
 /** 2026-06-01 10:00 in Warsaw (UTC+2), in unix seconds as open-meteo sends them. */
 const START = Date.UTC(2026, 5, 1, 8) / 1000;
 const HOUR = 3600;
 const hours = Array.from({ length: 24 }, (_, i) => START + i * HOUR);
 const days = Array.from({ length: 7 }, (_, i) => Date.UTC(2026, 5, 1 + i) / 1000 - 2 * HOUR);
+
+/** The forecast with other conditions right now (WMO code, °C feels-like, day or night). */
+export function forecastWith(
+  weatherCode: number,
+  options: { feelsLike?: number; isDay?: boolean } = {},
+): typeof weatherMock.forecast {
+  const { feelsLike = weatherMock.forecast.current.apparent_temperature, isDay = true } = options;
+  return {
+    ...weatherMock.forecast,
+    current: {
+      ...weatherMock.forecast.current,
+      weather_code: weatherCode,
+      apparent_temperature: feelsLike,
+      is_day: Number(isDay),
+    },
+  };
+}
 
 export const weatherMock = {
   forecast: {

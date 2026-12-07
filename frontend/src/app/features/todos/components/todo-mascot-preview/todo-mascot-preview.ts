@@ -15,6 +15,10 @@ import {
   MascotPreviewAction,
   MascotPreviewService,
 } from '../../../../core/services/mascot-preview.service';
+import {
+  MascotWeatherPreview,
+  MascotWeatherService,
+} from '../../../../core/services/mascot-weather.service';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { IconButtonDirective } from '../../../../shared/ui/icon-button/icon-button.directive';
 
@@ -26,8 +30,8 @@ interface PreviewItem {
 }
 
 /**
- * Dev-only bar for testing the mascot's states, folded into one button above
- * the weather one. Unfolded, its buttons play a state on the mascot on screen.
+ * Dev-only bar for testing the mascot's states and weather, folded into one
+ * button. Unfolded, its buttons play a state on the mascot on screen.
  * `App` renders it only in dev mode.
  */
 @Component({
@@ -46,6 +50,7 @@ interface PreviewItem {
 export class TodoMascotPreviewComponent {
   readonly #preview = inject(MascotPreviewService);
   readonly #mascot = inject(MascotService);
+  readonly #mascotWeather = inject(MascotWeatherService);
   readonly #destroyRef = inject(DestroyRef);
 
   static readonly ITEMS: readonly PreviewItem[] = [
@@ -63,6 +68,20 @@ export class TodoMascotPreviewComponent {
     { action: 'form', label: 'MASCOT_PREVIEW.FORM', moves: false },
   ];
 
+  /** Weather scenes; "real" goes back to the forecast. */
+  static readonly WEATHER_ITEMS: readonly {
+    scene: MascotWeatherPreview;
+    label: string;
+  }[] = [
+    { scene: 'rain', label: 'MASCOT_PREVIEW.RAIN' },
+    { scene: 'storm', label: 'MASCOT_PREVIEW.STORM' },
+    { scene: 'snow', label: 'MASCOT_PREVIEW.SNOW' },
+    { scene: 'sun', label: 'MASCOT_PREVIEW.SUN' },
+    { scene: 'bubble', label: 'MASCOT_PREVIEW.BUBBLE' },
+    { scene: 'real', label: 'MASCOT_PREVIEW.REAL_WEATHER' },
+  ];
+
+  readonly weatherItems = TodoMascotPreviewComponent.WEATHER_ITEMS;
   readonly isOpen = this.#preview.isOpen;
   readonly target = this.#preview.target;
   readonly enabled = this.#mascot.enabled;
@@ -114,6 +133,10 @@ export class TodoMascotPreviewComponent {
   onPlay(action: MascotPreviewAction, event: MouseEvent): void {
     const button = event.currentTarget as Element | null;
     this.target()?.playPreview(action, button?.getBoundingClientRect() ?? null);
+  }
+
+  onPlayWeather(scene: MascotWeatherPreview): void {
+    this.#mascotWeather.preview(scene);
   }
 
   onToggleEnabled(): void {
