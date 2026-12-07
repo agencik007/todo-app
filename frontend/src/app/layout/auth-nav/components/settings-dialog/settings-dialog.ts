@@ -15,6 +15,7 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AppBadgeService } from '../../../../core/services/app-badge.service';
 import { ChangelogService } from '../../../../core/services/changelog.service';
 import { ChristmasService } from '../../../../core/services/christmas.service';
+import { MascotWeatherService } from '../../../../core/services/mascot-weather.service';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
 import { WeatherService } from '../../../../core/services/weather.service';
@@ -23,6 +24,7 @@ import { BackgroundToggleComponent } from '../../../../shared/components/backgro
 import { ColorToggleComponent } from '../../../../shared/components/color-toggle/color-toggle.component';
 import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector.component';
 import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle.component';
+import { WeatherLocationDialogComponent } from '../weather-location-dialog/weather-location-dialog';
 
 @Component({
   selector: 'app-settings-dialog',
@@ -37,6 +39,7 @@ import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle
     ThemeToggleComponent,
     ToggleSwitch,
     TranslatePipe,
+    WeatherLocationDialogComponent,
   ],
   templateUrl: './settings-dialog.html',
   styleUrl: './settings-dialog.scss',
@@ -48,6 +51,7 @@ export class SettingsDialogComponent {
   readonly #changelog = inject(ChangelogService);
   readonly #christmas = inject(ChristmasService);
   readonly #mascot = inject(MascotService);
+  readonly #mascotWeather = inject(MascotWeatherService);
   readonly #weather = inject(WeatherService);
   readonly #pushNotifications = inject(PushNotificationsService);
 
@@ -60,7 +64,11 @@ export class SettingsDialogComponent {
   readonly appBadgeAvailable = this.#appBadge.available;
   readonly appBadgeEnabled = this.#appBadge.enabled;
   readonly mascotEnabled = this.#mascot.enabled;
-  readonly weatherEffectsEnabled = this.#weather.effectsEnabled;
+  readonly weatherEnabled = this.#mascotWeather.enabled;
+  /** Where the weather is for: the picked city or the device's place. */
+  readonly weatherPlace = computed(() => this.#weather.place()?.name ?? null);
+  readonly weatherNeedsLocation = this.#weather.needsLocation;
+  readonly isLocationOpen = signal(false);
   readonly christmasEnabled = this.#christmas.enabled;
   readonly christmasInSeason = this.#christmas.inSeason;
   /** False offline: the notification settings need the server. */
@@ -132,8 +140,12 @@ export class SettingsDialogComponent {
     }
   }
 
-  onWeatherEffectsChange(enabled: boolean): void {
-    this.#weather.setEffectsEnabled(enabled);
+  onWeatherChange(enabled: boolean): void {
+    this.#mascotWeather.setEnabled(enabled);
+  }
+
+  onOpenLocation(): void {
+    this.isLocationOpen.set(true);
   }
 
   onChristmasChange(enabled: boolean): void {
