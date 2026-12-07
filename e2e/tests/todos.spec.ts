@@ -179,6 +179,9 @@ for (const width of [390, 1280]) {
     await expect(mascot).toHaveAttribute('data-state', 'idle');
     await title.fill('Watch the mascot');
     for (const label of ['Add task', 'Save changes']) {
+      // The dialog focuses the title only once it has entered, and would take the
+      // focus back from a field clicked before that.
+      await expect(title).toBeFocused();
       await description.click();
       await expect(mascot).toHaveAttribute('data-state', 'thinking');
       await page.keyboard.press('Tab');
