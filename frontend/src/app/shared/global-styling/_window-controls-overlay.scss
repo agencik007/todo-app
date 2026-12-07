@@ -17,7 +17,6 @@
 
     :is(button, a, input, select, [role='button'], [role='combobox']),
     app-user-profile,
-    app-weather-widget,
     app-language-selector {
       -webkit-app-region: no-drag;
       app-region: no-drag;

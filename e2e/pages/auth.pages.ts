@@ -83,7 +83,7 @@ export class UserMenu {
   constructor(readonly page: Page) {
     this.installApp = page.getByRole('button', { name: 'Install app' });
     this.appBadge = page.getByRole('switch', { name: 'App icon badge' });
-    this.mascot = page.getByRole('switch', { name: 'Mascot' });
+    this.mascot = page.getByRole('switch', { name: 'Mascot', exact: true });
     this.christmas = page.getByRole('switch', { name: 'Christmas' });
   }
 

@@ -23,8 +23,6 @@ import { CommandPaletteComponent } from './shared/components/command-palette/com
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
 import { LoginAnimationComponent } from './shared/components/login-animation/login-animation';
 import { OfflineBannerComponent } from './shared/components/offline-banner/offline-banner.component';
-import { WeatherEffectsPreviewComponent } from './shared/components/weather-effects/weather-effects-preview/weather-effects-preview.component';
-import { WeatherEffectsComponent } from './shared/components/weather-effects/weather-effects.component';
 import { WhatsNewBannerComponent } from './shared/components/whats-new-banner/whats-new-banner.component';
 import { WhatsNewDialogComponent } from './shared/components/whats-new-dialog/whats-new-dialog.component';
 @Component({
@@ -43,8 +41,6 @@ import { WhatsNewDialogComponent } from './shared/components/whats-new-dialog/wh
     WhatsNewBannerComponent,
     WhatsNewDialogComponent,
     LoginAnimationComponent,
-    WeatherEffectsComponent,
-    WeatherEffectsPreviewComponent,
     TodoMascotPreviewComponent,
   ],
   templateUrl: './app.html',
@@ -63,7 +59,7 @@ export class App implements OnInit {
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';
-  /** Shows the mascot and weather test bars (`ng serve` only). */
+  /** Shows the mascot test bar (`ng serve` only). */
   protected readonly isDevMode = isDevMode();
   private readonly translate = inject(TranslateService);
   private readonly document = inject(DOCUMENT);

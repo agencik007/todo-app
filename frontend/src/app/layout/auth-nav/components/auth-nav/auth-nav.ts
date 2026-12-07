@@ -18,7 +18,6 @@ import { ScreenSizeService } from '../../../../core/services/screen-size.service
 import { SidebarService } from '../../../../core/services/sidebar.service';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector.component';
-import { WeatherWidgetComponent } from '../../../../shared/components/weather-widget/weather-widget.component';
 import { UserProfileComponent } from '../user-profile/user-profile';
 
 @Component({
@@ -32,7 +31,6 @@ import { UserProfileComponent } from '../user-profile/user-profile';
     TranslatePipe,
     LanguageSelectorComponent,
     UserProfileComponent,
-    WeatherWidgetComponent,
   ],
   templateUrl: './auth-nav.html',
   styleUrl: './auth-nav.scss',
@@ -49,7 +47,6 @@ export class AuthNavComponent {
   // 6. Signals (always readonly)
   readonly isAuthenticated = this.#authStore.isAuthenticated;
   readonly hasSession = this.#authStore.hasSession;
-  readonly canWrite = this.#authStore.canWrite;
   readonly isLoading = this.#authStore.isLoading;
   readonly isInitialized = this.#authStore.isInitialized;
 

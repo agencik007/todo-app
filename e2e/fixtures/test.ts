@@ -21,7 +21,7 @@ export const test = base.extend<Options & Fixtures>({
   language: ['en', { option: true }],
   onboarded: [true, { option: true }],
   page: async ({ page }, use) => {
-    // The header weather widget calls third-party APIs; keep tests hermetic.
+    // The mascot's weather calls third-party APIs; keep tests hermetic.
     await page.route('https://api.open-meteo.com/**', (route) =>
       route.fulfill({ json: weatherMock.forecast }),
     );

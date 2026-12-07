@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ButtonModule } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
 import {
   ColorService,
@@ -16,7 +15,7 @@ interface PaletteOption {
 @Component({
   selector: 'app-color-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ButtonModule, Tooltip],
+  imports: [TranslatePipe, Tooltip],
   templateUrl: './color-toggle.component.html',
   styleUrl: './color-toggle.component.scss',
 })

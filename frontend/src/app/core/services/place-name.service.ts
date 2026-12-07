@@ -17,7 +17,7 @@ interface CachedPlace {
 }
 
 /**
- * Turns the device's coordinates into a place name for the weather widget.
+ * Turns the device's coordinates into a place name for the mascot's weather.
  *
  * BigDataCloud's free client-side API may only be called from the device with
  * coordinates fresh from the Geolocation API, so callers pass the position
