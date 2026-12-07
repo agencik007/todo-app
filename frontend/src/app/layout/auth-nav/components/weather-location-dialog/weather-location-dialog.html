@@ -1,0 +1,67 @@
+<p-dialog
+  styleClass="premium-dialog weather-dialog"
+  appendTo="body"
+  [visible]="visible()"
+  [style]="{ width: '440px', maxWidth: '95vw' }"
+  [resizable]="false"
+  [modal]="true"
+  [header]="'MASCOT_WEATHER.SETTING_LOCATION' | translate"
+  [draggable]="false"
+  [dismissableMask]="true"
+  [closeAriaLabel]="'COMMON.CLOSE' | translate"
+  (visibleChange)="visible.set($event)"
+  (onHide)="closed.emit()"
+>
+  <section class="location-search">
+    @if (needsLocation()) {
+      <p class="location-hint">
+        <i
+          class="pi pi-info-circle"
+          aria-hidden="true"
+        ></i>
+        {{ 'WEATHER.LOCATION_OFF' | translate }}
+      </p>
+    } @else if (place(); as place) {
+      <p class="location-current">
+        <i
+          class="pi pi-map-marker"
+          aria-hidden="true"
+        ></i>
+        {{ place.name }}
+        @if (place.region) {
+          <span class="location-region">{{ place.region }}</span>
+        }
+      </p>
+    }
+    <label
+      for="weather-city-search"
+      class="location-label"
+    >
+      {{ 'WEATHER.SEARCH_CITY' | translate }}
+    </label>
+    <p-autocomplete
+      inputId="weather-city-search"
+      appendTo="body"
+      [suggestions]="suggestions()"
+      [showEmptyMessage]="true"
+      [pt]="{ pcInputText: { root: { spellcheck: false } } }"
+      [placeholder]="'WEATHER.SEARCH_PLACEHOLDER' | translate"
+      [optionLabel]="cityLabel"
+      [minQueryLength]="2"
+      [emptyMessage]="'WEATHER.NO_CITIES' | translate"
+      [delay]="300"
+      [autofocus]="true"
+      (onSelect)="onChooseCity($event)"
+      (completeMethod)="onSearch($event)"
+    />
+    @if (chosenLocation()) {
+      <p-button
+        size="small"
+        icon="pi pi-map-marker"
+        [text]="true"
+        [label]="'WEATHER.USE_MY_LOCATION' | translate"
+        (onClick)="onUseDeviceLocation()"
+      />
+    }
+  </section>
+</p-dialog>

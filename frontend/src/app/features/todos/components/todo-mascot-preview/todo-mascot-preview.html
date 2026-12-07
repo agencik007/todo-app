@@ -33,6 +33,16 @@
           (onClick)="onPlay(item.action, $event)"
         />
       }
+      @for (item of weatherItems; track item.scene) {
+        <p-button
+          size="small"
+          severity="info"
+          [text]="true"
+          [label]="item.label | translate"
+          [disabled]="!target()"
+          (onClick)="onPlayWeather(item.scene)"
+        />
+      }
       <p-button
         size="small"
         severity="secondary"

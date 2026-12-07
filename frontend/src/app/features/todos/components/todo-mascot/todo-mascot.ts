@@ -21,14 +21,18 @@ import {
   MascotPreviewService,
   MascotPreviewTarget,
 } from '../../../../core/services/mascot-preview.service';
+import { MascotWeatherService } from '../../../../core/services/mascot-weather.service';
 import {
   MascotOuting,
   MascotService,
 } from '../../../../core/services/mascot.service';
 
-/** `away`: hidden until `jumpIn()`; `jump`: flying there. */
+/**
+ * `away`: hidden until `jumpIn()`; `jump`: flying there; `sun`: the sunny
+ * weather scene (shades, and wiping the brow when it is hot).
+ */
 export type MascotState =
-  'idle' | 'joy' | MascotOuting | 'dizzy' | 'away' | 'jump';
+  'idle' | 'joy' | MascotOuting | 'dizzy' | 'away' | 'jump' | 'sun';
 
 /** A point on the screen in client coordinates. */
 interface Point {
@@ -46,18 +50,24 @@ interface Point {
  * With `guide` set it is the guide on the task form instead: it looks at the
  * caret in that field and points at it. `jumpIn()` brings it from where it
  * was (the button or the form) with a somersault.
+ *
+ * On the button it also keeps up the weather (`MascotWeatherService`): a
+ * cloud and an umbrella in rain, a cloud with snow, and now and then a sun
+ * scene when it is sunny.
  */
 @Component({
   selector: 'app-todo-mascot',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './todo-mascot.html',
-  styleUrl: './todo-mascot.scss',
+  styleUrls: ['./todo-mascot.scss', './mascot-weather.scss'],
   host: {
     'aria-hidden': 'true',
     '[attr.data-state]': 'state()',
     '[class.is-plain]': '!enabled()',
     '[class.is-guide]': '!!guide()',
     '[class.has-hat]': 'hat()',
+    '[class.is-sweating]': 'sweating()',
+    '[attr.data-weather]': 'scene()',
   },
 })
 export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
@@ -67,6 +77,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly #injector = inject(Injector);
   readonly #mascot = inject(MascotService);
   readonly #preview = inject(MascotPreviewService);
+  readonly #weather = inject(MascotWeatherService);
 
   /** Matches the length of the joy keyframes in the stylesheet. */
   static readonly JOY_MS = 700;
@@ -75,6 +86,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   /** Matches the length of the trip keyframes in the stylesheet. */
   static readonly OUTING_MS = { trip: 3600, walk: 12_000, pirouette: 3000 };
   static readonly DIZZY_MS = 2000;
+  /** Matches the length of the sun keyframes in the stylesheet. */
+  static readonly SUN_MS = 4000;
   /** How far past the screen edge it goes, so spinning arms are gone too. */
   static readonly OFFSCREEN_PX = 48;
   /** A jump: the flight with its somersault, then the landing. */
@@ -109,6 +122,13 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   /** The Santa hat: the Christmas setting is on, and there is a character. */
   readonly hat = computed(() => this.enabled() && this.#christmas.active());
 
+  /** The weather to keep up (rain, storm or snow); none on the form. */
+  readonly scene = computed(() =>
+    this.enabled() && !this.guide() ? this.#weather.ambient() : null,
+  );
+  /** The sun scene is a hot one: the mascot sweats and wipes its brow. */
+  readonly sweating = signal(false);
+
   readonly formPose = input<'idle' | 'thinking' | 'urging'>('idle');
   readonly submitTarget = input<HTMLElement | null>(null);
   readonly #motion = signal<MascotState | 'thinking'>('idle');
@@ -125,6 +145,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
    * closes and must not celebrate the same task again.
    */
   #seenTick: number | null = null;
+  /** The latest sun scene seen on creation, so it doesn't replay. */
+  #seenSunId: number | null = this.#weather.sun()?.id ?? null;
   /** A task was completed during a trip or a jump: celebrate once it lands. */
   #owesJoy = false;
   /** Ends the current joy or trip. */
@@ -149,6 +171,13 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       this.#seenTick = tick;
       if (changed && untracked(this.enabled)) {
         untracked(() => this.#onTaskCompleted());
+      }
+    });
+    effect(() => {
+      const sun = this.#weather.sun();
+      if (sun && sun.id !== this.#seenSunId) {
+        this.#seenSunId = sun.id;
+        untracked(() => this.#startSun(sun.sweat));
       }
     });
     effect(() => {
@@ -235,17 +264,36 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   #canTravel(): boolean {
     return (
+      this.#canPlayScene() &&
+      !this.#preview.isOpen() &&
+      typeof this.#host.showPopover === 'function'
+    );
+  }
+
+  /** Standing on the button, seen and free for a scene or a trip. */
+  #canPlayScene(): boolean {
+    return (
       this.enabled() &&
       !this.guide() &&
       this.state() === 'idle' &&
       !document.hidden &&
-      !this.#preview.isOpen() &&
       !this.#reducedMotion() &&
       !this.#isDisabled() &&
-      // The top layer would put it above an open dialog
-      !document.querySelector('.p-dialog-mask, .p-overlay-mask') &&
-      typeof this.#host.showPopover === 'function'
+      // A trip's top layer would put it above an open dialog; a scene would
+      // play behind its mask
+      !document.querySelector('.p-dialog-mask, .p-overlay-mask')
     );
+  }
+
+  /** Puts on the shades: the stylesheet plays the scene for `SUN_MS`. */
+  #startSun(sweat: boolean): void {
+    if (!this.#canPlayScene()) {
+      return;
+    }
+    this.sweating.set(sweat);
+    this.#motion.set('sun');
+    this.#requestGaze();
+    this.#timeAnimation(() => this.#land(), TodoMascotComponent.SUN_MS);
   }
 
   #isDisabled(): boolean {
@@ -345,6 +393,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.#cancelFlight();
     // Removing the attribute also closes the popover
     this.#host.removeAttribute('popover');
+    this.sweating.set(false);
     this.#motion.set('idle');
   }
 

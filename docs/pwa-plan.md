@@ -395,7 +395,7 @@ The access token is still never persisted. The profile snapshot contains no secr
 
 - Offline banner (`app-offline-banner`, built from `app-badge` / tokens, `role="status"`, `aria-live="polite"`) under the nav while `!online()`; shows "last synced …" using `savedAt` and the existing date util.
 - While offline: create/edit/delete/reorder/toggle controls are disabled with a tooltip ("Changes are disabled while offline"); the command palette hides mutating commands. This is honest about what works — no optimistic writes that silently vanish.
-- Weather widget: hide (not an error toast) when offline.
+- Mascot weather: stay quiet (no bubble, no error toast) when offline.
 - Login/register/forgot-password forms show the offline banner and disable submit.
 
 ---

@@ -55,9 +55,6 @@
         />
       } @else if (hasSession()) {
         <div class="flex align-items-center gap-2">
-          @if (canWrite()) {
-            <app-weather-widget />
-          }
           <app-user-profile></app-user-profile>
         </div>
       } @else {

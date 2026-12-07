@@ -59,12 +59,12 @@
         />
       </label>
       <label
-        for="weather-effects-input"
+        for="weather-input"
         class="setting-row setting-row--switch"
       >
         <span class="setting-text">
           <span
-            id="weather-effects-label"
+            id="weather-label"
             class="setting-label"
           >
             {{ 'NAV.WEATHER_EFFECTS' | translate }}
@@ -72,13 +72,38 @@
           <span class="setting-hint">{{ 'NAV.WEATHER_EFFECTS_HINT' | translate }}</span>
         </span>
         <p-toggleswitch
-          inputId="weather-effects-input"
+          inputId="weather-input"
           class="setting-switch"
-          ariaLabelledBy="weather-effects-label"
-          [ngModel]="weatherEffectsEnabled()"
-          (ngModelChange)="onWeatherEffectsChange($event)"
+          ariaLabelledBy="weather-label"
+          [ngModel]="weatherEnabled()"
+          (ngModelChange)="onWeatherChange($event)"
         />
       </label>
+      <button
+        type="button"
+        class="setting-row setting-row--link setting-row--button"
+        aria-haspopup="dialog"
+        (click)="onOpenLocation()"
+      >
+        <span class="setting-text">
+          <span class="setting-label">
+            {{ 'MASCOT_WEATHER.SETTING_LOCATION' | translate }}
+          </span>
+          <span class="setting-hint">
+            {{
+              weatherPlace() ??
+                ((weatherNeedsLocation()
+                  ? 'MASCOT_WEATHER.SETTING_LOCATION_NONE'
+                  : 'MASCOT_WEATHER.SETTING_LOCATION_AUTO'
+                ) | translate)
+            }}
+          </span>
+        </span>
+        <i
+          class="pi pi-chevron-right"
+          aria-hidden="true"
+        ></i>
+      </button>
       @if (christmasInSeason()) {
         <label
           for="christmas-input"
@@ -251,3 +276,10 @@
     </section>
   </div>
 </p-dialog>
+
+@defer (when isLocationOpen(); prefetch on idle) {
+  <app-weather-location-dialog
+    [visible]="isLocationOpen()"
+    (visibleChange)="isLocationOpen.set($event)"
+  />
+}
