@@ -1,6 +1,50 @@
 {
   "releases": [
     {
+      "version": "1.2.0",
+      "date": "2026-12-06",
+      "title": {
+        "pl": "Co nowego w Todo",
+        "en": "What's new in Todo"
+      },
+      "highlights": [
+        {
+          "pl": "Maskotka mówi, jaka jest pogoda: co 5 minut pojawia się dymek z temperaturą i krótką radą.",
+          "en": "The mascot tells you the weather: every 5 minutes a bubble shows the temperature and a short tip."
+        },
+        {
+          "pl": "Gdy pada, maskotka stoi pod chmurą z parasolem, a w słońcu zakłada okulary i ociera pot z czoła.",
+          "en": "When it rains the mascot stands under a cloud with an umbrella, and in the sun it puts on shades and wipes its brow."
+        },
+        {
+          "pl": "Pogodę i miasto ustawisz w Ustawieniach, w sekcji Wygląd.",
+          "en": "You can set the weather and your city in Settings, under Appearance."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Pogoda przeniosła się do maskotki: co 5 minut pokazuje ona w dymku aktualną temperaturę, temperaturę odczuwalną i krótką radę, np. żeby wziąć parasol.",
+          "en": "The weather has moved to the mascot: every 5 minutes it shows the current and feels-like temperature and a short tip in a bubble, for example to take an umbrella."
+        },
+        {
+          "pl": "Podczas deszczu i burzy maskotka trzyma parasol pod chmurą, a gdy sypie śnieg, stoi pod chmurą ze śniegiem i dygocze. W słoneczny dzień zakłada okulary, a gdy jest gorąco, ociera pot z czoła.",
+          "en": "In rain and storms the mascot holds an umbrella under a cloud, and in snow it stands under a snow cloud and shivers. On a sunny day it puts on shades and, when it is hot, wipes its brow."
+        },
+        {
+          "pl": "Jeden przełącznik „Pogoda od maskotki” w Ustawieniach (sekcja Wygląd) wyłącza dymki i sceny pogodowe. Dymki działają też, gdy sama maskotka jest wyłączona. Przy ograniczeniu animacji w systemie maskotka nie odgrywa scenek.",
+          "en": "A single “Weather from the mascot” switch in Settings (Appearance) turns off the bubbles and weather scenes. The bubbles also work when the mascot itself is turned off. With reduced motion turned on in your system the mascot skips the scenes."
+        },
+        {
+          "pl": "Miasto, dla którego pokazywana jest pogoda, wybierzesz teraz w Ustawieniach, w wierszu „Lokalizacja pogody”.",
+          "en": "You now choose the city the weather is shown for in Settings, in the “Weather location” row."
+        },
+        {
+          "pl": "Z paska nawigacji zniknął widżet pogody i pełnoekranowa animacja pogody.",
+          "en": "The weather widget and the full-screen weather animation are gone from the navigation bar."
+        }
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-06",
       "title": {

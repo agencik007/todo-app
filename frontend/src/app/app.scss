@@ -1,8 +1,7 @@
 // Minimal app-level styles
 // PrimeNG handles most styling through its theme
 
-// The dev-only test bars: bottom left corner, above the weather scene, so a
-// scene can be replayed while the previous one is still running.
+// The dev-only test bar: bottom left corner.
 .dev-tools {
   position: fixed;
   bottom: calc(var(--app-space-3) + var(--app-safe-bottom));

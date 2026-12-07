@@ -1,93 +1,81 @@
+// Palette swatches: identity colors of the palettes, so they are literal on purpose
+// (the active palette changes --p-primary-color, which would repaint every swatch).
 .color-toggle {
+  --swatch-size: 24px;
+  --swatch-ring: 2px;
+  --swatch-ring-gap: 2px;
+
   display: flex;
-  gap: 0.5rem;
+  gap: 10px;
   align-items: center;
 }
 
+// A plain circle: no PrimeNG button inside, so no padding or second shape under it.
 .color-toggle-btn {
-  width: 1.5rem;
-  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--p-surface-100);
-  color: var(--p-text-color);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  font-size: 1.1rem;
-}
-
-.color-toggle-btn:hover {
-  background: var(--p-surface-200);
-  transform: scale(1.1);
-}
-
-.color-toggle-btn.active {
-  border-color: var(--p-primary-color);
-  background: var(--p-primary-color);
-  color: var(--p-primary-contrast-color);
-}
-
-.color-toggle-btn:focus-visible {
-  outline: 2px solid var(--p-primary-color);
-  outline-offset: 2px;
-}
-
-/* Shared Icon Style */
-.color-toggle-btn i {
-  color: #ffffff !important;
-}
-
-/* Base button override */
-.color-toggle-btn ::ng-deep button {
+  background: var(--swatch);
   color: #ffffff;
-  border: 1px solid transparent;
-}
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  // Active ring sits outside the circle, with a gap in the dialog's own background.
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    transform var(--app-transition-fast),
+    box-shadow var(--app-transition-fast);
 
-/* Ocean Depth - Cyan */
-.color-toggle-btn:nth-child(1) ::ng-deep button {
-  background: #0891b2;
-  border-color: #0891b2;
-}
-
-/* Sunset Gradient - Orange */
-.color-toggle-btn:nth-child(2) ::ng-deep button {
-  background: #f97316;
-  border-color: #f97316;
-}
-
-/* Forest Night - Emerald */
-.color-toggle-btn:nth-child(3) ::ng-deep button {
-  background: #059669;
-  border-color: #059669;
-}
-
-/* Royal Purple - Purple */
-.color-toggle-btn:nth-child(4) ::ng-deep button {
-  background: #9333ea;
-  border-color: #9333ea;
-}
-
-/* Cyberpunk - Pink */
-.color-toggle-btn:nth-child(5) ::ng-deep button {
-  background: #ec4899;
-  border-color: #ec4899;
-}
-
-/* Active State Enhancements */
-.color-toggle-btn.active ::ng-deep button {
-  outline: 2px solid var(--p-text-color);
-  outline-offset: 2px;
-}
-
-.dark {
-  .color-toggle-btn {
-    background: var(--p-surface-800);
+  i {
+    display: block;
+    pointer-events: none;
   }
 
-  .color-toggle-btn:hover {
-    background: var(--p-surface-700);
+  &.active {
+    box-shadow:
+      0 0 0 var(--swatch-ring-gap)
+        var(--p-dialog-background, var(--p-content-background)),
+      0 0 0 calc(var(--swatch-ring-gap) + var(--swatch-ring))
+        var(--p-text-color);
   }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: calc(var(--swatch-ring-gap) + var(--swatch-ring) + 1px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .color-toggle-btn:not(.active):hover {
+    transform: scale(1.1);
+  }
+}
+
+.color-toggle-btn--ocean-depth {
+  --swatch: #0891b2;
+}
+
+.color-toggle-btn--sunset-gradient {
+  --swatch: #f97316;
+}
+
+.color-toggle-btn--forest-night {
+  --swatch: #059669;
+}
+
+.color-toggle-btn--royal-purple {
+  --swatch: #9333ea;
+}
+
+.color-toggle-btn--cyberpunk {
+  --swatch: #ec4899;
 }

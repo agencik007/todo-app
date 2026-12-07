@@ -51,16 +51,10 @@
   @defer (when isCommandPaletteOpen(); prefetch on idle) {
     <app-command-palette />
   }
-  @defer (on idle) {
-    <app-weather-effects />
-  }
   @if (isDevMode) {
     <div class="dev-tools">
       @defer (on idle) {
         <app-todo-mascot-preview />
-      }
-      @defer (on idle) {
-        <app-weather-effects-preview />
       }
     </div>
   }

@@ -13,7 +13,6 @@ import {
   ChosenLocation,
   CurrentWeather,
   Place,
-  WeatherEffectPreview,
   WeatherForecast,
   WeatherType,
 } from '../models/weather.model';
@@ -82,7 +81,6 @@ export class WeatherService {
   readonly #languageService = inject(LanguageService);
 
   static readonly REFRESH_INTERVAL_MS = 30 * 60 * 1000;
-  static readonly EFFECTS_STORAGE_KEY = 'weather_effects_enabled';
   static readonly LOCATION_STORAGE_KEY = 'weather_location';
 
   readonly #apiUrl = 'https://api.open-meteo.com/v1/forecast';
@@ -110,7 +108,7 @@ export class WeatherService {
   });
 
   // Publicly exposed signal with transformed data. A refresh or a failed one
-  // at the same place keeps the last forecast, so the widget does not blink
+  // at the same place keeps the last forecast, so the mascot does not lose it
   // every 30 minutes; another place starts empty.
   readonly forecast = linkedSignal<
     { raw: OpenMeteoResponse | undefined; location: Coordinates | null },
@@ -151,18 +149,6 @@ export class WeatherService {
 
   readonly isLoading = this.#weatherResource.isLoading;
   readonly error = this.#weatherResource.error;
-
-  readonly #effectsEnabled = signal(this.#loadEffectsEnabled());
-  /** Full-screen weather scene after each forecast update (user setting). */
-  readonly effectsEnabled = this.#effectsEnabled.asReadonly();
-
-  readonly #replayRequests = signal(0);
-  /** Bumped when the user asks to see the current weather scene again. */
-  readonly replayRequests = this.#replayRequests.asReadonly();
-
-  readonly #previewRequests = signal<WeatherEffectPreview | null>(null);
-  /** A scene picked in the dev-only preview bar (a new object per click). */
-  readonly previewRequests = this.#previewRequests.asReadonly();
 
   /** Time of the last forecast request (ms), 0 before the first one. */
   lastFetchAt = 0;
@@ -215,23 +201,6 @@ export class WeatherService {
     this.refresh();
   }
 
-  setEffectsEnabled(enabled: boolean): void {
-    this.#effectsEnabled.set(enabled);
-    try {
-      localStorage.setItem(WeatherService.EFFECTS_STORAGE_KEY, String(enabled));
-    } catch {
-      // Storage blocked: the choice lasts until the page is closed.
-    }
-  }
-
-  replayEffect(): void {
-    this.#replayRequests.update((count) => count + 1);
-  }
-
-  previewEffect(type: WeatherType, isDay: boolean): void {
-    this.#previewRequests.set({ type, isDay });
-  }
-
   #fetchForecast(location: Coordinates): void {
     this.lastFetchAt = Date.now();
     // A new object, so the resource fetches again at the same place.
@@ -253,7 +222,7 @@ export class WeatherService {
           this.#languageService.currentLang(),
         );
       },
-      // Denied, unavailable or unsupported: the widget offers a city search.
+      // Denied, unavailable or unsupported: Settings offers a city search.
       error: () => this.#geolocationFailed.set(true),
     });
   }
@@ -282,16 +251,6 @@ export class WeatherService {
       return raw ? (JSON.parse(raw) as ChosenLocation) : null;
     } catch {
       return null;
-    }
-  }
-
-  #loadEffectsEnabled(): boolean {
-    try {
-      return (
-        localStorage.getItem(WeatherService.EFFECTS_STORAGE_KEY) !== 'false'
-      );
-    } catch {
-      return true;
     }
   }
 }

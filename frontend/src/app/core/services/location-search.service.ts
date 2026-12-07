@@ -14,7 +14,7 @@ interface GeocodingResponse {
   }[];
 }
 
-/** City search for the weather widget, by name (no device location sent). */
+/** City search for the weather location setting, by name (no device location sent). */
 @Injectable({
   providedIn: 'root',
 })
