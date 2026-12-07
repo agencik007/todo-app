@@ -51,6 +51,7 @@ import {
   formatDueLabel,
   reminderKey,
 } from '../../utils/due-date.util';
+import { MascotBubbleComponent } from '../mascot-bubble/mascot-bubble';
 import { TodoFormComponent } from '../todo-form/todo-form';
 import { TodoMascotComponent } from '../todo-mascot/todo-mascot';
 
@@ -87,6 +88,7 @@ interface TodoRow {
     FormsModule,
     TodoFormComponent,
     TodoMascotComponent,
+    MascotBubbleComponent,
     CardModule,
     ButtonModule,
     CheckboxModule,

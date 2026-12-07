@@ -4,6 +4,16 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.2.0 — 6 grudnia 2026
+
+**Co nowego w Todo**
+
+- Pogoda przeniosła się do maskotki: co 5 minut pokazuje ona w dymku aktualną temperaturę, temperaturę odczuwalną i krótką radę, np. żeby wziąć parasol.
+- Podczas deszczu i burzy maskotka trzyma parasol pod chmurą, a gdy sypie śnieg, stoi pod chmurą ze śniegiem i dygocze. W słoneczny dzień zakłada okulary, a gdy jest gorąco, ociera pot z czoła.
+- Jeden przełącznik „Pogoda od maskotki” w Ustawieniach (sekcja Wygląd) wyłącza dymki i sceny pogodowe. Dymki działają też, gdy sama maskotka jest wyłączona. Przy ograniczeniu animacji w systemie maskotka nie odgrywa scenek.
+- Miasto, dla którego pokazywana jest pogoda, wybierzesz teraz w Ustawieniach, w wierszu „Lokalizacja pogody”.
+- Z paska nawigacji zniknął widżet pogody i pełnoekranowa animacja pogody.
+
 ## 1.1.0 — 6 grudnia 2026
 
 **Co nowego w Todo**

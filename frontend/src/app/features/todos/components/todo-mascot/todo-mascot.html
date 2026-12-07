@@ -25,6 +25,12 @@
           <span class="torso">
             @if (enabled()) {
               <span class="eyes">
+                @if (!guide()) {
+                  <span class="shades">
+                    <span></span>
+                    <span></span>
+                  </span>
+                }
                 @for (side of ['left', 'right']; track side) {
                   <span class="eye">
                     <span class="iris"><span class="pupil"></span></span>
@@ -43,6 +49,30 @@
               <span class="hat-brim"></span>
               <span class="hat-pom"></span>
             </span>
+          }
+          @if (enabled() && !guide()) {
+            <!-- Weather: the sun, the cloud with what falls from it, the umbrella -->
+            <span class="sky">
+              <span class="sun"></span>
+              <span class="cloud">
+                @for (i of [0, 1, 2, 3, 4]; track i) {
+                  <span
+                    class="drop"
+                    [style.--i]="i"
+                  ></span>
+                  <span
+                    class="flake"
+                    [style.--i]="i"
+                  ></span>
+                }
+                <span class="bolt"></span>
+              </span>
+            </span>
+            <span class="umbrella">
+              <span class="pole"></span>
+              <span class="canopy"></span>
+            </span>
+            <span class="sweat"></span>
           }
         </span>
       </span>

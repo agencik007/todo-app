@@ -27,3 +27,8 @@ export const relativeTimeFormat = cached(
   (lang, options: Intl.RelativeTimeFormatOptions) =>
     new Intl.RelativeTimeFormat(lang, options),
 );
+
+export const numberFormat = cached(
+  (lang, options: Intl.NumberFormatOptions) =>
+    new Intl.NumberFormat(lang, options),
+);
