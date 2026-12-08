@@ -458,6 +458,9 @@ def reset_password(
         HTTPException: If token is invalid or expired.
     """
     token_hash = hash_one_time_token(reset_data.token)
+    # Hashed up front: bcrypt is slow, and logins and refreshes of this account
+    # wait while the row below is locked.
+    new_password_hash = hash_password(reset_data.new_password)
 
     # Find user with valid reset token. The row stays locked until the commit,
     # so no login or refresh can start a session this reset would miss.
@@ -478,7 +481,7 @@ def reset_password(
         )
 
     # Update password and clear reset token
-    user.hashed_password = hash_password(reset_data.new_password)
+    user.hashed_password = new_password_hash
     removed_providers = prove_email(db, user, keep_password=True)
     user.password_reset_token = None
     user.password_reset_expires_at = None

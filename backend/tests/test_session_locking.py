@@ -262,20 +262,28 @@ def test_rotation_holds_the_user_lock_when_it_commits(
     assert locked_at_commit == [True]
 
 
-def test_reset_locks_the_user_as_it_loads_it(client, test_db, test_user, monkeypatch):
+def test_reset_locks_the_user_only_after_hashing(
+    client, test_db, test_user, monkeypatch
+):
+    """The lock is taken as the user is loaded, and not held during bcrypt."""
     test_user.password_reset_token = hash_one_time_token("reset_link")
     test_user.password_reset_expires_at = datetime.now(UTC) + timedelta(hours=1)
     test_db.commit()
     user_id = test_user.id
-    seen: list[bool] = []
+    seen: list[tuple[str, bool]] = []
+    real_prove_email = auth_routes.prove_email
 
-    # Hashing is the first thing the route does with the loaded user, before
-    # prove_email takes the lock on its own account.
     def hash_and_probe(password):
-        seen.append(_row_is_locked(user_id))
+        seen.append(("hashing", _row_is_locked(user_id)))
         return hash_password(password)
 
+    # Before the real call, which takes the lock on its own account
+    def probe_and_prove(db, user, *, keep_password):
+        seen.append(("loaded", _row_is_locked(user_id)))
+        return real_prove_email(db, user, keep_password=keep_password)
+
     monkeypatch.setattr(auth_routes, "hash_password", hash_and_probe)
+    monkeypatch.setattr(auth_routes, "prove_email", probe_and_prove)
 
     response = client.post(
         "/auth/reset-password",
@@ -283,7 +291,7 @@ def test_reset_locks_the_user_as_it_loads_it(client, test_db, test_user, monkeyp
     )
 
     assert response.status_code == 200
-    assert seen == [True]
+    assert seen == [("hashing", False), ("loaded", True)]
 
 
 def test_first_proof_locks_the_user_before_removing_anything(
