@@ -8,6 +8,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from slowapi.util import get_remote_address
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -28,14 +29,13 @@ from models.user import User
 from services.account_proof import mark_email_proven, prove_email
 from services.auth_service import (
     authenticate_user,
-    create_access_token,
     end_issued_access_tokens,
     hash_one_time_token,
     hash_password,
-    issue_refresh_token,
     revoke_all_refresh_tokens_for_user,
     revoke_refresh_token,
     rotate_refresh_token,
+    start_password_session,
 )
 from services.email_service import (
     send_finish_sign_up_email,
@@ -105,20 +105,13 @@ def _send_finish_sign_up_link(db: Session, user: User) -> None:
         logger.exception("Error sending finish sign-up email")
 
 
-def _create_access_token(user: User) -> str:
-    """Create a JWT access token for the given user."""
-    return create_access_token(
-        data={
-            "sub": user.id,
-            "email": user.email,
-            "session_version": user.session_version,
-        }
+def _invalid_credentials() -> HTTPException:
+    """The answer to a sign-in with a wrong email or password."""
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=api_error(ApiMessages.AUTH_INVALID_CREDENTIALS),
+        headers={"WWW-Authenticate": "Bearer"},
     )
-
-
-def _issue_refresh_token(db: Session, user: User) -> str:
-    """Issue a new server-side refresh token for the given user."""
-    return issue_refresh_token(db, user.id)
 
 
 def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
@@ -286,11 +279,7 @@ async def login(
     user = authenticate_user(db, email, password)
 
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=api_error(ApiMessages.AUTH_INVALID_CREDENTIALS),
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise _invalid_credentials()
 
     if not user.is_active:
         raise HTTPException(
@@ -304,9 +293,17 @@ async def login(
             detail=api_error(ApiMessages.AUTH_EMAIL_NOT_VERIFIED),
         )
 
-    _set_refresh_cookie(response, _issue_refresh_token(db, user))
+    # Off the event loop: it may have to wait for a reset of this account
+    tokens = await run_in_threadpool(
+        start_password_session, db, user.id, user.hashed_password
+    )
+    if tokens is None:
+        raise _invalid_credentials()
+
+    refresh_token, access_token = tokens
+    _set_refresh_cookie(response, refresh_token)
     return Token(
-        access_token=_create_access_token(user),
+        access_token=access_token,
         message=ApiMessages.AUTH_LOGIN_SUCCESS.value,
     )
 
@@ -357,10 +354,10 @@ def refresh_access_token(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    new_raw_token, user = result
+    new_raw_token, access_token = result
 
     _set_refresh_cookie(response, new_raw_token)
-    return Token(access_token=_create_access_token(user))
+    return Token(access_token=access_token)
 
 
 @router.get("/health")
@@ -462,13 +459,15 @@ def reset_password(
     """
     token_hash = hash_one_time_token(reset_data.token)
 
-    # Find user with valid reset token
+    # Find user with valid reset token. The row stays locked until the commit,
+    # so no login or refresh can start a session this reset would miss.
     user = (
         db.query(User)
         .filter(
             User.password_reset_token == token_hash,
             User.password_reset_expires_at > datetime.now(UTC),
         )
+        .with_for_update()
         .first()
     )
 

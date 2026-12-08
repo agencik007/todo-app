@@ -8,6 +8,7 @@ the first real proof removes every way in that was added before it.
 
 from datetime import UTC, datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from config.oauth import OAuthProvider
@@ -38,7 +39,8 @@ def prove_email(db: Session, user: User, *, keep_password: bool) -> list[OAuthPr
     account that is already proven is left as it is.
 
     Flushes but does not commit, so the caller's own changes and the removal
-    succeed or fail together.
+    succeed or fail together. The user row stays locked until the caller's
+    transaction ends.
 
     Args:
         db: Database session.
@@ -48,9 +50,16 @@ def prove_email(db: Session, user: User, *, keep_password: bool) -> list[OAuthPr
     Returns:
         list[OAuthProvider]: Providers that were disconnected.
     """
-    if user.email_proven_at is not None:
+    # The lock of auth_service.lock_user, taken by selecting one column: a
+    # reload would overwrite the password the caller may have just set.
+    proven_at = db.execute(
+        select(User.email_proven_at).where(User.id == user.id).with_for_update()
+    ).scalar_one()
+    if proven_at is not None or user.email_proven_at is not None:
         return []
 
+    # Loaded before the lock, these lists could miss rows added since
+    db.expire(user, ["oauth_accounts", "push_subscriptions"])
     linked = {account.provider for account in user.oauth_accounts}
     removed = [provider for provider in OAuthProvider if provider in linked]
 

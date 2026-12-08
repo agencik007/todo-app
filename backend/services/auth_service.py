@@ -125,6 +125,63 @@ def end_issued_access_tokens(user: User) -> None:
     user.session_version = User.session_version + 1
 
 
+def create_user_access_token(user: User) -> str:
+    """
+    Create the access token for a signed-in user.
+
+    Args:
+        user: The user, loaded recently enough that session_version is current.
+
+    Returns:
+        str: Encoded JWT token.
+    """
+    return create_access_token(
+        data={
+            "sub": user.id,
+            "email": user.email,
+            "session_version": user.session_version,
+        }
+    )
+
+
+def lock_user(db: Session, user_id: int) -> User | None:
+    """
+    Lock the user's row until the transaction ends and load its current state.
+
+    Whatever starts, rotates or ends a user's sessions takes this lock, so none
+    of them can act on a password or a token that another is about to change.
+    The caller must commit or roll back before returning: the login route may
+    be waiting for the lock.
+
+    Args:
+        db: Database session. Pending changes to the user would be lost.
+        user_id: ID of the user.
+
+    Returns:
+        User | None: The user as stored now, or None if it no longer exists.
+    """
+    return (
+        db.query(User)
+        .filter(User.id == user_id)
+        .with_for_update()
+        .populate_existing()
+        .first()
+    )
+
+
+def _add_refresh_token(db: Session, user_id: int, family_id: str | None = None) -> str:
+    """Add a new refresh token to the session, without committing."""
+    raw_token = secrets.token_urlsafe(32)
+    record = RefreshToken(
+        user_id=user_id,
+        token_hash=hash_one_time_token(raw_token),
+        family_id=family_id or secrets.token_urlsafe(16),
+        expires_at=datetime.now(UTC) + timedelta(hours=REFRESH_TOKEN_EXPIRE_HOURS),
+    )
+    db.add(record)
+    return raw_token
+
+
 def issue_refresh_token(db: Session, user_id: int, family_id: str | None = None) -> str:
     """
     Issue a new server-side refresh token and return its raw value.
@@ -142,35 +199,63 @@ def issue_refresh_token(db: Session, user_id: int, family_id: str | None = None)
     Returns:
         str: The raw refresh token.
     """
-    raw_token = secrets.token_urlsafe(32)
-    record = RefreshToken(
-        user_id=user_id,
-        token_hash=hash_one_time_token(raw_token),
-        family_id=family_id or secrets.token_urlsafe(16),
-        expires_at=datetime.now(UTC) + timedelta(hours=REFRESH_TOKEN_EXPIRE_HOURS),
-    )
-    db.add(record)
+    raw_token = _add_refresh_token(db, user_id, family_id)
     db.commit()
     return raw_token
 
 
-def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, User] | None:
+def start_password_session(
+    db: Session, user_id: int, verified_hash: str
+) -> tuple[str, str] | None:
+    """
+    Start a session for a password that has just been verified.
+
+    A reset can finish between the verification and this call, so the hash is
+    checked again under the user lock.
+
+    Args:
+        db: Database session.
+        user_id: ID of the user who signed in.
+        verified_hash: The password hash the password was verified against.
+
+    Returns:
+        tuple[str, str] | None: (raw refresh token, access token), or None if
+        the account's password is no longer the verified one.
+    """
+    user = lock_user(db, user_id)
+    if user is None or user.hashed_password != verified_hash:
+        db.rollback()
+        return None
+
+    raw_token = _add_refresh_token(db, user.id)
+    # Built before the commit releases the lock: read afterwards, the session
+    # version could already be the one a reset has just set.
+    access_token = create_user_access_token(user)
+    db.commit()
+    return raw_token, access_token
+
+
+def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     """
     Validate a raw refresh token against the database and rotate it.
 
     On success, the presented token is revoked and a replacement is issued
-    in the same rotation family. If a token that was already rotated away
-    is presented again, the entire family is revoked instead - that can only
-    happen if the token was stolen and used by two parties, so every session
-    descended from it is killed and the legitimate holder must log in again.
+    in the same rotation family, in one transaction under the user lock. If a
+    token that was already rotated away is presented again, the entire family
+    is revoked instead - that can only happen if the token was stolen and used
+    by two parties, so every session descended from it is killed and the
+    legitimate holder must log in again.
+
+    A token that is revoked while this call waits for the lock (by a reset, or
+    by a parallel request with the same cookie) is only refused.
 
     Args:
         db: Database session.
         raw_token: The raw refresh token from the client's cookie.
 
     Returns:
-        Optional[tuple[str, User]]: (new raw refresh token, user) on success,
-        None if the token is invalid, expired, inactive, or reused.
+        tuple[str, str] | None: (new raw refresh token, access token) on
+        success, None if the token is invalid, expired, inactive, or reused.
     """
     record = (
         db.query(RefreshToken)
@@ -180,9 +265,15 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, User] | None
     if record is None:
         return None
 
+    already_revoked = record.revoked_at is not None
+    user = lock_user(db, record.user_id)
+    if user is None:
+        db.rollback()
+        return None
+    db.refresh(record)  # it may have changed while we waited for the lock
     now = datetime.now(UTC)
 
-    if record.revoked_at is not None:
+    if already_revoked:
         # Reuse of an already-rotated-away token: likely theft. Kill the
         # whole family so the legitimate holder is forced to re-authenticate.
         db.query(RefreshToken).filter(
@@ -192,18 +283,16 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, User] | None
         db.commit()
         return None
 
-    if record.expires_at < now:
-        return None
-
-    user = db.query(User).filter(User.id == record.user_id).first()
-    if user is None or not user.is_active:
+    if record.revoked_at is not None or record.expires_at < now or not user.is_active:
+        db.rollback()
         return None
 
     record.revoked_at = now
+    new_raw_token = _add_refresh_token(db, user.id, family_id=record.family_id)
+    # Read under the lock, for the same reason as in start_password_session
+    access_token = create_user_access_token(user)
     db.commit()
-
-    new_raw_token = issue_refresh_token(db, user.id, family_id=record.family_id)
-    return new_raw_token, user
+    return new_raw_token, access_token
 
 
 def revoke_refresh_token(db: Session, raw_token: str) -> None:
