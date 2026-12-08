@@ -270,7 +270,7 @@ If you prefer using Docker, the entire application can be run in containers — 
 The backend can sign users in with Google and GitHub, next to email and password. The app has no buttons for it yet; with the keys set the flow starts at `<API URL>/auth/google/login` or `<API URL>/auth/github/login`.
 
 > [!WARNING]
-> **Do not set these keys in production before the release that adds the sign-in buttons.** Until then an account created without a password could not be deleted (deleting asks for the password), and a connected provider could not be disconnected.
+> **Do not set these keys in production before the release that adds the sign-in buttons.** Until then an account created without a password can be deleted only after setting one through "Forgot password" (deleting asks for it), and a connected provider cannot be disconnected.
 
 A provider is on only when all three of its settings are set; with none, nothing changes:
 
@@ -712,7 +712,7 @@ Set these in `docker/docker.prod.env` (same variables as `docker/docker.env.exam
 - `USE_MAILHOG=false` (also the default) and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` — a real SMTP server for verification, password-reset and task reminder emails.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`, a `mailto:` address) — enable browser push notifications for task reminders; leave them empty to switch push off. Generate a pair once with `docker exec todo-backend python -m scripts.generate_vapid_keys` and keep it: a new pair invalidates every browser subscription.
 - `REMINDER_WORKER_ENABLED` (default `true`) — set to `false` to make the `reminder-worker` service idle without sending reminders.
-- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. **Leave them empty until the release that adds the sign-in buttons**: before it, accounts created without a password could not be deleted and a connected provider could not be disconnected (see [Social login](#social-login-google-github)). Empty keeps the feature off.
+- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. **Leave them empty until the release that adds the sign-in buttons**: before it, an account created without a password can be deleted only after setting one through "Forgot password", and a connected provider cannot be disconnected (see [Social login](#social-login-google-github)). Empty keeps the feature off.
 
 **Rate limiting is shared through Redis.** Every limiter is built by `create_limiter()` in `backend/config/rate_limit.py`, which keeps the counters in `RATE_LIMIT_STORAGE_URI` — in Docker the `redis` service (`redis://redis:6379/0`, the compose default). Both Uvicorn workers therefore count against the same limits (5 logins a minute means 5, not up to 10), and backend restarts and deploys keep them. Redis stores nothing else and runs without persistence, so restarting the `redis` container only resets the limits. If Redis is unreachable, slowapi falls back to per-worker in-memory counters (the old, roughly doubled limits) and switches back once Redis answers again; requests keep working. Without `RATE_LIMIT_STORAGE_URI` (running `uvicorn` outside Docker) each process counts in its own memory.
 
