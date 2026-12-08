@@ -24,6 +24,7 @@ from services.embedder import (
     install_embedder,
     reset_embedder,
 )
+from services.oauth_providers import reset_clients
 from tests.fakes import FakeEmbedder
 
 
@@ -170,6 +171,14 @@ def no_oauth_env(monkeypatch):
     """
     for var in OAUTH_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def fresh_oauth_clients():
+    """Build provider clients anew: they are cached with the settings they read."""
+    reset_clients()
+    yield
+    reset_clients()
 
 
 @pytest.fixture(scope="function")
