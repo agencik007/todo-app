@@ -336,7 +336,8 @@ async def test_github_profile_is_fetched_with_the_token(github_env):
     assert [str(request.url) for request in requests] == [
         "https://github.com/login/oauth/access_token",
         "https://api.github.com/user",
-        "https://api.github.com/user/emails",
+        # The primary address must not be left on a second page
+        "https://api.github.com/user/emails?per_page=100",
     ]
     assert "code_verifier" in parse_qs(requests[0].content.decode())
     assert all(

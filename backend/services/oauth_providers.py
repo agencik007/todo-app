@@ -170,8 +170,10 @@ async def start_authorization(request: Request, provider: OAuthProvider) -> str:
     return data["url"]
 
 
-async def _github_get(client: StarletteOAuth2App, path: str, token: dict) -> object:
-    response = await client.get(path, token=token)
+async def _github_get(
+    client: StarletteOAuth2App, path: str, token: dict, params: dict | None = None
+) -> object:
+    response = await client.get(path, token=token, params=params)
     if response.status_code != 200:
         raise OAuthError(
             description=f"GitHub answered {response.status_code} for {path}"
@@ -216,7 +218,8 @@ async def fetch_profile(request: Request, provider: OAuthProvider) -> ProviderPr
         return google_profile(claims)
 
     user = await _github_get(client, "user", token)
-    emails = await _github_get(client, "user/emails", token)
+    # 100 is the largest page; the default of 30 could leave the primary out
+    emails = await _github_get(client, "user/emails", token, {"per_page": 100})
     if not isinstance(user, dict) or not isinstance(emails, list):
         raise OAuthError(description="Unexpected answer from the GitHub API")
     return github_profile(user, emails)
