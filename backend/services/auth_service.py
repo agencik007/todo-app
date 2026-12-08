@@ -299,7 +299,8 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     token that was already rotated away is presented again, the entire family
     is revoked instead - that can only happen if the token was stolen and used
     by two parties, so every session descended from it is killed and the
-    legitimate holder must log in again.
+    legitimate holder must log in again. The user's access tokens end too, as
+    one of them may be the thief's; other sessions get new ones by refreshing.
 
     A token can also be revoked while this call waits for the lock. If its
     family still has an active token, a parallel request with the same cookie
@@ -337,6 +338,7 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
             RefreshToken.family_id == record.family_id,
             RefreshToken.revoked_at.is_(None),
         ).update({RefreshToken.revoked_at: now}, synchronize_session=False)
+        end_issued_access_tokens(user)
         db.commit()
         return None
 

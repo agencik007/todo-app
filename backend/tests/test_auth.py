@@ -265,6 +265,34 @@ class TestAuthAPI:
         followup_response = client.post("/auth/refresh")
         assert followup_response.status_code == 401
 
+    def test_refresh_token_reuse_ends_issued_access_tokens(
+        self, client: TestClient, test_user
+    ):
+        """Whoever replayed or rotated the token loses access at once."""
+        credentials = {"username": test_user.email, "password": "testpassword123"}
+        login_response = client.post("/auth/login", data=credentials)
+        old_token = login_response.cookies[REFRESH_COOKIE_NAME]
+        rotate_response = client.post("/auth/refresh")
+        assert rotate_response.status_code == 200
+        issued = [
+            {"Authorization": f"Bearer {response.json()['accessToken']}"}
+            for response in (login_response, rotate_response)
+        ]
+        for headers in issued:
+            assert client.get("/auth/me", headers=headers).status_code == 200
+
+        client.cookies.clear()
+        client.cookies.set(REFRESH_COOKIE_NAME, old_token, path="/auth")
+        assert client.post("/auth/refresh").status_code == 401
+
+        for headers in issued:
+            assert client.get("/auth/me", headers=headers).status_code == 401
+
+        client.cookies.clear()
+        fresh = client.post("/auth/login", data=credentials).json()["accessToken"]
+        headers = {"Authorization": f"Bearer {fresh}"}
+        assert client.get("/auth/me", headers=headers).status_code == 200
+
     def test_logout_revokes_refresh_token_server_side(
         self, client: TestClient, test_user
     ):
