@@ -36,7 +36,7 @@ from models.user import User
 from routes.auth import _clear_refresh_cookie
 from routes.groups import create_groups_for_user
 from services import avatar_service
-from services.auth_service import verify_password
+from services.auth_service import lock_user, verify_password
 from services.embedder import Embedder, get_loaded_embedder
 from services.reminders import on_user_timezone_changed
 
@@ -294,7 +294,7 @@ def complete_onboarding(
 
 
 @router.delete("/me")
-async def delete_account(
+def delete_account(
     confirm: UserDeleteConfirm,
     response: Response,
     current_user: User = Depends(get_current_verified_user),
@@ -307,6 +307,10 @@ async def delete_account(
     refresh tokens (via cascade), their uploaded files, and clears the
     refresh cookie.
 
+    The user row is locked before anything is deleted, in the same order as
+    rotation and password reset, so they cannot deadlock. A sync route on
+    purpose: bcrypt and the wait for the lock run off the event loop.
+
     Args:
         confirm: The user's current password.
         response: FastAPI response object (used to clear the refresh cookie).
@@ -317,16 +321,25 @@ async def delete_account(
         dict: Success message.
 
     Raises:
-        HTTPException: If the password is wrong.
+        HTTPException: If the password is wrong or the account has none.
     """
-    if not verify_password(confirm.password, current_user.hashed_password):
+    user_id = current_user.id
+    # Kept apart: locking reloads current_user
+    verified_hash = current_user.hashed_password
+    # Verified before locking: logins and refreshes would wait for bcrypt
+    verified = current_user.has_password and verify_password(
+        confirm.password, verified_hash
+    )
+    user = lock_user(db, user_id) if verified else None
+    # A reset may have changed the password since it was verified
+    if user is None or user.hashed_password != verified_hash:
+        db.rollback()
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=api_error(ApiMessages.USER_INVALID_PASSWORD),
         )
 
-    user_id = current_user.id
-    db.delete(current_user)
+    db.delete(user)
     db.commit()
     avatar_service.remove_user_uploads(user_id)
 

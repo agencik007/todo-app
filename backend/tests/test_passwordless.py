@@ -4,6 +4,7 @@ Tests for accounts without a password (made through a social login provider).
 
 from models.oauth_account import OAuthAccount
 from models.user import User
+from routes import users as users_routes
 from services import auth_service
 
 
@@ -47,8 +48,13 @@ def test_me_says_password_account_has_one(client, test_user):
 
 
 def test_account_without_password_cannot_be_deleted_by_password(
-    client, test_db, passwordless_user
+    client, test_db, passwordless_user, monkeypatch
 ):
+    verified = []
+    monkeypatch.setattr(
+        users_routes, "verify_password", lambda p, h: verified.append(h) or True
+    )
+
     response = client.request(
         "DELETE",
         "/users/me",
@@ -59,6 +65,7 @@ def test_account_without_password_cannot_be_deleted_by_password(
     assert response.status_code == 403
     assert response.json()["detail"]["messageCode"] == "USER_INVALID_PASSWORD"
     assert test_db.get(User, passwordless_user.id) is not None
+    assert verified == []  # there is no hash to compare with
 
 
 def test_bulk_user_delete_removes_linked_accounts(test_db, unproven_user):

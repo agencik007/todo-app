@@ -6,6 +6,7 @@ just before the lock is taken, and a lock that should be held is probed with
 FOR UPDATE NOWAIT from a second session.
 """
 
+import inspect
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -18,6 +19,7 @@ from models.oauth_account import OAuthAccount
 from models.refresh_token import RefreshToken
 from models.user import User
 from routes import auth as auth_routes
+from routes import users as users_routes
 from services import account_proof, auth_service
 from services.account_proof import prove_email
 from services.auth_service import (
@@ -29,7 +31,7 @@ from services.auth_service import (
     start_password_session,
     verify_token,
 )
-from tests.conftest import TestingSessionLocal
+from tests.conftest import TestingSessionLocal, test_engine
 
 PASSWORD = "testpassword123"
 
@@ -347,3 +349,87 @@ def test_proof_removes_an_identity_linked_since_the_list_was_loaded(
     test_db.commit()
     assert removed == [OAuthProvider.GOOGLE, OAuthProvider.GITHUB]
     assert unproven_user.oauth_accounts == []
+
+
+def _delete_account(client, user):
+    token = auth_service.create_user_access_token(user)
+    return client.request(
+        "DELETE",
+        "/users/me",
+        json={"password": PASSWORD},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+
+def test_account_deletion_locks_the_user_before_deleting_anything(
+    client, test_db, test_user, sample_todo
+):
+    """Rotation and reset lock the user first; any other order can deadlock."""
+    user_id = test_user.id
+    issue_refresh_token(test_db, user_id)
+    test_db.refresh(test_user)
+    seen: list[bool] = []
+
+    def record(conn, cursor, statement, parameters, context, executemany):
+        if statement.startswith("DELETE"):
+            seen.append(_row_is_locked(user_id))
+
+    event.listen(test_engine, "before_cursor_execute", record)
+    try:
+        response = _delete_account(client, test_user)
+    finally:
+        event.remove(test_engine, "before_cursor_execute", record)
+
+    assert response.status_code == 200
+    # Refresh token, todo and user, each deleted with the lock already held
+    assert seen == [True, True, True]
+
+
+def test_account_deletion_verifies_the_password_before_locking(
+    client, test_user, monkeypatch
+):
+    """bcrypt is slow: logins and refreshes must not wait for it."""
+    user_id = test_user.id
+    seen: list[bool] = []
+    real_verify = users_routes.verify_password
+
+    def probe_and_verify(password, hashed_password):
+        seen.append(_row_is_locked(user_id))
+        return real_verify(password, hashed_password)
+
+    monkeypatch.setattr(users_routes, "verify_password", probe_and_verify)
+
+    assert _delete_account(client, test_user).status_code == 200
+    assert seen == [False]
+
+
+@pytest.mark.parametrize(
+    "new_hash", [hash_password("changed123"), None], ids=["reset", "first_proof"]
+)
+def test_account_is_kept_once_the_password_has_changed(
+    client, test_db, test_user, monkeypatch, new_hash
+):
+    """Changed by a reset, or dropped by a first proof, after it was verified."""
+    user_id = test_user.id
+    real_lock_user = users_routes.lock_user
+
+    def change_password_and_lock(db, locked_id):
+        with TestingSessionLocal() as other:
+            other.get(User, locked_id).hashed_password = new_hash
+            other.commit()
+        return real_lock_user(db, locked_id)
+
+    monkeypatch.setattr(users_routes, "lock_user", change_password_and_lock)
+
+    response = _delete_account(client, test_user)
+
+    assert response.status_code == 403
+    assert response.json()["detail"]["messageCode"] == "USER_INVALID_PASSWORD"
+    assert not _row_is_locked(user_id)
+    test_db.expire_all()
+    assert test_db.get(User, user_id) is not None
+
+
+def test_account_deletion_runs_off_the_event_loop():
+    """It waits for a row lock and runs bcrypt; both block."""
+    assert not inspect.iscoroutinefunction(users_routes.delete_account)
