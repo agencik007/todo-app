@@ -95,7 +95,7 @@ async def upload_avatar(
                 total_size += len(chunk)
                 if total_size > avatar_service.MAX_FILE_SIZE:
                     raise HTTPException(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                         detail=api_error(ApiMessages.USER_AVATAR_TOO_LARGE),
                     )
                 if len(prefix) < avatar_service.MAX_SIGNATURE_BYTES:
