@@ -299,8 +299,10 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     token that was already rotated away is presented again, the entire family
     is revoked instead - that can only happen if the token was stolen and used
     by two parties, so every session descended from it is killed and the
-    legitimate holder must log in again. The user's access tokens end too, as
-    one of them may be the thief's; other sessions get new ones by refreshing.
+    legitimate holder must log in again. If that revoked a token still in use,
+    the user's access tokens end too, as one of them may be the thief's; other
+    sessions get new ones by refreshing. A family that had already ended
+    (logout, reset, an earlier replay) leaves the access tokens alone.
 
     A token can also be revoked while this call waits for the lock. If its
     family still has an active token, a parallel request with the same cookie
@@ -334,11 +336,19 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     if already_revoked:
         # Reuse of an already-rotated-away token: likely theft. Kill the
         # whole family so the legitimate holder is forced to re-authenticate.
-        db.query(RefreshToken).filter(
-            RefreshToken.family_id == record.family_id,
-            RefreshToken.revoked_at.is_(None),
-        ).update({RefreshToken.revoked_at: now}, synchronize_session=False)
-        end_issued_access_tokens(user)
+        revoked = (
+            db.query(RefreshToken)
+            .filter(
+                RefreshToken.family_id == record.family_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > now,
+            )
+            .update({RefreshToken.revoked_at: now}, synchronize_session=False)
+        )
+        # Nothing revoked: the session was over, and replaying its cookie must
+        # not disturb the user's other devices
+        if revoked:
+            end_issued_access_tokens(user)
         db.commit()
         return None
 

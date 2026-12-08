@@ -23,6 +23,7 @@ from services.auth_service import (
     create_access_token,
     hash_one_time_token,
     hash_password,
+    verify_token,
 )
 
 # Cookie name must match the constant in routes/auth.py
@@ -265,8 +266,13 @@ class TestAuthAPI:
         followup_response = client.post("/auth/refresh")
         assert followup_response.status_code == 401
 
+    @staticmethod
+    def _session_version(test_db, user) -> int:
+        test_db.refresh(user)
+        return user.session_version
+
     def test_refresh_token_reuse_ends_issued_access_tokens(
-        self, client: TestClient, test_user
+        self, client: TestClient, test_user, test_db
     ):
         """Whoever replayed or rotated the token loses access at once."""
         credentials = {"username": test_user.email, "password": "testpassword123"}
@@ -292,6 +298,40 @@ class TestAuthAPI:
         fresh = client.post("/auth/login", data=credentials).json()["accessToken"]
         headers = {"Authorization": f"Bearer {fresh}"}
         assert client.get("/auth/me", headers=headers).status_code == 200
+
+        # The family has ended: replaying again must change nothing more
+        client.cookies.clear()
+        client.cookies.set(REFRESH_COOKIE_NAME, old_token, path="/auth")
+        assert client.post("/auth/refresh").status_code == 401
+        assert client.get("/auth/me", headers=headers).status_code == 200
+        assert verify_token(fresh)["session_version"] == self._session_version(
+            test_db, test_user
+        )
+
+    def test_replay_after_logout_leaves_other_devices_signed_in(
+        self, client: TestClient, test_user, test_db
+    ):
+        """The session had ended already, so there is nothing left to take away."""
+        credentials = {"username": test_user.email, "password": "testpassword123"}
+        other_device = client.post("/auth/login", data=credentials)
+        headers = {"Authorization": f"Bearer {other_device.json()['accessToken']}"}
+
+        client.cookies.clear()
+        login_response = client.post("/auth/login", data=credentials)
+        logged_out_token = login_response.cookies[REFRESH_COOKIE_NAME]
+        logout_response = client.post(
+            "/auth/logout",
+            headers={"Authorization": f"Bearer {login_response.json()['accessToken']}"},
+        )
+        assert logout_response.status_code == 200
+        version = self._session_version(test_db, test_user)
+
+        client.cookies.clear()
+        client.cookies.set(REFRESH_COOKIE_NAME, logged_out_token, path="/auth")
+        assert client.post("/auth/refresh").status_code == 401
+
+        assert client.get("/auth/me", headers=headers).status_code == 200
+        assert self._session_version(test_db, test_user) == version
 
     def test_logout_revokes_refresh_token_server_side(
         self, client: TestClient, test_user

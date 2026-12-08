@@ -187,6 +187,21 @@ def test_an_expired_token_does_not_keep_its_family_alive(
     assert len(_tokens(test_db)) == 2
 
 
+def test_reuse_with_only_an_expired_successor_keeps_access_tokens(test_db, test_user):
+    """Nothing usable is revoked, so the user's access tokens stay."""
+    user_id, version = test_user.id, test_user.session_version
+    raw = issue_refresh_token(test_db, user_id)
+    assert rotate_refresh_token(test_db, raw) is not None
+    _tokens(test_db)[1].expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    test_db.commit()
+
+    assert rotate_refresh_token(test_db, raw) is None
+
+    assert not _row_is_locked(user_id)
+    test_db.expire_all()
+    assert test_db.get(User, user_id).session_version == version
+
+
 @pytest.mark.parametrize("reason", ["expired", "inactive"])
 def test_refused_rotation_releases_the_lock(test_db, test_user, reason):
     """The login route waits for this lock; it must not outlive the call."""
