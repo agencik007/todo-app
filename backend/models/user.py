@@ -4,7 +4,7 @@ User model - SQLAlchemy model for users table.
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import false, func
+from sqlalchemy.sql import false, func, text
 
 from config.database import Base
 
@@ -25,6 +25,8 @@ class User(Base):
     # IANA timezone name (e.g. "Europe/Warsaw"), reported by the browser
     timezone = Column(String(64), nullable=True)
     email_reminders = Column(Boolean, nullable=False, server_default=false())
+    # Access tokens carry this number and stop working when it moves on
+    session_version = Column(Integer, nullable=False, server_default=text("0"))
 
     # Password reset fields
     password_reset_token = Column(String, nullable=True, index=True)

@@ -29,6 +29,7 @@ from services.account_proof import mark_email_proven, prove_email
 from services.auth_service import (
     authenticate_user,
     create_access_token,
+    end_issued_access_tokens,
     hash_one_time_token,
     hash_password,
     issue_refresh_token,
@@ -106,7 +107,13 @@ def _send_finish_sign_up_link(db: Session, user: User) -> None:
 
 def _create_access_token(user: User) -> str:
     """Create a JWT access token for the given user."""
-    return create_access_token(data={"sub": user.id, "email": user.email})
+    return create_access_token(
+        data={
+            "sub": user.id,
+            "email": user.email,
+            "session_version": user.session_version,
+        }
+    )
 
 
 def _issue_refresh_token(db: Session, user: User) -> str:
@@ -481,6 +488,7 @@ def reset_password(
     user.is_verified = True
     user.email_verification_token = None
     user.email_verification_expires_at = None
+    end_issued_access_tokens(user)
 
     # Invalidate any existing sessions - a password reset should log out
     # every device, including whoever might have compromised the account.

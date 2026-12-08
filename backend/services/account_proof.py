@@ -12,7 +12,10 @@ from sqlalchemy.orm import Session
 
 from config.oauth import OAuthProvider
 from models.user import User
-from services.auth_service import revoke_active_refresh_tokens
+from services.auth_service import (
+    end_issued_access_tokens,
+    revoke_active_refresh_tokens,
+)
 
 
 def mark_email_proven(user: User) -> None:
@@ -30,8 +33,8 @@ def prove_email(db: Session, user: User, *, keep_password: bool) -> list[OAuthPr
     """
     Apply the first proof of the account's mailbox.
 
-    Removes linked identities, push subscriptions, sessions and pending links,
-    and marks the account verified and proven. Tasks and other data stay. An
+    Removes linked identities, push subscriptions, sessions (refresh and access
+    tokens) and pending links, and marks the account verified and proven. Tasks and other data stay. An
     account that is already proven is left as it is.
 
     Flushes but does not commit, so the caller's own changes and the removal
@@ -55,6 +58,7 @@ def prove_email(db: Session, user: User, *, keep_password: bool) -> list[OAuthPr
     # A stranger's browser would keep receiving task titles
     user.push_subscriptions.clear()
     revoke_active_refresh_tokens(db, user.id)
+    end_issued_access_tokens(user)
 
     user.password_reset_token = None
     user.password_reset_expires_at = None

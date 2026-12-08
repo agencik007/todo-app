@@ -238,6 +238,7 @@ def test_failed_reset_changes_nothing(
     user.hashed_password = hash_password(OLD_PASSWORD)
     _add_access(test_db, user)
     proven_at = user.email_proven_at
+    session_version = user.session_version
 
     def fail(*args, **kwargs):
         raise RuntimeError("boom")
@@ -250,6 +251,7 @@ def test_failed_reset_changes_nothing(
     test_db.expire_all()
     assert verify_password(OLD_PASSWORD, user.hashed_password)
     assert user.email_proven_at == proven_at
+    assert user.session_version == session_version
     _assert_access_intact(user)
 
 

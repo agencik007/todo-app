@@ -51,6 +51,11 @@ async def get_current_user(
     if user is None:
         raise credentials_exception
 
+    # A password reset or the first proof of the mailbox ends earlier tokens.
+    # Tokens issued before the claim existed count as version 0.
+    if payload.get("session_version", 0) != user.session_version:
+        raise credentials_exception
+
     return user
 
 

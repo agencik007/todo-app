@@ -113,6 +113,18 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
+def end_issued_access_tokens(user: User) -> None:
+    """
+    Make every access token the user holds so far invalid. Does not commit.
+
+    Args:
+        user: The account whose tokens should stop working.
+    """
+    # Incremented by the database: adding to a value loaded earlier could
+    # write the number that is already current and end nothing.
+    user.session_version = User.session_version + 1
+
+
 def issue_refresh_token(db: Session, user_id: int, family_id: str | None = None) -> str:
     """
     Issue a new server-side refresh token and return its raw value.
