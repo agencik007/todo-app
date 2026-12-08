@@ -293,6 +293,9 @@ def complete_onboarding(
     return user
 
 
+# A sync route on purpose: bcrypt and the wait for the user lock must run off
+# the event loop. Notes like this stay out of the docstring, which is published
+# as the API description.
 @router.delete("/me")
 def delete_account(
     confirm: UserDeleteConfirm,
@@ -307,10 +310,6 @@ def delete_account(
     refresh tokens (via cascade), their uploaded files, and clears the
     refresh cookie.
 
-    The user row is locked before anything is deleted, in the same order as
-    rotation and password reset, so they cannot deadlock. A sync route on
-    purpose: bcrypt and the wait for the lock run off the event loop.
-
     Args:
         confirm: The user's current password.
         response: FastAPI response object (used to clear the refresh cookie).
@@ -321,7 +320,7 @@ def delete_account(
         dict: Success message.
 
     Raises:
-        HTTPException: If the password is wrong or the account has none.
+        HTTPException: If the password is wrong.
     """
     user_id = current_user.id
     # Kept apart: locking reloads current_user
@@ -330,6 +329,8 @@ def delete_account(
     verified = current_user.has_password and verify_password(
         confirm.password, verified_hash
     )
+    # Locked before anything is deleted, in the order rotation and password
+    # reset use (user row first), so they cannot deadlock
     user = lock_user(db, user_id) if verified else None
     # A reset may have changed the password since it was verified
     if user is None or user.hashed_password != verified_hash:
