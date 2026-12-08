@@ -322,6 +322,12 @@ class ProvidersResponse(CamelBaseModel):
     providers: list[OAuthProvider]
 
 
+class ConnectResponse(CamelBaseModel):
+    """Where to send the browser to connect a provider."""
+
+    authorization_url: str
+
+
 # =============================================================================
 # Password Reset Schemas
 # =============================================================================

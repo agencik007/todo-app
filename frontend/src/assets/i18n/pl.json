@@ -371,6 +371,8 @@
     "AUTH_OAUTH_ACCOUNT_EXISTS": "Konto z tym adresem już istnieje. Zaloguj się dotychczasowym sposobem (lub zresetuj hasło), a potem podłącz to w Ustawieniach.",
     "AUTH_OAUTH_EMAIL_NOT_VERIFIED": "Dostawca nie ma zweryfikowanego adresu e-mail dla tego konta.",
     "AUTH_OAUTH_FAILED": "Logowanie się nie powiodło. Spróbuj ponownie.",
+    "AUTH_OAUTH_CANCELLED": "Logowanie zostało anulowane.",
+    "AUTH_OAUTH_PROVIDER_UNAVAILABLE": "Ta metoda logowania jest niedostępna.",
     "TODO_NOT_FOUND": "Nie znaleziono zadania",
     "TODO_DELETED_SUCCESS": "Zadanie zostało usunięte",
     "USER_AVATAR_INVALID_TYPE": "Nieprawidłowy typ pliku. Dozwolone są tylko obrazy.",

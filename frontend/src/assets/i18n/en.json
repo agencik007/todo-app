@@ -371,6 +371,8 @@
     "AUTH_OAUTH_ACCOUNT_EXISTS": "An account with this email already exists. Sign in the way you did before (or reset your password), then connect this one in Settings.",
     "AUTH_OAUTH_EMAIL_NOT_VERIFIED": "The provider has no verified email address for this account.",
     "AUTH_OAUTH_FAILED": "Signing in failed. Try again.",
+    "AUTH_OAUTH_CANCELLED": "Sign-in was cancelled.",
+    "AUTH_OAUTH_PROVIDER_UNAVAILABLE": "This sign-in method is not available.",
     "TODO_NOT_FOUND": "Task not found",
     "TODO_DELETED_SUCCESS": "Task deleted successfully",
     "USER_AVATAR_INVALID_TYPE": "Invalid file type. Only images are allowed.",

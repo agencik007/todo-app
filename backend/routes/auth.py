@@ -591,7 +591,8 @@ def logout(
 
     Revokes the current refresh token server-side (not just clearing the
     cookie, so a copied/stolen cookie can't keep refreshing access tokens
-    after logout) and clears the HttpOnly cookie. The client is responsible
+    after logout) and clears the HttpOnly cookie. A provider connection that
+    was started but not finished is dropped too. The client is responsible
     for discarding the in-memory access token.
 
     Args:
@@ -608,4 +609,6 @@ def logout(
         revoke_refresh_token(db, raw_refresh_token)
 
     _clear_refresh_cookie(response)
+    # The OAuth flow cookie: a pending connection must not complete after this
+    request.session.clear()
     return api_success(ApiMessages.AUTH_LOGOUT_SUCCESS)

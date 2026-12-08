@@ -22,6 +22,7 @@ export interface UserResponse {
     timezone?: string | null;
     emailReminders?: boolean;
     onboardingCompleted?: boolean;
+    hasPassword?: boolean;
     message?: string | null;
     createdAt: string;
     updatedAt: string;

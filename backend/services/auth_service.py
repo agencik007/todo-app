@@ -11,6 +11,8 @@ import bcrypt
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
+from config.oauth import OAuthProvider
+from models.oauth_account import OAuthAccount
 from models.refresh_token import RefreshToken
 from models.user import User
 
@@ -233,6 +235,45 @@ def start_password_session(
     access_token = create_user_access_token(user)
     db.commit()
     return raw_token, access_token
+
+
+def start_provider_session(
+    db: Session, user_id: int, provider: OAuthProvider, subject: str
+) -> str | None:
+    """
+    Start a session for a provider identity that has just signed in.
+
+    The sign-in rules release the user lock when they finish, so the identity
+    can be removed or the account deactivated before this call. Both are
+    checked again under the lock.
+
+    Args:
+        db: Database session.
+        user_id: ID of the user the rules signed in.
+        provider: Provider of the identity.
+        subject: The provider's identifier of the person.
+
+    Returns:
+        str | None: The raw refresh token, or None if the identity no longer
+        belongs to this user or the account is inactive or gone.
+    """
+    user = lock_user(db, user_id)
+    linked = (
+        db.query(OAuthAccount.id)
+        .filter(
+            OAuthAccount.user_id == user_id,
+            OAuthAccount.provider == provider,
+            OAuthAccount.subject == subject,
+        )
+        .first()
+    )
+    if user is None or not user.is_active or linked is None:
+        db.rollback()
+        return None
+
+    raw_token = _add_refresh_token(db, user.id)
+    db.commit()
+    return raw_token
 
 
 def _has_active_token(db: Session, family_id: str) -> bool:

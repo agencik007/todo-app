@@ -1,3 +1,4 @@
+export * from './connectResponse';
 export * from './emailRemindersUpdate';
 export * from './group';
 export * from './groupCatalogItem';
@@ -8,9 +9,12 @@ export * from './groupSuggestionRequest';
 export * from './groupUpdate';
 export * from './hTTPValidationError';
 export * from './locationInner';
+export * from './oAuthProvider';
 export * from './onboardingRequest';
 export * from './passwordReset';
 export * from './passwordResetRequest';
+export * from './passwordResetResponse';
+export * from './providersResponse';
 export * from './pushConfig';
 export * from './pushKeys';
 export * from './pushResult';

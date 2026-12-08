@@ -12,7 +12,13 @@ from models.user import User
 from services import email_service
 from services.email_service import TRANSLATIONS, format_hours, render_email
 
-TEMPLATES = ["email_verification", "finish_sign_up", "password_reset", "reminder"]
+TEMPLATES = [
+    "email_verification",
+    "finish_sign_up",
+    "password_reset",
+    "provider_connected",
+    "reminder",
+]
 LANGUAGES = ["en", "pl"]
 ACTION_URL = "http://localhost:4200/reset-password/abc_DEF-123"
 
@@ -26,6 +32,8 @@ def _render(template: str, lang: str, to_email: str = "user@example.com"):
         duration=format_hours(lang, 24),
         task_title="Buy milk",
         due_text="Due today",
+        provider="GitHub",
+        removed="",
     )
 
 
@@ -51,6 +59,36 @@ def test_render_email_unknown_language_falls_back_to_english():
 
     assert subject == TRANSLATIONS["en"]["password_reset"]["subject"]
     assert '<html lang="en"' in html
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_provider_connected_lists_disconnected_providers(monkeypatch, lang: str):
+    messages: list[tuple[str, str, str]] = []
+
+    def fake_send(to_email, subject, html_content, text_content=None):
+        messages.append((to_email, html_content, text_content))
+        return True
+
+    monkeypatch.setattr(email_service, "send_email", fake_send)
+    monkeypatch.setattr(email_service, "FRONTEND_URL", "http://localhost:4200")
+    texts = TRANSLATIONS[lang]["provider_connected"]
+
+    assert email_service.send_provider_connected_email(
+        "user@example.com", "Google", "GitHub", lang
+    )
+    assert email_service.send_provider_connected_email(
+        "user@example.com", "Google", "", lang
+    )
+
+    (to_email, html, text), (_, html_without, text_without) = messages
+    assert to_email == "user@example.com"
+    settings = "http://localhost:4200/todos?settings=accounts"
+    assert f'href="{settings}"' in html and settings in text
+    for body in (html, text):
+        assert texts["message"].format(provider="Google") in body
+        assert texts["removed_text"].format(removed="GitHub") in body
+    for body in (html_without, text_without):
+        assert texts["removed_text"].format(removed="") not in body
 
 
 def test_render_email_escapes_html():

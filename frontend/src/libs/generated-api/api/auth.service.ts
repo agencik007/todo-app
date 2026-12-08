@@ -17,11 +17,19 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { ConnectResponse } from '../model/connectResponse';
+// @ts-ignore
 import { HTTPValidationError } from '../model/hTTPValidationError';
+// @ts-ignore
+import { OAuthProvider } from '../model/oAuthProvider';
 // @ts-ignore
 import { PasswordReset } from '../model/passwordReset';
 // @ts-ignore
 import { PasswordResetRequest } from '../model/passwordResetRequest';
+// @ts-ignore
+import { PasswordResetResponse } from '../model/passwordResetResponse';
+// @ts-ignore
+import { ProvidersResponse } from '../model/providersResponse';
 // @ts-ignore
 import { Token } from '../model/token';
 // @ts-ignore
@@ -43,6 +51,66 @@ export class AuthService extends BaseService {
 
     constructor(protected httpClient: HttpClient, @Optional() @Inject(BASE_PATH) basePath: string|string[], @Optional() configuration?: Configuration) {
         super(basePath, configuration);
+    }
+
+    /**
+     * Connect
+     * Start connecting a provider to the signed-in account.  An authenticated request, never a link: the flow is stored in the cookie of this browser, so only this browser can finish it. The client navigates to the returned address.
+     * @endpoint post /auth/{provider}/connect
+     * @param provider 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public connectAuthProviderConnectPost(provider: OAuthProvider, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ConnectResponse>;
+    public connectAuthProviderConnectPost(provider: OAuthProvider, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ConnectResponse>>;
+    public connectAuthProviderConnectPost(provider: OAuthProvider, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ConnectResponse>>;
+    public connectAuthProviderConnectPost(provider: OAuthProvider, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (provider === null || provider === undefined) {
+            throw new Error('Required parameter provider was null or undefined when calling connectAuthProviderConnectPost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (OAuth2PasswordBearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('OAuth2PasswordBearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/auth/${this.configuration.encodeParam({name: "provider", value: provider, in: "path", style: "simple", explode: false, dataType: "OAuthProvider", dataFormat: undefined})}/connect`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ConnectResponse>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
     }
 
     /**
@@ -222,6 +290,59 @@ export class AuthService extends BaseService {
     }
 
     /**
+     * List Providers
+     * List the providers the server is configured for.  Public: the sign-in page needs it to decide which buttons to show.
+     * @endpoint get /auth/providers
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public listProvidersAuthProvidersGet(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ProvidersResponse>;
+    public listProvidersAuthProvidersGet(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ProvidersResponse>>;
+    public listProvidersAuthProvidersGet(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ProvidersResponse>>;
+    public listProvidersAuthProvidersGet(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/auth/providers`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ProvidersResponse>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Login
      * Login endpoint - accepts both form data and JSON.  Supports two formats: - **Form data**: &#x60;username&#x60; (email) and &#x60;password&#x60; fields (OAuth2 standard) - **JSON body**: &#x60;{\&quot;email\&quot;: \&quot;...\&quot;, \&quot;password\&quot;: \&quot;...\&quot;}&#x60; (frontend-friendly)  The refresh token is returned as an HttpOnly cookie; the access token is returned in the response body.  Args:     request: FastAPI request object.     response: FastAPI response object (used to set the refresh cookie).     db: Database session.  Returns:     Token: Access token (refresh token is in Set-Cookie header).  Raises:     HTTPException: If credentials are invalid or user is inactive.
      * @endpoint post /auth/login
@@ -276,7 +397,7 @@ export class AuthService extends BaseService {
 
     /**
      * Logout
-     * Logout endpoint.  Revokes the current refresh token server-side (not just clearing the cookie, so a copied/stolen cookie can\&#39;t keep refreshing access tokens after logout) and clears the HttpOnly cookie. The client is responsible for discarding the in-memory access token.  Args:     request: FastAPI request object (cookie is read from here).     response: FastAPI response object (used to clear the refresh cookie).     current_user: Current authenticated user.     db: Database session.  Returns:     dict: Success message.
+     * Logout endpoint.  Revokes the current refresh token server-side (not just clearing the cookie, so a copied/stolen cookie can\&#39;t keep refreshing access tokens after logout) and clears the HttpOnly cookie. A provider connection that was started but not finished is dropped too. The client is responsible for discarding the in-memory access token.  Args:     request: FastAPI request object (cookie is read from here).     response: FastAPI response object (used to clear the refresh cookie).     current_user: Current authenticated user.     db: Database session.  Returns:     dict: Success message.
      * @endpoint post /auth/logout
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -508,16 +629,16 @@ export class AuthService extends BaseService {
 
     /**
      * Reset Password
-     * Reset password with token.  Args:     request: FastAPI request object (for rate limiting).     reset_data: Reset data with token and new password.     db: Database session.  Returns:     dict: Success message.  Raises:     HTTPException: If token is invalid or expired.
+     * Reset password with token.  On an account whose email was not proven yet this is the first proof, so the sign-in methods added before it are removed.  Args:     request: FastAPI request object (for rate limiting).     reset_data: Reset data with token and new password.     db: Database session.  Returns:     PasswordResetResponse: Success message and disconnected providers.  Raises:     HTTPException: If token is invalid or expired.
      * @endpoint post /auth/reset-password
      * @param passwordReset 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PasswordResetResponse>;
+    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PasswordResetResponse>>;
+    public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PasswordResetResponse>>;
     public resetPasswordAuthResetPasswordPost(passwordReset: PasswordReset, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (passwordReset === null || passwordReset === undefined) {
             throw new Error('Required parameter passwordReset was null or undefined when calling resetPasswordAuthResetPasswordPost.');
@@ -559,7 +680,7 @@ export class AuthService extends BaseService {
 
         let localVarPath = `/auth/reset-password`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<PasswordResetResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: passwordReset,

@@ -185,7 +185,7 @@
           "auth"
         ],
         "summary": "Reset Password",
-        "description": "Reset password with token.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    reset_data: Reset data with token and new password.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If token is invalid or expired.",
+        "description": "Reset password with token.\n\nOn an account whose email was not proven yet this is the first proof, so\nthe sign-in methods added before it are removed.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    reset_data: Reset data with token and new password.\n    db: Database session.\n\nReturns:\n    PasswordResetResponse: Success message and disconnected providers.\n\nRaises:\n    HTTPException: If token is invalid or expired.",
         "operationId": "reset_password_auth_reset_password_post",
         "requestBody": {
           "content": {
@@ -202,7 +202,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetResponse"
+                }
               }
             }
           },
@@ -295,7 +297,7 @@
           "auth"
         ],
         "summary": "Logout",
-        "description": "Logout endpoint.\n\nRevokes the current refresh token server-side (not just clearing the\ncookie, so a copied/stolen cookie can't keep refreshing access tokens\nafter logout) and clears the HttpOnly cookie. The client is responsible\nfor discarding the in-memory access token.\n\nArgs:\n    request: FastAPI request object (cookie is read from here).\n    response: FastAPI response object (used to clear the refresh cookie).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.",
+        "description": "Logout endpoint.\n\nRevokes the current refresh token server-side (not just clearing the\ncookie, so a copied/stolen cookie can't keep refreshing access tokens\nafter logout) and clears the HttpOnly cookie. A provider connection that\nwas started but not finished is dropped too. The client is responsible\nfor discarding the in-memory access token.\n\nArgs:\n    request: FastAPI request object (cookie is read from here).\n    response: FastAPI response object (used to clear the refresh cookie).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.",
         "operationId": "logout_auth_logout_post",
         "responses": {
           "200": {
@@ -312,6 +314,75 @@
             "OAuth2PasswordBearer": []
           }
         ]
+      }
+    },
+    "/auth/providers": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "List Providers",
+        "description": "List the providers the server is configured for.\n\nPublic: the sign-in page needs it to decide which buttons to show.",
+        "operationId": "list_providers_auth_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/{provider}/connect": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Connect",
+        "description": "Start connecting a provider to the signed-in account.\n\nAn authenticated request, never a link: the flow is stored in the cookie of\nthis browser, so only this browser can finish it. The client navigates to\nthe returned address.",
+        "operationId": "connect_auth__provider__connect_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/todos": {
@@ -1425,8 +1496,8 @@
         "properties": {
           "file": {
             "type": "string",
-            "title": "File",
-            "format": "binary"
+            "format": "binary",
+            "title": "File"
           }
         },
         "type": "object",
@@ -1434,6 +1505,20 @@
           "file"
         ],
         "title": "Body_upload_avatar_users_me_avatar_post"
+      },
+      "ConnectResponse": {
+        "properties": {
+          "authorizationUrl": {
+            "type": "string",
+            "title": "Authorizationurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authorizationUrl"
+        ],
+        "title": "ConnectResponse",
+        "description": "Where to send the browser to connect a provider."
       },
       "EmailRemindersUpdate": {
         "properties": {
@@ -1685,6 +1770,15 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "OAuthProvider": {
+        "type": "string",
+        "enum": [
+          "google",
+          "github"
+        ],
+        "title": "OAuthProvider",
+        "description": "Identity providers a user can sign in with."
+      },
       "OnboardingRequest": {
         "properties": {
           "groupKeys": {
@@ -1735,6 +1829,45 @@
         ],
         "title": "PasswordResetRequest",
         "description": "Schema for password reset request (forgot password)."
+      },
+      "PasswordResetResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "removedProviders": {
+            "items": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            },
+            "type": "array",
+            "title": "Removedproviders",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "PasswordResetResponse",
+        "description": "Result of a password reset."
+      },
+      "ProvidersResponse": {
+        "properties": {
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            },
+            "type": "array",
+            "title": "Providers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "providers"
+        ],
+        "title": "ProvidersResponse",
+        "description": "Social login providers the server is configured for."
       },
       "PushConfig": {
         "properties": {
@@ -2410,6 +2543,11 @@
             "type": "boolean",
             "title": "Onboardingcompleted",
             "default": false
+          },
+          "hasPassword": {
+            "type": "boolean",
+            "title": "Haspassword",
+            "default": true
           },
           "message": {
             "anyOf": [

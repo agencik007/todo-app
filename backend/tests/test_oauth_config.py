@@ -27,6 +27,12 @@ def test_provider_needs_id_secret_and_base_url(client, monkeypatch):
     )
 
 
+def test_provider_without_a_secret_is_off(client, monkeypatch):
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "id")
+    monkeypatch.setenv("OAUTH_REDIRECT_BASE_URL", "http://localhost:8000")
+    assert client.get("/auth/providers").json() == {"providers": []}
+
+
 def test_providers_are_listed_google_first(client, monkeypatch):
     monkeypatch.setenv("OAUTH_REDIRECT_BASE_URL", "http://localhost:8000")
     for name in ("GITHUB", "GOOGLE"):

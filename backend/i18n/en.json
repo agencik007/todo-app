@@ -34,6 +34,17 @@
     "fallback_text": "Button not working? Copy this link into your browser:",
     "ignore_text": "If you didn't ask for a password reset, ignore this message – your password stays the same."
   },
+  "provider_connected": {
+    "subject": "A sign-in method was added – Todo App",
+    "preheader": "A new way to sign in to your Todo App account.",
+    "title": "Sign-in method added",
+    "greeting": "Hi!",
+    "message": "{provider} can now be used to sign in to your account.",
+    "removed_text": "These sign-in methods were disconnected: {removed}.",
+    "button_text": "Open settings",
+    "fallback_text": "Button not working? Copy this link into your browser:",
+    "ignore_text": "If it wasn't you, disconnect it in Settings and reset your password."
+  },
   "reminder": {
     "subject": "Task reminder – Todo App",
     "preheader": "A task on your list is due soon.",
