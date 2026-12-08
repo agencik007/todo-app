@@ -24,6 +24,7 @@ from services.auth_service import (
     hash_one_time_token,
     hash_password,
     issue_refresh_token,
+    revoke_refresh_token,
     rotate_refresh_token,
     start_password_session,
     verify_token,
@@ -45,10 +46,12 @@ def _row_is_locked(user_id: int) -> bool:
 
 
 def _before_the_lock(monkeypatch, competing_change) -> None:
-    """Commit `competing_change(db)` just before the user row gets locked."""
+    """Commit `competing_change(db)` just before the user row is first locked."""
     real_lock_user = auth_service.lock_user
 
     def lock_user(db, user_id):
+        # Once only: the competing change may lock the user itself
+        monkeypatch.setattr(auth_service, "lock_user", real_lock_user)
         with TestingSessionLocal() as other:
             competing_change(other)
             other.commit()
@@ -107,9 +110,30 @@ def test_rotation_revokes_and_issues_in_one_commit(test_db, test_user, monkeypat
     assert new.family_id == old.family_id
 
 
-def test_token_revoked_before_rotation_gets_the_lock_is_refused(
+def test_parallel_rotations_of_one_token_both_succeed(test_db, test_user, monkeypatch):
+    """Two requests with one cookie, e.g. several 401s retried at once."""
+    raw = issue_refresh_token(test_db, test_user.id)
+    first: list[tuple[str, str] | None] = []
+    _before_the_lock(
+        monkeypatch, lambda db: first.append(rotate_refresh_token(db, raw))
+    )
+
+    second = rotate_refresh_token(test_db, raw)
+
+    assert first[0] is not None
+    assert second is not None
+    presented, *issued = _tokens(test_db)
+    assert presented.revoked_at
+    assert [t.revoked_at for t in issued] == [None, None]
+    assert {t.family_id for t in issued} == {presented.family_id}
+    for refresh_token, _ in (first[0], second):
+        assert rotate_refresh_token(test_db, refresh_token) is not None
+
+
+def test_rotation_is_refused_when_all_sessions_end_before_the_lock(
     test_db, test_user, monkeypatch
 ):
+    """What a password reset or a first proof does."""
     raw = issue_refresh_token(test_db, test_user.id)
 
     def revoke_all(db):
@@ -123,29 +147,42 @@ def test_token_revoked_before_rotation_gets_the_lock_is_refused(
     assert [t.revoked_at is not None for t in _tokens(test_db)] == [True]
 
 
-def test_losing_a_rotation_race_keeps_the_winners_token(
+def test_rotation_is_refused_after_a_logout_before_the_lock(
     test_db, test_user, monkeypatch
 ):
-    """Two requests with one cookie, e.g. parallel retries: no family kill."""
     raw = issue_refresh_token(test_db, test_user.id)
-    family_id = _tokens(test_db)[0].family_id
-
-    def another_request_rotates_first(db):
-        db.query(RefreshToken).update({RefreshToken.revoked_at: datetime.now(UTC)})
-        db.add(
-            RefreshToken(
-                user_id=test_user.id,
-                token_hash=hash_one_time_token("winner"),
-                family_id=family_id,
-                expires_at=datetime.now(UTC) + timedelta(hours=1),
-            )
-        )
-
-    _before_the_lock(monkeypatch, another_request_rotates_first)
+    # Signed in on another device: that family must not count, nor be touched
+    issue_refresh_token(test_db, test_user.id)
+    _before_the_lock(monkeypatch, lambda db: revoke_refresh_token(db, raw))
 
     assert rotate_refresh_token(test_db, raw) is None
 
+    assert not _row_is_locked(test_user.id)
     assert [t.revoked_at is None for t in _tokens(test_db)] == [False, True]
+
+
+def test_an_expired_token_does_not_keep_its_family_alive(
+    test_db, test_user, monkeypatch
+):
+    raw = issue_refresh_token(test_db, test_user.id)
+    family_id = _tokens(test_db)[0].family_id
+
+    def leave_only_an_expired_sibling(db):
+        revoke_refresh_token(db, raw)
+        db.add(
+            RefreshToken(
+                user_id=test_user.id,
+                token_hash=hash_one_time_token("expired_sibling"),
+                family_id=family_id,
+                expires_at=datetime.now(UTC) - timedelta(minutes=1),
+            )
+        )
+
+    _before_the_lock(monkeypatch, leave_only_an_expired_sibling)
+
+    assert rotate_refresh_token(test_db, raw) is None
+
+    assert len(_tokens(test_db)) == 2
 
 
 @pytest.mark.parametrize("reason", ["expired", "inactive"])

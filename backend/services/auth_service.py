@@ -235,6 +235,20 @@ def start_password_session(
     return raw_token, access_token
 
 
+def _has_active_token(db: Session, family_id: str) -> bool:
+    """Whether a rotation family still has a token that can be used."""
+    return (
+        db.query(RefreshToken.id)
+        .filter(
+            RefreshToken.family_id == family_id,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.expires_at > datetime.now(UTC),
+        )
+        .first()
+        is not None
+    )
+
+
 def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     """
     Validate a raw refresh token against the database and rotate it.
@@ -246,8 +260,10 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
     by two parties, so every session descended from it is killed and the
     legitimate holder must log in again.
 
-    A token that is revoked while this call waits for the lock (by a reset, or
-    by a parallel request with the same cookie) is only refused.
+    A token can also be revoked while this call waits for the lock. If its
+    family still has an active token, a parallel request with the same cookie
+    rotated it, and this one gets a token too. Otherwise the family was ended
+    meanwhile (reset, first proof, logout, reuse) and this call is refused.
 
     Args:
         db: Database session.
@@ -283,11 +299,17 @@ def rotate_refresh_token(db: Session, raw_token: str) -> tuple[str, str] | None:
         db.commit()
         return None
 
-    if record.revoked_at is not None or record.expires_at < now or not user.is_active:
+    revoked_while_waiting = record.revoked_at is not None
+    if (
+        record.expires_at < now
+        or not user.is_active
+        or (revoked_while_waiting and not _has_active_token(db, record.family_id))
+    ):
         db.rollback()
         return None
 
-    record.revoked_at = now
+    if not revoked_while_waiting:
+        record.revoked_at = now
     new_raw_token = _add_refresh_token(db, user.id, family_id=record.family_id)
     # Read under the lock, for the same reason as in start_password_session
     access_token = create_user_access_token(user)
