@@ -256,7 +256,7 @@ def test_connect_that_cannot_start_answers_502(authenticated_client, github_env,
     assert response.json()["detail"] == {"messageCode": "AUTH_OAUTH_FAILED"}
 
 
-def test_login_and_callback_are_rate_limited_and_not_in_the_schema():
+def test_flow_routes_are_rate_limited_and_only_connect_is_in_the_schema():
     limits = {
         name: [str(limit.limit) for limit in values]
         for name, values in oauth_routes.limiter._route_limits.items()
@@ -264,6 +264,7 @@ def test_login_and_callback_are_rate_limited_and_not_in_the_schema():
 
     assert limits["routes.oauth.login"] == ["10 per 1 minute"]
     assert limits["routes.oauth.callback"] == ["10 per 1 minute"]
+    assert limits["routes.oauth.connect"] == ["10 per 1 minute"]
     paths = app.openapi()["paths"]
     assert "/auth/{provider}/connect" in paths
     assert "/auth/{provider}/login" not in paths

@@ -208,6 +208,7 @@ async def login(
 
 
 @router.post("/{provider}/connect")
+@limiter.limit(SIGN_IN_RATE_LIMIT)
 async def connect(
     request: Request,
     provider: OAuthProvider = Depends(_enabled_provider),
