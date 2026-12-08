@@ -16,6 +16,13 @@ x-app-env: &app-env
   VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
   VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
   VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+  # Social login. A provider is off unless its client id, its secret and the
+  # public URL of the API (used to build redirect URIs) are all set.
+  OAUTH_REDIRECT_BASE_URL: ${OAUTH_REDIRECT_BASE_URL:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
   # MailHog (dev only, see docker-compose.override.yml)
   MAILHOG_HOST: ${MAILHOG_HOST:-mailhog}
   MAILHOG_PORT: ${MAILHOG_PORT:-1025}

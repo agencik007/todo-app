@@ -145,6 +145,30 @@ def fake_embedder():
     app.dependency_overrides.pop(get_loaded_embedder, None)
 
 
+OAUTH_ENV_VARS = (
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GITHUB_CLIENT_ID",
+    "GITHUB_CLIENT_SECRET",
+    "OAUTH_REDIRECT_BASE_URL",
+    "GOOGLE_DISCOVERY_URL",
+    "GITHUB_AUTHORIZE_URL",
+    "GITHUB_TOKEN_URL",
+    "GITHUB_API_URL",
+)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def no_oauth_env(monkeypatch):
+    """Start every test with social login unconfigured.
+
+    The test process runs in the dev container, which gets docker/docker.env:
+    real provider keys there must not change test results.
+    """
+    for var in OAUTH_ENV_VARS:
+        monkeypatch.delenv(var, raising=False)
+
+
 @pytest.fixture(scope="function")
 def test_db():
     """

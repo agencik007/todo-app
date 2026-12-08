@@ -21,6 +21,12 @@ cryptography==51.0.1
 bcrypt==5.1.0
 email-validator==2.4.0
 
+# Social login (Google, GitHub). httpx2 is the HTTP client Authlib runs on;
+# itsdangerous signs the OAuth state cookie (Starlette's SessionMiddleware).
+authlib==1.9.11
+httpx2==2.18.1
+itsdangerous==2.2.0
+
 # Rate limiting. Counters live in Redis (RATE_LIMIT_STORAGE_URI); limits[redis]
 # pins the redis client to the range limits supports (currently <8).
 slowapi==0.1.10

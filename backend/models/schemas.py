@@ -18,6 +18,7 @@ from pydantic import (
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError, Url
 
+from config.oauth import OAuthProvider
 from models.group import GroupColor
 from services.push_endpoints import is_allowed_push_endpoint
 
@@ -312,6 +313,12 @@ class LoginRequest(CamelBaseModel):
 
     email: EmailStr
     password: str
+
+
+class ProvidersResponse(CamelBaseModel):
+    """Social login providers the server is configured for."""
+
+    providers: list[OAuthProvider]
 
 
 # =============================================================================

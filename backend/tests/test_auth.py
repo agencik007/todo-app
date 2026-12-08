@@ -252,11 +252,15 @@ class TestAuthAPI:
         new_token = rotate_response.cookies[REFRESH_COOKIE_NAME]
 
         # Replaying the old (already-rotated-away) token is rejected.
+        # Clear first: set() adds a second cookie next to the server's one
+        # instead of replacing it, and only one of the two would be read.
+        client.cookies.clear()
         client.cookies.set(REFRESH_COOKIE_NAME, old_token, path="/auth")
         reuse_response = client.post("/auth/refresh")
         assert reuse_response.status_code == 401
 
         # The legitimate, never-yet-used token is now revoked too.
+        client.cookies.clear()
         client.cookies.set(REFRESH_COOKIE_NAME, new_token, path="/auth")
         followup_response = client.post("/auth/refresh")
         assert followup_response.status_code == 401
