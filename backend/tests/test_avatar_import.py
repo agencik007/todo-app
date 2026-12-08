@@ -299,6 +299,25 @@ class TestImportAvatar:
         assert stored_files(upload_dir) == []
 
     @pytest.mark.asyncio
+    async def test_holds_no_transaction_during_the_download(
+        self, test_db: Session, test_user, monkeypatch
+    ):
+        """A slow download must not keep a pooled connection busy."""
+        test_db.commit()  # as the caller leaves it: reading the user begins anew
+        seen: list[bool] = []
+
+        async def download(url: str) -> bytes:
+            seen.append(test_db.in_transaction())
+            return PNG
+
+        monkeypatch.setattr(avatar_service, "download_avatar", download)
+
+        await avatar_service.import_avatar(test_db, test_user, GITHUB_URL)
+
+        assert seen == [False]
+        assert test_user.avatar_url.endswith(".png")
+
+    @pytest.mark.asyncio
     async def test_never_overwrites_an_avatar_set_during_the_download(
         self, serve, test_db: Session, test_user, upload_dir: Path
     ):

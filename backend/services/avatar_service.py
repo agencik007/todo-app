@@ -159,18 +159,27 @@ async def import_avatar(db: Session, user: User, url: str | None) -> None:
     A failure never blocks the sign-in or connection that asked for it: nothing
     is raised and no file is left behind.
 
+    No transaction is open while the image downloads, so a slow provider does
+    not keep a pooled database connection busy. Objects loaded in the session
+    are expired by that.
+
     Args:
-        db: Database session with no pending changes; it is committed here, or
-            rolled back on failure.
+        db: Database session with no pending changes, which would be lost: its
+            transaction is ended before the download. The new avatar is
+            committed here.
         user: The account to update.
         url: Avatar address reported by the provider, if any.
     """
     temp_path: Path | None = None
     unrecorded_path: Path | None = None
     try:
-        if not url or user.avatar_url:
+        if not url:
             return
-        user_id = user.id
+        user_id, has_avatar = user.id, bool(user.avatar_url)
+        # Reading them began a transaction; the download can take seconds
+        db.rollback()
+        if has_avatar:
+            return
 
         data = await download_avatar(url)
         if data is None:
