@@ -150,8 +150,16 @@ def lock_user(db: Session, user_id: int) -> User | None:
     """
     Lock the user's row until the transaction ends and load its current state.
 
-    Whatever starts, rotates or ends a user's sessions takes this lock, so none
-    of them can act on a password or a token that another is about to change.
+    Taken to start a session (start_password_session, start_provider_session),
+    to rotate one, including the revocation on reuse (rotate_refresh_token), to
+    delete the account, and by the provider sign-in and connection rules
+    (services/oauth_identity.py), so none of these can act on a password or a
+    token that another is about to change.
+
+    Password reset and the first proof (account_proof.prove_email) lock the same
+    row with a FOR UPDATE of their own. Logout takes no lock: it revokes a
+    single refresh token.
+
     The caller must commit or roll back before returning: the login route may
     be waiting for the lock.
 
