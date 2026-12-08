@@ -266,8 +266,8 @@ def verify_token(token: str, token_type: str = "access") -> dict | None:
 
 
 # Precomputed hash of a random value. Used to keep authenticate_user's timing
-# constant when the email doesn't exist, so response latency can't be used to
-# enumerate registered accounts.
+# constant when the email doesn't exist or the account has no password, so
+# response latency can't be used to enumerate registered accounts.
 _DUMMY_PASSWORD_HASH = hash_password(secrets.token_urlsafe(32))
 
 
@@ -284,8 +284,9 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
         Optional[User]: The user if authentication succeeds, None otherwise.
     """
     user = db.query(User).filter(User.email == email).first()
-    hashed_password = user.hashed_password if user else _DUMMY_PASSWORD_HASH
+    has_password = user is not None and user.has_password
+    hashed_password = user.hashed_password if has_password else _DUMMY_PASSWORD_HASH
     password_ok = verify_password(password, hashed_password)
-    if not user or not password_ok:
+    if not has_password or not password_ok:
         return None
     return user

@@ -3,6 +3,7 @@ Models package - SQLAlchemy models and Pydantic schemas.
 """
 
 from models.group import Group, GroupColor
+from models.oauth_account import OAuthAccount
 from models.push_subscription import PushSubscription
 from models.refresh_token import RefreshToken
 from models.schemas import (
@@ -43,6 +44,7 @@ __all__ = [
     "GroupColor",
     "RefreshToken",
     "PushSubscription",
+    "OAuthAccount",
     # Group schemas
     "GroupBase",
     "GroupCreate",

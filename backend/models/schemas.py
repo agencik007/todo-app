@@ -239,6 +239,7 @@ class UserResponse(UserBase):
     timezone: str | None = None
     email_reminders: bool = False
     onboarding_completed: bool = False
+    has_password: bool = True
     message: str | None = None
     created_at: datetime
     updated_at: datetime

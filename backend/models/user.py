@@ -16,7 +16,8 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
+    # NULL for an account that only signs in through a social login provider
+    hashed_password = Column(String, nullable=True)
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
     avatar_url = Column(String, nullable=True)
@@ -32,6 +33,14 @@ class User(Base):
     # Email verification fields
     email_verification_token = Column(String, nullable=True, index=True)
     email_verification_expires_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Set when someone has proven the mailbox to this app. A verified account
+    # can still be unproven if a provider vouched for the address.
+    email_proven_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Account deletion by emailed link (accounts without a password)
+    account_deletion_token = Column(String, nullable=True, index=True)
+    account_deletion_expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Set when the user finishes (or skips) the first-login onboarding
     onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
@@ -51,6 +60,14 @@ class User(Base):
     push_subscriptions = relationship(
         "PushSubscription", back_populates="owner", cascade="all, delete-orphan"
     )
+    oauth_accounts = relationship(
+        "OAuthAccount", back_populates="owner", cascade="all, delete-orphan"
+    )
+
+    @property
+    def has_password(self) -> bool:
+        """Whether the account can sign in with a password."""
+        return bool(self.hashed_password)
 
     @property
     def onboarding_completed(self) -> bool:

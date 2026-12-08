@@ -1,6 +1,7 @@
 # Set testing environment variable BEFORE any imports
 # This disables rate limiting (config/rate_limit.py)
 import os
+from datetime import UTC, datetime
 from urllib.parse import urlparse, urlunparse
 
 os.environ["TESTING"] = "1"
@@ -11,7 +12,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from config.database import Base, get_db
+from config.oauth import OAuthProvider
 from models.group import Group
+from models.oauth_account import OAuthAccount
 from models.todo import Todo
 from models.user import User
 from services.auth_service import hash_password
@@ -241,6 +244,7 @@ def test_user(test_db):
         hashed_password=hash_password("testpassword123"),
         is_active=True,
         is_verified=True,
+        email_proven_at=datetime.now(UTC),
     )
     test_db.add(user)
     test_db.commit()
@@ -363,6 +367,50 @@ def second_user(test_db):
         hashed_password=hash_password("testpassword123"),
         is_active=True,
         is_verified=True,
+        email_proven_at=datetime.now(UTC),
+    )
+    test_db.add(user)
+    test_db.commit()
+    test_db.refresh(user)
+    return user
+
+
+@pytest.fixture(scope="function")
+def passwordless_user(test_db):
+    """A verified account with a proven email and no password."""
+    user = User(
+        email="passwordless@example.com",
+        hashed_password=None,
+        is_active=True,
+        is_verified=True,
+        email_proven_at=datetime.now(UTC),
+    )
+    test_db.add(user)
+    test_db.commit()
+    test_db.refresh(user)
+    return user
+
+
+@pytest.fixture(scope="function")
+def unproven_user(test_db):
+    """
+    A verified account whose mailbox was never proven to this app.
+
+    Made through GitHub: no password and one linked identity.
+    """
+    user = User(
+        email="unproven@example.com",
+        hashed_password=None,
+        is_active=True,
+        is_verified=True,
+        email_proven_at=None,
+        oauth_accounts=[
+            OAuthAccount(
+                provider=OAuthProvider.GITHUB,
+                subject="12345",
+                email="unproven@example.com",
+            )
+        ],
     )
     test_db.add(user)
     test_db.commit()
