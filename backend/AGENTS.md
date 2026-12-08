@@ -33,7 +33,10 @@ Use `fastapi.HTTPException` with appropriate status codes from `fastapi.status`.
 
 ## Sessions
 
-Sessions are started, rotated and ended under `auth_service.lock_user` (never start one with `issue_refresh_token`, which commits without it), and access tokens carry the user's `session_version`, so bumping it (`end_issued_access_tokens`) ends them at once.
+- **Under `auth_service.lock_user`:** starting a session (`start_password_session`, `start_provider_session`), rotating one (`rotate_refresh_token`, including the revocation when a token is reused) and deleting the account. Never start a session with `issue_refresh_token`, which commits without the lock.
+- **Password reset** takes its own `FOR UPDATE` on the user row, in the query that finds the account by its reset token.
+- **Logout** revokes its single refresh token (`revoke_refresh_token`) without a lock.
+- **Access tokens** carry the user's `session_version`, so bumping it (`end_issued_access_tokens`) ends them at once.
 
 ---
 
