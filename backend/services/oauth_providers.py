@@ -205,7 +205,15 @@ async def fetch_profile(request: Request, provider: OAuthProvider) -> ProviderPr
         # Without an ID token, a `userinfo` field would be unvalidated.
         if "id_token" not in token or "userinfo" not in token:
             raise OAuthError(description="Google sent no ID token")
-        return google_profile(token["userinfo"])
+        claims = token["userinfo"]
+        # Authlib checks the issuer, but of the audience only that a foreign
+        # one names us in `azp`. This client has to be in it.
+        audience = claims["aud"]
+        if client.client_id not in (
+            audience if isinstance(audience, list) else [audience]
+        ):
+            raise OAuthError(description="The ID token is for another client")
+        return google_profile(claims)
 
     user = await _github_get(client, "user", token)
     emails = await _github_get(client, "user/emails", token)

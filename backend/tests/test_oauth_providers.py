@@ -470,6 +470,35 @@ async def test_google_id_token_is_validated(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "audience", ["another-client", ["another-client", "a-third-client"]]
+)
+async def test_google_id_token_for_another_client_is_refused(
+    google_env, audience: str | list[str]
+):
+    # Naming this client as authorized party is not enough to be an audience
+    with pytest.raises(OAuthError):
+        await sign_in_with_google(
+            lambda google, nonce: {
+                "id_token": google.id_token(nonce=nonce, aud=audience, azp="google-id")
+            }
+        )
+
+
+@pytest.mark.asyncio
+async def test_google_audience_may_be_a_list_with_this_client(google_env):
+    profile = await sign_in_with_google(
+        lambda google, nonce: {
+            "id_token": google.id_token(
+                nonce=nonce, aud=["google-id", "another-client"], azp="google-id"
+            )
+        }
+    )
+
+    assert profile.subject == "g-1"
+
+
+@pytest.mark.asyncio
 async def test_google_claims_without_an_id_token_are_ignored(google_env):
     unsigned = {"sub": "g-1", "email": "jan@gmail.com", "email_verified": True}
 
