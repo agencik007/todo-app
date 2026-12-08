@@ -212,9 +212,12 @@ def revoke_refresh_token(db: Session, raw_token: str) -> None:
     db.commit()
 
 
-def revoke_all_refresh_tokens_for_user(db: Session, user_id: int) -> None:
+def revoke_active_refresh_tokens(db: Session, user_id: int) -> None:
     """
-    Revoke every active refresh token for a user (e.g. after a password change).
+    Revoke every active refresh token for a user, without committing.
+
+    For callers whose transaction has more to do; otherwise use
+    revoke_all_refresh_tokens_for_user.
 
     Args:
         db: Database session.
@@ -223,10 +226,20 @@ def revoke_all_refresh_tokens_for_user(db: Session, user_id: int) -> None:
     db.query(RefreshToken).filter(
         RefreshToken.user_id == user_id,
         RefreshToken.revoked_at.is_(None),
-    ).update(
-        {RefreshToken.revoked_at: datetime.now(UTC)},
-        synchronize_session=False,
-    )
+    ).update({RefreshToken.revoked_at: datetime.now(UTC)})
+
+
+def revoke_all_refresh_tokens_for_user(db: Session, user_id: int) -> None:
+    """
+    Revoke every active refresh token for a user (e.g. after a password change).
+
+    Commits, together with any other pending change in the session.
+
+    Args:
+        db: Database session.
+        user_id: ID of the user whose sessions should be invalidated.
+    """
+    revoke_active_refresh_tokens(db, user_id)
     db.commit()
 
 

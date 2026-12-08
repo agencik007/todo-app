@@ -19,11 +19,13 @@ from config.rate_limit import create_limiter
 from models.schemas import (
     PasswordReset,
     PasswordResetRequest,
+    PasswordResetResponse,
     Token,
     UserCreate,
     UserResponse,
 )
 from models.user import User
+from services.account_proof import mark_email_proven, prove_email
 from services.auth_service import (
     authenticate_user,
     create_access_token,
@@ -433,9 +435,12 @@ def forgot_password(
 @limiter.limit("5/hour")
 def reset_password(
     request: Request, reset_data: PasswordReset, db: Session = Depends(get_db)
-):
+) -> PasswordResetResponse:
     """
     Reset password with token.
+
+    On an account whose email was not proven yet this is the first proof, so
+    the sign-in methods added before it are removed.
 
     Args:
         request: FastAPI request object (for rate limiting).
@@ -443,7 +448,7 @@ def reset_password(
         db: Database session.
 
     Returns:
-        dict: Success message.
+        PasswordResetResponse: Success message and disconnected providers.
 
     Raises:
         HTTPException: If token is invalid or expired.
@@ -468,6 +473,7 @@ def reset_password(
 
     # Update password and clear reset token
     user.hashed_password = hash_password(reset_data.new_password)
+    removed_providers = prove_email(db, user, keep_password=True)
     user.password_reset_token = None
     user.password_reset_expires_at = None
     # The reset link reached the mailbox, which proves the address too.
@@ -475,13 +481,17 @@ def reset_password(
     user.is_verified = True
     user.email_verification_token = None
     user.email_verification_expires_at = None
-    db.commit()
 
     # Invalidate any existing sessions - a password reset should log out
     # every device, including whoever might have compromised the account.
+    # This is the only commit: the new password, the proof and the logout
+    # take effect together or not at all.
     revoke_all_refresh_tokens_for_user(db, user.id)
 
-    return api_success(ApiMessages.AUTH_PASSWORD_RESET_SUCCESS)
+    return PasswordResetResponse(
+        message=ApiMessages.AUTH_PASSWORD_RESET_SUCCESS.value,
+        removed_providers=removed_providers,
+    )
 
 
 @router.get("/verify-email/{token}", response_model=dict)
@@ -509,6 +519,8 @@ def verify_email(token: str, db: Session = Depends(get_db)):
     user.is_verified = True
     user.email_verification_token = None
     user.email_verification_expires_at = None
+    # Not prove_email: this link keeps the password the account signed up with
+    mark_email_proven(user)
     db.commit()
 
     return api_success(ApiMessages.AUTH_EMAIL_VERIFIED_SUCCESS)

@@ -349,6 +349,14 @@ class PasswordReset(CamelBaseModel):
         return validate_password_strength(v)
 
 
+class PasswordResetResponse(CamelBaseModel):
+    """Result of a password reset."""
+
+    message: str
+    # Providers disconnected because this was the first proof of the mailbox
+    removed_providers: list[OAuthProvider] = []
+
+
 # =============================================================================
 # Push Schemas
 # =============================================================================
