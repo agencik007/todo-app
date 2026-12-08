@@ -2,8 +2,13 @@
 Tests for Users API endpoints.
 
 - DELETE /users/me - delete the current user's account
+- POST /users/me/avatar, DELETE /users/me/avatar - avatar upload and removal
 """
 
+import re
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -14,6 +19,9 @@ from models.user import User
 
 # Cookie name must match the constant in routes/auth.py
 REFRESH_COOKIE_NAME = "refresh_token"
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+JPEG = b"\xff\xd8\xff" + b"\x00" * 32
 
 
 def _login(client: TestClient, email: str) -> tuple[str, str]:
@@ -152,3 +160,92 @@ class TestUserTimezone:
         assert response.json()["emailReminders"] is True
         test_db.expire_all()
         assert test_db.query(User).one().email_reminders is True
+
+
+class TestAvatarUpload:
+    """Test POST and DELETE /users/me/avatar."""
+
+    @pytest.fixture(autouse=True)
+    def upload_root(self, tmp_path: Path, monkeypatch):
+        """Keep uploads out of the real directory, which is a relative path."""
+        monkeypatch.chdir(tmp_path)
+        return tmp_path / "uploadedFiles"
+
+    @pytest.fixture
+    def signed_in(self, client: TestClient, test_user) -> TestClient:
+        """A client with a real session: the route refreshes the user it loads."""
+        access_token, _ = _login(client, test_user.email)
+        client.headers["Authorization"] = f"Bearer {access_token}"
+        return client
+
+    @staticmethod
+    def _upload(client: TestClient, content: bytes, content_type: str = "image/png"):
+        return client.post(
+            "/users/me/avatar", files={"file": ("../me.exe", content, content_type)}
+        )
+
+    def test_upload_stores_the_file_under_a_random_name(
+        self, signed_in: TestClient, test_user, upload_root: Path
+    ):
+        """The extension comes from the bytes, not from the client."""
+        response = self._upload(signed_in, JPEG, "image/png")
+
+        assert response.status_code == 200
+        url = response.json()["avatarUrl"]
+        assert re.fullmatch(rf"/uploads/{test_user.id}/[\w-]{{22}}\.jpg", url)
+        stored = list((upload_root / str(test_user.id)).iterdir())
+        assert [path.name for path in stored] == [url.rsplit("/", 1)[1]]
+        assert stored[0].read_bytes() == JPEG
+
+    def test_upload_replaces_the_previous_file(
+        self, signed_in: TestClient, test_user, upload_root: Path
+    ):
+        """Only the latest avatar stays on disk."""
+        self._upload(signed_in, PNG)
+
+        url = self._upload(signed_in, JPEG).json()["avatarUrl"]
+
+        stored = list((upload_root / str(test_user.id)).iterdir())
+        assert [path.name for path in stored] == [url.rsplit("/", 1)[1]]
+
+    @pytest.mark.parametrize(
+        ("content", "content_type", "status_code", "message_code"),
+        [
+            (PNG, "text/plain", 400, "USER_AVATAR_INVALID_TYPE"),
+            (b"not an image", "image/png", 400, "USER_AVATAR_INVALID_EXTENSION"),
+            (
+                PNG + b"\x00" * (5 * 1024 * 1024 + 1 - len(PNG)),
+                "image/png",
+                413,
+                "USER_AVATAR_TOO_LARGE",
+            ),
+        ],
+        ids=["content-type", "signature", "size"],
+    )
+    def test_rejected_upload_leaves_no_file(
+        self,
+        signed_in: TestClient,
+        upload_root: Path,
+        content: bytes,
+        content_type: str,
+        status_code: int,
+        message_code: str,
+    ):
+        """A rejected upload cleans up after itself."""
+        response = self._upload(signed_in, content, content_type)
+
+        assert response.status_code == status_code
+        assert response.json()["detail"]["messageCode"] == message_code
+        assert not [path for path in upload_root.rglob("*") if path.is_file()]
+
+    def test_delete_avatar_removes_the_directory(
+        self, signed_in: TestClient, test_user, upload_root: Path
+    ):
+        """Removing the avatar removes the user's upload directory."""
+        self._upload(signed_in, PNG)
+
+        response = signed_in.delete("/users/me/avatar")
+
+        assert response.status_code == 200
+        assert response.json()["message"] == "USER_AVATAR_DELETED"
+        assert not (upload_root / str(test_user.id)).exists()
