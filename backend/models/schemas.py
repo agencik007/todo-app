@@ -289,6 +289,29 @@ class UserDeleteConfirm(CamelBaseModel):
     password: str = Field(..., min_length=1)
 
 
+class AccountDeletionConfirm(CamelBaseModel):
+    """Schema for confirming account deletion with the emailed token."""
+
+    token: str = Field(..., min_length=1)
+
+
+class Connection(CamelBaseModel):
+    """A provider identity linked to the account."""
+
+    provider: OAuthProvider
+    # The provider's address, shown so the user knows which account it is
+    email: str
+    created_at: datetime
+
+
+class ConnectionsResponse(CamelBaseModel):
+    """The ways to sign in to the account besides the current session."""
+
+    has_password: bool
+    email_proven: bool
+    connections: list[Connection]
+
+
 # =============================================================================
 # Authentication Schemas
 # =============================================================================

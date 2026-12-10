@@ -28,7 +28,12 @@
       "WARNING": "This permanently deletes your account, all your tasks, groups and your avatar. This cannot be undone.",
       "PASSWORD_LABEL": "Confirm with your password",
       "CANCEL": "Cancel",
-      "CONFIRM": "Delete permanently"
+      "CONFIRM": "Delete permanently",
+      "NO_PASSWORD": "Your account has no password, so you confirm by email. You will get a link, and the account is deleted only after you open it and confirm.",
+      "SEND_LINK": "Send link",
+      "SEND_LINK_AGAIN": "Send again",
+      "LINK_SENT": "Check your email: the link is valid for one hour.",
+      "LINK_ERROR": "Could not send the link. Try again."
     },
     "PRIVACY": "Privacy policy"
   },
@@ -142,6 +147,7 @@
       "SUCCESS_TITLE": "Password changed!",
       "SUCCESS_MESSAGE": "Your password has been successfully updated. You can now log in using the new password.",
       "REDIRECTING": "Redirecting to login…",
+      "PROVIDERS_REMOVED": "Disconnected from your account: {{providers}}. Your email address had not been confirmed yet, so sign in with your new password.",
       "LOGIN_NOW": "Login now",
       "NEW_PASSWORD_LABEL": "New password",
       "NEW_PASSWORD_PLACEHOLDER": "Minimum 8 characters",
@@ -161,6 +167,21 @@
         "MISMATCH": "Passwords are not identical",
         "TOKEN_MISSING": "Missing valid password reset token. Please use the link in the E-mail again.",
         "FAILED": "Token is invalid or outdated"
+      }
+    },
+    "DELETE_ACCOUNT_CONFIRM": {
+      "TITLE": "Delete account",
+      "WARNING": "This permanently deletes your account, all your tasks, groups and your avatar. This cannot be undone.",
+      "CONFIRM": "Delete permanently",
+      "CANCEL": "Cancel",
+      "DONE_TITLE": "Account deleted",
+      "DONE_MESSAGE": "Your account and all its data have been deleted.",
+      "ERROR_TITLE": "Account not deleted",
+      "GO_TO_LOGIN": "Go to login",
+      "GO_TO_APP": "Go to your tasks",
+      "ERRORS": {
+        "FAILED": "This link is invalid or has expired.",
+        "RETRY": "Could not reach the server. Try again."
       }
     },
     "VERIFY_EMAIL": {
@@ -392,6 +413,14 @@
     "USER_ONBOARDING_ALREADY_COMPLETED": "Onboarding is already completed.",
     "USER_IDENTITY_TAKEN": "This account is already connected to another user.",
     "USER_PROVIDER_ALREADY_CONNECTED": "This provider is already connected to your account.",
+    "USER_PROVIDER_DISCONNECTED": "The sign-in method has been disconnected.",
+    "USER_PROVIDER_NOT_CONNECTED": "This account is not connected.",
+    "USER_LAST_SIGN_IN_METHOD": "This is your only way to sign in. Set a password or connect another account first.",
+    "USER_PASSWORD_SETUP_SENT": "Check your email: a link to set your password is on its way.",
+    "USER_PASSWORD_ALREADY_SET": "You already have a password.",
+    "USER_DELETION_EMAIL_SENT": "Check your email: a link to delete your account is on its way.",
+    "USER_DELETE_WITH_PASSWORD": "Enter your password to delete your account.",
+    "USER_INVALID_DELETION_TOKEN": "This link is invalid or has expired.",
     "INVALID_TIMEZONE": "This timezone isn't recognized.",
     "SUGGESTIONS_UNAVAILABLE": "Suggestions are unavailable right now.",
     "PUSH_UNAVAILABLE": "Browser notifications aren't available right now.",
@@ -546,6 +575,23 @@
       "IOS_INSTALL": "On iPhone and iPad, add the app to your home screen first.",
       "EMAIL": "Email reminders",
       "EMAIL_HINT": "Get task reminders by email."
+    },
+    "ACCOUNTS": {
+      "TITLE": "Connected accounts",
+      "NOT_CONNECTED": "Not connected",
+      "CONNECT": "Connect",
+      "CONNECT_ARIA": "Connect {{provider}}",
+      "DISCONNECT": "Disconnect",
+      "DISCONNECT_ARIA": "Disconnect {{provider}}",
+      "DISCONNECT_TITLE": "Disconnect {{provider}}?",
+      "DISCONNECT_MESSAGE": "You will no longer be able to sign in with {{provider}}. You can connect it again here.",
+      "CANCEL": "Cancel",
+      "CONNECTED": "{{provider}} connected.",
+      "PASSWORD": "Password",
+      "PASSWORD_SET": "Set",
+      "PASSWORD_NOT_SET": "Not set",
+      "SET_BY_EMAIL": "Set by email",
+      "PASSWORD_HINT": "Your email address is not confirmed yet. Setting a password disconnects the connected accounts."
     },
     "BACKGROUND_TOOLTIP": {
       "off": "Background: Off",

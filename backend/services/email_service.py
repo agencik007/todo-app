@@ -283,6 +283,42 @@ def send_password_reset_email(
     )
 
 
+def send_set_password_email(
+    to_email: str,
+    reset_token: str,
+    expires_in_hours: int,
+    removes: str,
+    language: str = "en",
+) -> bool:
+    """
+    Send the link that sets a password on an account that has none.
+
+    `removes` names the sign-in methods that setting it disconnects (an
+    account whose mailbox was never proven), or is empty.
+    """
+    return send_templated_email(
+        to_email,
+        "set_password",
+        language,
+        action_url=f"{FRONTEND_URL}/reset-password/{reset_token}",
+        duration=format_hours(language, expires_in_hours),
+        removes=removes,
+    )
+
+
+def send_account_deletion_email(
+    to_email: str, deletion_token: str, expires_in_hours: int, language: str = "en"
+) -> bool:
+    """Send the link that opens the page confirming the account's deletion."""
+    return send_templated_email(
+        to_email,
+        "account_deletion",
+        language,
+        action_url=f"{FRONTEND_URL}/delete-account/{deletion_token}",
+        duration=format_hours(language, expires_in_hours),
+    )
+
+
 def send_provider_connected_email(
     to_email: str, provider_name: str, removed: str, language: str = "en"
 ) -> bool:

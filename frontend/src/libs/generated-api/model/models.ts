@@ -1,4 +1,7 @@
+export * from './accountDeletionConfirm';
 export * from './connectResponse';
+export * from './connection';
+export * from './connectionsResponse';
 export * from './emailRemindersUpdate';
 export * from './group';
 export * from './groupCatalogItem';

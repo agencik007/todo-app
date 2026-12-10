@@ -37,10 +37,18 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
+    // No guestGuard: a signed-in user opens it from Settings to set a password.
     path: 'reset-password/:token',
     loadComponent: () =>
       import('./features/auth/components/reset-password/reset-password').then((m) => m.ResetPasswordComponent),
-    canActivate: [guestGuard],
+  },
+  {
+    // No guard either: the link works signed in or out.
+    path: 'delete-account/:token',
+    loadComponent: () =>
+      import('./features/auth/components/delete-account-confirm/delete-account-confirm').then(
+        (m) => m.DeleteAccountConfirmComponent,
+      ),
   },
   {
     path: 'verify-email',

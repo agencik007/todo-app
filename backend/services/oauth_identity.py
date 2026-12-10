@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages
-from config.oauth import OAuthProvider
+from config.oauth import OAuthProvider, enabled_providers
 from models.oauth_account import OAuthAccount
 from models.user import User
 from services.account_proof import mark_email_proven, prove_email
@@ -235,3 +235,50 @@ def connect_provider(db: Session, user: User, profile: ProviderProfile) -> None:
         account.oauth_accounts.append(_new_identity(profile))
         if _proves_email_of(profile, account):
             mark_email_proven(account)
+
+
+def disconnect_provider(db: Session, user: User, provider: OAuthProvider) -> None:
+    """
+    Remove a provider identity from an account that keeps another way in.
+
+    Another way in is a password, or an identity of a different provider that
+    is switched on: one without keys cannot sign anyone in. The rule is checked
+    under the row lock, so a password that was removed meanwhile counts as gone.
+
+    Args:
+        db: Database session; committed here, or rolled back on rejection.
+        user: The account that asked, loaded before this call.
+        provider: The provider to disconnect.
+
+    Raises:
+        OAuthRejected: If the provider is not connected, or it is the only way
+            left to sign in.
+    """
+    with _one_transaction(db):
+        account = lock_user(db, user.id)
+        identity = (
+            None
+            if account is None
+            else db.query(OAuthAccount)
+            .filter(
+                OAuthAccount.user_id == account.id, OAuthAccount.provider == provider
+            )
+            .first()
+        )
+        if identity is None:
+            raise OAuthRejected(ApiMessages.USER_PROVIDER_NOT_CONNECTED)
+
+        other_providers = [p for p in enabled_providers() if p != provider]
+        has_other_identity = bool(other_providers) and (
+            db.query(OAuthAccount.id)
+            .filter(
+                OAuthAccount.user_id == account.id,
+                OAuthAccount.provider.in_(other_providers),
+            )
+            .first()
+            is not None
+        )
+        if not account.has_password and not has_other_identity:
+            raise OAuthRejected(ApiMessages.USER_LAST_SIGN_IN_METHOD)
+
+        db.delete(identity)

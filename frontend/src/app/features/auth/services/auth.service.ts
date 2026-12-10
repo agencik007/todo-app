@@ -1,16 +1,22 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpContext,
+  HttpErrorResponse,
+} from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import {
   AuthService as ApiAuthService,
   UsersService as ApiUsersService,
   PasswordReset,
   PasswordResetRequest,
+  PasswordResetResponse,
   UserCreate as RegisterRequest,
   Token,
   UserResponse as User,
 } from '@api';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { SILENT_NOTIFICATIONS } from '../../../core/interceptors/notification.interceptor';
 import { IndexedDbService } from '../../../core/services/indexed-db.service';
 import { API_URL } from '../../../core/tokens/api-url.token';
 
@@ -85,7 +91,7 @@ export class AuthService {
       .pipe(catchError(this.handleError));
   }
 
-  resetPassword(resetData: PasswordReset): Observable<{ message: string }> {
+  resetPassword(resetData: PasswordReset): Observable<PasswordResetResponse> {
     return this.apiAuthService
       .resetPasswordAuthResetPasswordPost(resetData)
       .pipe(catchError(this.handleError));
@@ -127,6 +133,35 @@ export class AuthService {
       }),
       catchError(this.handleError),
     );
+  }
+
+  /**
+   * Emails an account without a password a link to delete it (signed in).
+   * Silent: the delete dialog reports the result itself.
+   */
+  requestAccountDeletion(): Observable<{ message: string }> {
+    return this.apiUsersService
+      .requestAccountDeletionUsersMeDeletionRequestPost('body', false, {
+        context: new HttpContext().set(SILENT_NOTIFICATIONS, true),
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  /**
+   * Deletes the account the emailed link belongs to; needs no session.
+   * Silent: the confirmation page reports the result itself.
+   */
+  confirmAccountDeletion(token: string): Observable<{ message: string }> {
+    return this.apiAuthService
+      .confirmAccountDeletionAuthConfirmAccountDeletionPost(
+        { token },
+        'body',
+        false,
+        {
+          context: new HttpContext().set(SILENT_NOTIFICATIONS, true),
+        },
+      )
+      .pipe(catchError(this.handleError));
   }
 
   logout(): Observable<unknown> {

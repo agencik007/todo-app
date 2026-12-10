@@ -1,0 +1,94 @@
+<main class="auth-container">
+  <p-card [style]="{ width: '100%', maxWidth: '400px' }">
+    <ng-template #header>
+      @if (status() !== 'done') {
+        <h1
+          style="text-align: center; margin-top: 0.5rem"
+          class="text-2xl font-bold m-0"
+        >
+          {{ 'AUTH.DELETE_ACCOUNT_CONFIRM.TITLE' | translate }}
+        </h1>
+      }
+    </ng-template>
+
+    @if (status() === 'done') {
+      <app-empty-state
+        tone="primary"
+        size="lg"
+        icon="pi-check-circle"
+        [heading]="'AUTH.DELETE_ACCOUNT_CONFIRM.DONE_TITLE' | translate"
+        [description]="'AUTH.DELETE_ACCOUNT_CONFIRM.DONE_MESSAGE' | translate"
+      >
+        <p-button
+          styleClass="w-full"
+          [routerLink]="exitLink()"
+          [label]="
+            (signedIn()
+              ? 'AUTH.DELETE_ACCOUNT_CONFIRM.GO_TO_APP'
+              : 'AUTH.DELETE_ACCOUNT_CONFIRM.GO_TO_LOGIN'
+            ) | translate
+          "
+          [icon]="signedIn() ? 'pi pi-list-check' : 'pi pi-sign-in'"
+        />
+      </app-empty-state>
+    } @else if (status() === 'error') {
+      <app-empty-state
+        tone="danger"
+        size="lg"
+        icon="pi-times-circle"
+        [heading]="'AUTH.DELETE_ACCOUNT_CONFIRM.ERROR_TITLE' | translate"
+      >
+        <p-message
+          severity="error"
+          role="alert"
+          class="w-full mb-4"
+        >
+          {{ error() }}
+        </p-message>
+        <p-button
+          styleClass="w-full"
+          [routerLink]="exitLink()"
+          [label]="
+            (signedIn()
+              ? 'AUTH.DELETE_ACCOUNT_CONFIRM.GO_TO_APP'
+              : 'AUTH.DELETE_ACCOUNT_CONFIRM.GO_TO_LOGIN'
+            ) | translate
+          "
+          [icon]="signedIn() ? 'pi pi-list-check' : 'pi pi-sign-in'"
+        />
+      </app-empty-state>
+    } @else {
+      <div class="flex flex-column gap-3">
+        <p class="m-0 text-secondary">
+          {{ 'AUTH.DELETE_ACCOUNT_CONFIRM.WARNING' | translate }}
+        </p>
+        @if (error()) {
+          <p-message
+            severity="error"
+            role="alert"
+            class="w-full"
+          >
+            {{ error() }}
+          </p-message>
+        }
+        <p-button
+          type="button"
+          styleClass="w-full"
+          severity="danger"
+          icon="pi pi-trash"
+          [loading]="status() === 'pending'"
+          [label]="'AUTH.DELETE_ACCOUNT_CONFIRM.CONFIRM' | translate"
+          [disabled]="status() === 'pending'"
+          (onClick)="onConfirm()"
+        />
+        <p-button
+          styleClass="w-full"
+          severity="secondary"
+          [text]="true"
+          [routerLink]="exitLink()"
+          [label]="'AUTH.DELETE_ACCOUNT_CONFIRM.CANCEL' | translate"
+        />
+      </div>
+    }
+  </p-card>
+</main>

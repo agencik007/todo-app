@@ -1,0 +1,87 @@
+@if (visible()) {
+  <section
+    class="settings-section"
+    aria-labelledby="settings-accounts"
+  >
+    <h3
+      id="settings-accounts"
+      class="settings-section-title"
+    >
+      {{ 'SETTINGS.ACCOUNTS.TITLE' | translate }}
+    </h3>
+
+    @for (row of rows(); track row.provider) {
+      <div class="setting-row">
+        <span class="setting-text">
+          <span class="setting-label">
+            <i
+              aria-hidden="true"
+              [class]="row.icon"
+            ></i>
+            {{ row.name }}
+          </span>
+          <span class="setting-hint">
+            {{ row.email ?? ('SETTINGS.ACCOUNTS.NOT_CONNECTED' | translate) }}
+          </span>
+        </span>
+        @if (row.email !== null) {
+          <p-button
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'SETTINGS.ACCOUNTS.DISCONNECT' | translate"
+            [disabled]="!canWrite() || busy()"
+            [ariaLabel]="'SETTINGS.ACCOUNTS.DISCONNECT_ARIA' | translate: { provider: row.name }"
+            (onClick)="onDisconnect(row)"
+          />
+        } @else if (row.enabled) {
+          <p-button
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'SETTINGS.ACCOUNTS.CONNECT' | translate"
+            [disabled]="!canWrite() || busy()"
+            [ariaLabel]="'SETTINGS.ACCOUNTS.CONNECT_ARIA' | translate: { provider: row.name }"
+            (onClick)="onConnect(row.provider)"
+          />
+        }
+      </div>
+    }
+
+    <div class="setting-row">
+      <span class="setting-text">
+        <span class="setting-label">
+          <i
+            class="pi pi-lock"
+            aria-hidden="true"
+          ></i>
+          {{ 'SETTINGS.ACCOUNTS.PASSWORD' | translate }}
+        </span>
+        <span class="setting-hint">
+          {{
+            (connections()?.hasPassword
+              ? 'SETTINGS.ACCOUNTS.PASSWORD_SET'
+              : 'SETTINGS.ACCOUNTS.PASSWORD_NOT_SET'
+            ) | translate
+          }}
+        </span>
+        @if (showPasswordHint()) {
+          <span class="setting-hint">
+            {{ 'SETTINGS.ACCOUNTS.PASSWORD_HINT' | translate }}
+          </span>
+        }
+      </span>
+      @if (!connections()?.hasPassword) {
+        <p-button
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'SETTINGS.ACCOUNTS.SET_BY_EMAIL' | translate"
+          [disabled]="!canWrite() || busy()"
+          (onClick)="onSetPassword()"
+        />
+      }
+    </div>
+    <p-confirm-dialog />
+  </section>
+}

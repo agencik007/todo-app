@@ -221,6 +221,46 @@
         }
       }
     },
+    "/auth/confirm-account-deletion": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Account Deletion",
+        "description": "Delete an account with the token from its deletion email.\n\nNeeds no sign-in: the link works in any browser. The token works once and\nonly for an account that still has no password. Removes the account's\ndata and uploads. The refresh cookie is cleared only if it belongs to the\ndeleted account, so someone else's session in this browser survives.\n\nArgs:\n    request: FastAPI request object (cookie is read from here).\n    response: FastAPI response object (used to clear the refresh cookie).\n    confirm: The token from the email.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If the token is unknown, expired or used, or the\n        account has a password by now.",
+        "operationId": "confirm_account_deletion_auth_confirm_account_deletion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/verify-email/{token}": {
       "get": {
         "tags": [
@@ -1026,6 +1066,128 @@
         ]
       }
     },
+    "/users/me/connections": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Connections",
+        "description": "List the ways to sign in to the current user's account.\n\nArgs:\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    ConnectionsResponse: Whether the account has a password, whether its\n    email is proven, and the linked providers ordered by name. A provider\n    that is switched off is listed too, so it can be removed.",
+        "operationId": "get_connections_users_me_connections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/connections/{provider}": {
+      "delete": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Disconnect Connection",
+        "description": "Disconnect a provider from the current user's account.\n\nAllowed only while the account keeps a password or another provider that\nis switched on.\n\nArgs:\n    provider: The provider to disconnect.\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: 404 if the provider is not connected, 400 if it is the\n        account's only way to sign in.",
+        "operationId": "disconnect_connection_users_me_connections__provider__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/password-setup": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Request Password Setup",
+        "description": "Email the current user a link to set a password.\n\nFor an account that has none. The link is the password reset link. When the\naccount's email was never proven, setting the password is the first proof\nand disconnects every provider, which the email says.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: 400 if the account already has a password.",
+        "operationId": "request_password_setup_users_me_password_setup_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/deletion-request": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Request Account Deletion",
+        "description": "Email the current user a link to confirm deleting the account.\n\nFor an account without a password, which cannot confirm with one. Deletes\nnothing: only the confirmation (POST /auth/confirm-account-deletion) does.\nA new request replaces the previous link.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: 400 if the account has a password.",
+        "operationId": "request_account_deletion_users_me_deletion_request_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/users/me": {
       "delete": {
         "tags": [
@@ -1492,6 +1654,21 @@
   },
   "components": {
     "schemas": {
+      "AccountDeletionConfirm": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "AccountDeletionConfirm",
+        "description": "Schema for confirming account deletion with the emailed token."
+      },
       "Body_upload_avatar_users_me_avatar_post": {
         "properties": {
           "file": {
@@ -1519,6 +1696,57 @@
         ],
         "title": "ConnectResponse",
         "description": "Where to send the browser to connect a provider."
+      },
+      "Connection": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/OAuthProvider"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "email",
+          "createdAt"
+        ],
+        "title": "Connection",
+        "description": "A provider identity linked to the account."
+      },
+      "ConnectionsResponse": {
+        "properties": {
+          "hasPassword": {
+            "type": "boolean",
+            "title": "Haspassword"
+          },
+          "emailProven": {
+            "type": "boolean",
+            "title": "Emailproven"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "type": "array",
+            "title": "Connections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hasPassword",
+          "emailProven",
+          "connections"
+        ],
+        "title": "ConnectionsResponse",
+        "description": "The ways to sign in to the account besides the current session."
       },
       "EmailRemindersUpdate": {
         "properties": {

@@ -1,0 +1,33 @@
+@use '../../../../shared/global-styling/settings-rows';
+
+// The section is a child of the dialog's list; an empty host must not take part
+// in its layout (it would still add a gap).
+:host {
+  display: contents;
+}
+
+@include settings-rows.rows;
+
+// A long address wraps inside its column instead of pushing into the button.
+.setting-hint {
+  overflow-wrap: anywhere;
+}
+
+// First child of the host, so the shared sibling rule skips it; it always
+// follows another section.
+.settings-section {
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.setting-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+// The confirm dialog renders in the overlay; its empty host must not become a
+// flex item, because the gap would still apply around it.
+p-confirm-dialog {
+  position: absolute;
+}

@@ -24,6 +24,7 @@ import { BackgroundToggleComponent } from '../../../../shared/components/backgro
 import { ColorToggleComponent } from '../../../../shared/components/color-toggle/color-toggle.component';
 import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector.component';
 import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle.component';
+import { ConnectedAccountsComponent } from '../connected-accounts/connected-accounts';
 import { WeatherLocationDialogComponent } from '../weather-location-dialog/weather-location-dialog';
 
 @Component({
@@ -32,6 +33,7 @@ import { WeatherLocationDialogComponent } from '../weather-location-dialog/weath
   imports: [
     BackgroundToggleComponent,
     ColorToggleComponent,
+    ConnectedAccountsComponent,
     DialogModule,
     FormsModule,
     LanguageSelectorComponent,

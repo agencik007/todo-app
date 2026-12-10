@@ -6,6 +6,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    path: 'delete-account/:token',
+    renderMode: RenderMode.Server,
+  },
+  {
     path: 'verify-email/:token',
     renderMode: RenderMode.Server,
   },

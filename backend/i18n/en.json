@@ -45,6 +45,31 @@
     "fallback_text": "Button not working? Copy this link into your browser:",
     "ignore_text": "If it wasn't you, disconnect it in Settings and reset your password."
   },
+  "set_password": {
+    "subject": "Set your password – Todo App",
+    "preheader": "Add a password to your Todo App account.",
+    "title": "Set your password",
+    "greeting": "Hi!",
+    "message": "We received a request to set a password for your Todo App account.",
+    "action_text": "Click the button below to choose a password.",
+    "removes_text": "Your email address has not been confirmed yet, so setting a password also disconnects these sign-in methods: {removes}. You can connect them again in Settings afterwards.",
+    "button_text": "Set password",
+    "expiry_text": "The link is valid for {duration} and works only once.",
+    "fallback_text": "Button not working? Copy this link into your browser:",
+    "ignore_text": "If you didn't ask for this, ignore this message – nothing changes."
+  },
+  "account_deletion": {
+    "subject": "Confirm deleting your account – Todo App",
+    "preheader": "A request to delete your Todo App account.",
+    "title": "Delete your account",
+    "greeting": "Hi!",
+    "message": "We received a request to permanently delete your Todo App account. Your tasks, groups and settings will be removed and this cannot be undone.",
+    "action_text": "Click the button below to review the request and confirm.",
+    "button_text": "Review and confirm",
+    "expiry_text": "The link is valid for {duration} and works only once.",
+    "fallback_text": "Button not working? Copy this link into your browser:",
+    "ignore_text": "If you didn't ask for this, ignore this message – your account stays as it is."
+  },
   "reminder": {
     "subject": "Task reminder – Todo App",
     "preheader": "A task on your list is due soon.",

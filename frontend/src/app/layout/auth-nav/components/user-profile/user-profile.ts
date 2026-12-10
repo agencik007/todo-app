@@ -7,14 +7,19 @@ import {
   SecurityContext,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { Tooltip } from 'primeng/tooltip';
+import {
+  isOAuthProvider,
+  OAUTH_PROVIDER_NAMES,
+} from '../../../../core/services/oauth.service';
 import { PwaInstallService } from '../../../../core/services/pwa-install.service';
 import { ScreenSizeService } from '../../../../core/services/screen-size.service';
 import { AuthStore } from '../../../../core/store/auth.store';
@@ -42,6 +47,7 @@ export class UserProfileComponent {
   readonly #authStore = inject(AuthStore);
   readonly #authService = inject(AuthService);
   readonly #router = inject(Router);
+  readonly #route = inject(ActivatedRoute);
   readonly #messageService = inject(MessageService);
   readonly #sanitizer = inject(DomSanitizer);
   readonly #translate = inject(TranslateService);
@@ -68,6 +74,12 @@ export class UserProfileComponent {
     );
   });
 
+  constructor() {
+    this.#route.queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => this.#handleOAuthReturn(params));
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
@@ -80,6 +92,61 @@ export class UserProfileComponent {
   @HostListener('window:delete-avatar-command')
   onDeleteAvatarCommand(): void {
     this.onDeleteAvatar();
+  }
+
+  // 12. Private methods (use # prefix)
+  /**
+   * The server sends the browser back from a provider to
+   * /todos?settings=accounts&connected=<provider> (or &error=<code>): open
+   * Settings, tell the user how it went and drop the parameters, so a reload
+   * or the back button doesn't repeat it.
+   */
+  #handleOAuthReturn(params: ParamMap): void {
+    const settings = params.get('settings');
+    const connected = params.get('connected');
+    const error = params.get('error');
+    if (settings === null && connected === null && error === null) {
+      return;
+    }
+    void this.#router.navigate([], {
+      relativeTo: this.#route,
+      queryParams: { settings: null, connected: null, error: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    if (settings === 'accounts') {
+      this.isSettingsVisible.set(true);
+    }
+    if (isOAuthProvider(connected)) {
+      this.#messageService.add({
+        severity: 'success',
+        summary: this.#translate.instant('MESSAGES.SUCCESS'),
+        detail: this.#translate.instant('SETTINGS.ACCOUNTS.CONNECTED', {
+          provider: OAUTH_PROVIDER_NAMES[connected],
+        }),
+        life: 3000,
+      });
+    }
+    const errorText = error === null ? null : this.#knownApiMessage(error);
+    if (errorText !== null) {
+      this.#messageService.add({
+        severity: 'error',
+        summary: this.#translate.instant('MESSAGES.ERROR'),
+        detail: errorText,
+        life: 5000,
+      });
+    }
+  }
+
+  /** The text of an API message code, or null when the app has none for it. */
+  #knownApiMessage(code: string): string | null {
+    if (!/^(AUTH|USER)_[A-Z_]+$/.test(code)) {
+      return null;
+    }
+    const key = `API_MESSAGES.${code}`;
+    const text = this.#translate.instant(key);
+    return text === key ? null : text;
   }
 
   // 13. Public methods

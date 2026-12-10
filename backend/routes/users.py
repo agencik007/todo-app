@@ -4,7 +4,7 @@ Users routes - User profile and avatar management endpoints.
 
 import logging
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -14,6 +14,7 @@ from fastapi import (
     Depends,
     File,
     HTTPException,
+    Request,
     Response,
     UploadFile,
     status,
@@ -24,7 +25,12 @@ from config.api_messages import ApiMessages, api_error, api_success
 from config.auth import get_current_verified_user
 from config.database import get_db
 from config.group_catalog import get_catalog_entry
+from config.oauth import PROVIDER_NAMES, OAuthProvider
+from config.rate_limit import create_limiter
+from models.oauth_account import OAuthAccount
 from models.schemas import (
+    Connection,
+    ConnectionsResponse,
     EmailRemindersUpdate,
     OnboardingRequest,
     TimezoneUpdate,
@@ -33,18 +39,37 @@ from models.schemas import (
     UserResponse,
 )
 from models.user import User
-from routes.auth import _clear_refresh_cookie
+from routes.auth import (
+    PASSWORD_RESET_EXPIRY_HOURS,
+    _clear_refresh_cookie,
+    _issue_password_reset_token,
+)
 from routes.groups import create_groups_for_user
+from routes.todo import suggestion_rate_limit_key
 from services import avatar_service
-from services.auth_service import lock_user, verify_password
+from services.account_proof import linked_providers
+from services.auth_service import hash_one_time_token, lock_user, verify_password
+from services.email_service import send_account_deletion_email, send_set_password_email
 from services.embedder import Embedder, get_loaded_embedder
+from services.oauth_identity import OAuthRejected, disconnect_provider
 from services.reminders import on_user_timezone_changed
 
 router = APIRouter(prefix="/users", tags=["users"])
 logger = logging.getLogger(__name__)
 
+# Both limited routes send an email for the signed-in user: count per user, not
+# per IP, so a shared network neither shares nor multiplies the three requests.
+limiter = create_limiter(suggestion_rate_limit_key)
+
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 UPLOAD_CHUNK_SIZE = 64 * 1024
+ACCOUNT_DELETION_EXPIRY_HOURS = 1
+
+# What the rules for disconnecting answer with
+DISCONNECT_REFUSALS = {
+    ApiMessages.USER_PROVIDER_NOT_CONNECTED: status.HTTP_404_NOT_FOUND,
+    ApiMessages.USER_LAST_SIGN_IN_METHOD: status.HTTP_400_BAD_REQUEST,
+}
 
 
 @router.post("/me/avatar")
@@ -291,6 +316,169 @@ def complete_onboarding(
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.get("/me/connections", response_model=ConnectionsResponse)
+def get_connections(
+    current_user: User = Depends(get_current_verified_user),
+    db: Session = Depends(get_db),
+):
+    """
+    List the ways to sign in to the current user's account.
+
+    Args:
+        current_user: Current authenticated user.
+        db: Database session.
+
+    Returns:
+        ConnectionsResponse: Whether the account has a password, whether its
+        email is proven, and the linked providers ordered by name. A provider
+        that is switched off is listed too, so it can be removed.
+    """
+    user = db.get(User, current_user.id)
+    identities = db.query(OAuthAccount).filter(OAuthAccount.user_id == user.id).all()
+    identities.sort(key=lambda identity: identity.provider.value)
+    return ConnectionsResponse(
+        has_password=user.has_password,
+        email_proven=user.email_proven_at is not None,
+        connections=[Connection.model_validate(identity) for identity in identities],
+    )
+
+
+# A sync route on purpose: it waits for the user lock off the event loop.
+@router.delete("/me/connections/{provider}")
+def disconnect_connection(
+    provider: OAuthProvider,
+    current_user: User = Depends(get_current_verified_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Disconnect a provider from the current user's account.
+
+    Allowed only while the account keeps a password or another provider that
+    is switched on.
+
+    Args:
+        provider: The provider to disconnect.
+        current_user: Current authenticated user.
+        db: Database session.
+
+    Returns:
+        dict: Success message.
+
+    Raises:
+        HTTPException: 404 if the provider is not connected, 400 if it is the
+            account's only way to sign in.
+    """
+    user = db.get(User, current_user.id)
+    try:
+        disconnect_provider(db, user, provider)
+    except OAuthRejected as rejected:
+        raise HTTPException(
+            status_code=DISCONNECT_REFUSALS.get(
+                rejected.code, status.HTTP_400_BAD_REQUEST
+            ),
+            detail=api_error(rejected.code),
+        )
+    return api_success(ApiMessages.USER_PROVIDER_DISCONNECTED)
+
+
+@router.post("/me/password-setup")
+@limiter.limit("3/hour")
+def request_password_setup(
+    request: Request,
+    current_user: User = Depends(get_current_verified_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Email the current user a link to set a password.
+
+    For an account that has none. The link is the password reset link. When the
+    account's email was never proven, setting the password is the first proof
+    and disconnects every provider, which the email says.
+
+    Args:
+        request: FastAPI request object (for rate limiting).
+        current_user: Current authenticated user.
+        db: Database session.
+
+    Returns:
+        dict: Success message.
+
+    Raises:
+        HTTPException: 400 if the account already has a password.
+    """
+    user = db.get(User, current_user.id)
+    if user.has_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error(ApiMessages.USER_PASSWORD_ALREADY_SET),
+        )
+
+    removes = ""
+    if user.email_proven_at is None:
+        removes = ", ".join(PROVIDER_NAMES[p] for p in linked_providers(user))
+    raw_token = _issue_password_reset_token(db, user)
+    try:
+        send_set_password_email(
+            user.email,
+            raw_token,
+            PASSWORD_RESET_EXPIRY_HOURS,
+            removes,
+            language=user.language,
+        )
+    except Exception:
+        logger.exception("Error sending set password email")
+
+    return api_success(ApiMessages.USER_PASSWORD_SETUP_SENT)
+
+
+@router.post("/me/deletion-request")
+@limiter.limit("3/hour")
+def request_account_deletion(
+    request: Request,
+    current_user: User = Depends(get_current_verified_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Email the current user a link to confirm deleting the account.
+
+    For an account without a password, which cannot confirm with one. Deletes
+    nothing: only the confirmation (POST /auth/confirm-account-deletion) does.
+    A new request replaces the previous link.
+
+    Args:
+        request: FastAPI request object (for rate limiting).
+        current_user: Current authenticated user.
+        db: Database session.
+
+    Returns:
+        dict: Success message.
+
+    Raises:
+        HTTPException: 400 if the account has a password.
+    """
+    user = db.get(User, current_user.id)
+    if user.has_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error(ApiMessages.USER_DELETE_WITH_PASSWORD),
+        )
+
+    raw_token = secrets.token_urlsafe(32)
+    user.account_deletion_token = hash_one_time_token(raw_token)
+    user.account_deletion_expires_at = datetime.now(UTC) + timedelta(
+        hours=ACCOUNT_DELETION_EXPIRY_HOURS
+    )
+    db.commit()
+    try:
+        send_account_deletion_email(
+            user.email, raw_token, ACCOUNT_DELETION_EXPIRY_HOURS, language=user.language
+        )
+    except Exception:
+        logger.exception("Error sending account deletion email")
+
+    return api_success(ApiMessages.USER_DELETION_EMAIL_SENT)
 
 
 # A sync route on purpose: bcrypt and the wait for the user lock must run off
