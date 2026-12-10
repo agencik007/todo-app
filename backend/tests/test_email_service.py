@@ -13,11 +13,13 @@ from services import email_service
 from services.email_service import TRANSLATIONS, format_hours, render_email
 
 TEMPLATES = [
+    "account_deletion",
     "email_verification",
     "finish_sign_up",
     "password_reset",
     "provider_connected",
     "reminder",
+    "set_password",
 ]
 LANGUAGES = ["en", "pl"]
 ACTION_URL = "http://localhost:4200/reset-password/abc_DEF-123"
@@ -34,6 +36,7 @@ def _render(template: str, lang: str, to_email: str = "user@example.com"):
         due_text="Due today",
         provider="GitHub",
         removed="",
+        removes="",
     )
 
 
@@ -89,6 +92,56 @@ def test_provider_connected_lists_disconnected_providers(monkeypatch, lang: str)
         assert texts["removed_text"].format(removed="GitHub") in body
     for body in (html_without, text_without):
         assert texts["removed_text"].format(removed="") not in body
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_set_password_says_what_it_disconnects(monkeypatch, lang: str):
+    messages: list[tuple[str, str]] = []
+
+    def fake_send(to_email, subject, html_content, text_content=None):
+        messages.append((html_content, text_content))
+        return True
+
+    monkeypatch.setattr(email_service, "send_email", fake_send)
+    monkeypatch.setattr(email_service, "FRONTEND_URL", "http://localhost:4200")
+    texts = TRANSLATIONS[lang]["set_password"]
+
+    assert email_service.send_set_password_email(
+        "user@example.com", "tok-1", 1, "Google, GitHub", lang
+    )
+    assert email_service.send_set_password_email(
+        "user@example.com", "tok-1", 1, "", lang
+    )
+
+    (html, text), (html_without, text_without) = messages
+    link = "http://localhost:4200/reset-password/tok-1"
+    for body in (html, text, html_without, text_without):
+        assert link in body
+    for body in (html, text):
+        assert texts["removes_text"].format(removes="Google, GitHub") in body
+    for body in (html_without, text_without):
+        assert texts["removes_text"].split("{removes}")[0] not in body
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_account_deletion_links_to_the_confirmation_page(monkeypatch, lang: str):
+    messages: list[tuple[str, str]] = []
+
+    def fake_send(to_email, subject, html_content, text_content=None):
+        messages.append((html_content, text_content))
+        return True
+
+    monkeypatch.setattr(email_service, "send_email", fake_send)
+    monkeypatch.setattr(email_service, "FRONTEND_URL", "http://localhost:4200")
+
+    assert email_service.send_account_deletion_email(
+        "user@example.com", "tok-2", 1, lang
+    )
+
+    (html, text) = messages[0]
+    link = "http://localhost:4200/delete-account/tok-2"
+    assert f'href="{link}"' in html and link in text
+    assert format_hours(lang, 1) in html and format_hours(lang, 1) in text
 
 
 def test_render_email_escapes_html():

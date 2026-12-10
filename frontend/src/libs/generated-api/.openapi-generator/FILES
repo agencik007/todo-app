@@ -13,7 +13,10 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/accountDeletionConfirm.ts
 model/connectResponse.ts
+model/connection.ts
+model/connectionsResponse.ts
 model/emailRemindersUpdate.ts
 model/group.ts
 model/groupCatalogItem.ts

@@ -19,6 +19,12 @@ from services.auth_service import (
 )
 
 
+def linked_providers(user: User) -> list[OAuthProvider]:
+    """Providers the account has an identity of, in the order they are offered."""
+    linked = {account.provider for account in user.oauth_accounts}
+    return [provider for provider in OAuthProvider if provider in linked]
+
+
 def mark_email_proven(user: User) -> None:
     """
     Record that the account's mailbox is proven, removing nothing.
@@ -60,8 +66,7 @@ def prove_email(db: Session, user: User, *, keep_password: bool) -> list[OAuthPr
 
     # Loaded before the lock, these lists could miss rows added since
     db.expire(user, ["oauth_accounts", "push_subscriptions"])
-    linked = {account.provider for account in user.oauth_accounts}
-    removed = [provider for provider in OAuthProvider if provider in linked]
+    removed = linked_providers(user)
 
     user.oauth_accounts.clear()
     # A stranger's browser would keep receiving task titles

@@ -45,6 +45,31 @@
     "fallback_text": "Przycisk nie działa? Skopiuj ten link do przeglądarki:",
     "ignore_text": "Jeśli to nie Ty, odłącz go w Ustawieniach i zresetuj hasło."
   },
+  "set_password": {
+    "subject": "Ustaw hasło – Todo App",
+    "preheader": "Dodaj hasło do konta w Todo App.",
+    "title": "Ustaw hasło",
+    "greeting": "Cześć!",
+    "message": "Otrzymaliśmy prośbę o ustawienie hasła do Twojego konta w Todo App.",
+    "action_text": "Kliknij przycisk poniżej, aby wybrać hasło.",
+    "removes_text": "Twój adres e-mail nie został jeszcze potwierdzony, więc ustawienie hasła odłączy też te sposoby logowania: {removes}. Potem możesz je podłączyć ponownie w Ustawieniach.",
+    "button_text": "Ustaw hasło",
+    "expiry_text": "Link jest ważny przez {duration} i działa tylko raz.",
+    "fallback_text": "Przycisk nie działa? Skopiuj ten link do przeglądarki:",
+    "ignore_text": "Jeśli prośba nie pochodzi od Ciebie, zignoruj tę wiadomość – nic się nie zmieni."
+  },
+  "account_deletion": {
+    "subject": "Potwierdź usunięcie konta – Todo App",
+    "preheader": "Prośba o usunięcie Twojego konta w Todo App.",
+    "title": "Usuń konto",
+    "greeting": "Cześć!",
+    "message": "Otrzymaliśmy prośbę o trwałe usunięcie Twojego konta w Todo App. Zadania, grupy i ustawienia zostaną usunięte, a tej operacji nie można cofnąć.",
+    "action_text": "Kliknij przycisk poniżej, aby sprawdzić prośbę i ją potwierdzić.",
+    "button_text": "Sprawdź i potwierdź",
+    "expiry_text": "Link jest ważny przez {duration} i działa tylko raz.",
+    "fallback_text": "Przycisk nie działa? Skopiuj ten link do przeglądarki:",
+    "ignore_text": "Jeśli prośba nie pochodzi od Ciebie, zignoruj tę wiadomość – Twoje konto pozostanie bez zmian."
+  },
   "reminder": {
     "subject": "Przypomnienie o zadaniu – Todo App",
     "preheader": "Zadanie z Twojej listy ma wkrótce termin.",

@@ -17,7 +17,9 @@ from config.api_messages import ApiMessages, api_error, api_success
 from config.auth import get_current_active_user
 from config.database import get_db
 from config.rate_limit import create_limiter
+from models.refresh_token import RefreshToken
 from models.schemas import (
+    AccountDeletionConfirm,
     PasswordReset,
     PasswordResetRequest,
     PasswordResetResponse,
@@ -26,6 +28,7 @@ from models.schemas import (
     UserResponse,
 )
 from models.user import User
+from services import avatar_service
 from services.account_proof import mark_email_proven, prove_email
 from services.auth_service import (
     authenticate_user,
@@ -502,6 +505,78 @@ def reset_password(
         message=ApiMessages.AUTH_PASSWORD_RESET_SUCCESS.value,
         removed_providers=removed_providers,
     )
+
+
+# A sync route on purpose: the wait for the user lock must run off the event loop.
+@router.post("/confirm-account-deletion")
+@limiter.limit("5/hour")
+def confirm_account_deletion(
+    request: Request,
+    response: Response,
+    confirm: AccountDeletionConfirm,
+    db: Session = Depends(get_db),
+):
+    """
+    Delete an account with the token from its deletion email.
+
+    Needs no sign-in: the link works in any browser. The token works once and
+    only for an account that still has no password. Removes the account's
+    data and uploads. The refresh cookie is cleared only if it belongs to the
+    deleted account, so someone else's session in this browser survives.
+
+    Args:
+        request: FastAPI request object (cookie is read from here).
+        response: FastAPI response object (used to clear the refresh cookie).
+        confirm: The token from the email.
+        db: Database session.
+
+    Returns:
+        dict: Success message.
+
+    Raises:
+        HTTPException: If the token is unknown, expired or used, or the
+            account has a password by now.
+    """
+    # One locked query, as in reset_password: a login or refresh of this
+    # account waits until the deletion is committed.
+    user = (
+        db.query(User)
+        .filter(
+            User.account_deletion_token == hash_one_time_token(confirm.token),
+            User.account_deletion_expires_at > datetime.now(UTC),
+        )
+        .with_for_update()
+        .first()
+    )
+    # A password set after the request must not leave a live deletion link
+    if user is None or user.has_password:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error(ApiMessages.USER_INVALID_DELETION_TOKEN),
+        )
+
+    # Looked up before the deletion takes the refresh tokens with it
+    user_id = user.id
+    raw_refresh_token = request.cookies.get(REFRESH_COOKIE_NAME)
+    own_session = (
+        raw_refresh_token is not None
+        and db.query(RefreshToken.id)
+        .filter(
+            RefreshToken.token_hash == hash_one_time_token(raw_refresh_token),
+            RefreshToken.user_id == user_id,
+        )
+        .first()
+        is not None
+    )
+
+    db.delete(user)
+    db.commit()
+    avatar_service.remove_user_uploads(user_id)
+
+    if own_session:
+        _clear_refresh_cookie(response)
+    return api_success(ApiMessages.USER_ACCOUNT_DELETED)
 
 
 @router.get("/verify-email/{token}", response_model=dict)
