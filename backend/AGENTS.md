@@ -31,6 +31,16 @@ Use `fastapi.HTTPException` with appropriate status codes from `fastapi.status`.
 
 ---
 
+## Sessions
+
+- **Under `auth_service.lock_user`:** starting a session (`start_password_session`, `start_provider_session`), rotating one (`rotate_refresh_token`, including the revocation when a token is reused) and deleting the account. Never start a session with `issue_refresh_token`, which commits without the lock.
+- **Password reset** takes its own `FOR UPDATE` on the user row, in the query that finds the account by its reset token.
+- **First proof of the mailbox** (`prove_email`) ends every session (refresh and access tokens) under a `FOR UPDATE` on the user row that it takes itself.
+- **Logout** revokes its single refresh token (`revoke_refresh_token`) without a lock.
+- **Access tokens** carry the user's `session_version`, so bumping it (`end_issued_access_tokens`) ends them at once.
+
+---
+
 ## Emails
 
 Every email the backend sends follows the same rules, so a new one looks and behaves like the others.
@@ -48,7 +58,7 @@ Every email the backend sends follows the same rules, so a new one looks and beh
 
 ## Testing
 
-- The full suite is 328 tests; run with `make test-backend`. `pytest.ini` enforces at least 80% coverage.
+- The full suite is 606 tests; run with `make test-backend`. `pytest.ini` enforces at least 80% coverage.
 - Single test: `docker-compose -f docker/docker-compose.yml --env-file docker/docker.env exec backend python -m pytest tests/test_filename.py::test_function_name`.
 - Test and lint tools (pytest, pytest-asyncio, pytest-cov, httpx, ruff) live in `backend/requirements-dev.txt`, not `requirements.txt`: the production image installs runtime dependencies only, the dev container (`target: dev`) and CI install both.
 - Tests never use the application database: `conftest.py` derives `<db>_test` from `DATABASE_URL` (created automatically if the DB user has permission), or uses `TEST_DATABASE_URL` if set.
@@ -57,6 +67,7 @@ Every email the backend sends follows the same rules, so a new one looks and beh
 - **Persistent test database:** `<db>_test` is built once with `create_all` and is not touched by migrations, so a new column needs a manual `ALTER TABLE` there (or drop and recreate the test database) before the suite sees it.
 - **Rate limiting in tests:** rate limiting is enabled by default on sensitive endpoints (registration, login, forgot/reset password, resend verification). Tests must run with `TESTING=1`, which `backend/tests/conftest.py` sets automatically via `os.environ["TESTING"] = "1"`.
 - **Reminder worker and push in tests:** `services/reminder_worker.py` (the `reminder-worker` container) and `services/push_service.py` never reach the network in tests. Always monkeypatch `push_service.webpush_send` (the single place that calls `pywebpush`) with a fake that records or raises, and `email_service.send_email` for email (see the `sent` fixture in `tests/test_push.py` and `pushed` / `emails` in `tests/test_reminder_worker.py`); never send a real push and never contact FCM, Mozilla or Apple. Drive the worker with `run_once` / `claim_due` and an explicit `now`, not with `loop` and its sleeping. New push endpoint hosts go into `services/push_endpoints.py` with a test.
+- **Social login in tests:** no test reaches Google or GitHub. Monkeypatch `oauth_providers.start_authorization` / `fetch_profile` and `avatar_service.download_avatar`, or answer the client with an `httpx2.MockTransport` (see `tests/test_oauth_providers.py`).
 - **When adding new rate-limited endpoints**, build the limiter with `create_limiter(key_func)` from `config/rate_limit.py` (never `Limiter(...)` directly): it puts the counters in the shared Redis storage and turns limiting off under `TESTING=1`, so the test suite keeps bypassing it.
 
 ---
@@ -83,6 +94,7 @@ Every email the backend sends follows the same rules, so a new one looks and beh
 
 ```python
 from models.group import Group  # noqa: F401
+from models.oauth_account import OAuthAccount  # noqa: F401
 from models.push_subscription import PushSubscription  # noqa: F401
 from models.refresh_token import RefreshToken  # noqa: F401
 from models.todo import Todo  # noqa: F401

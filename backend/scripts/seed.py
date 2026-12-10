@@ -1,5 +1,6 @@
 import os
 import sys
+from datetime import UTC, datetime
 
 # Add the parent directory to sys.path to allow imports from backend modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,6 +26,7 @@ def seed_data():
                 hashed_password=hash_password("admin123"),
                 is_active=True,
                 is_verified=True,
+                email_proven_at=datetime.now(UTC),
                 language="en",
             )
             db.add(user)

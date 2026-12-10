@@ -13,6 +13,7 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/connectResponse.ts
 model/emailRemindersUpdate.ts
 model/group.ts
 model/groupCatalogItem.ts
@@ -24,9 +25,12 @@ model/groupUpdate.ts
 model/hTTPValidationError.ts
 model/locationInner.ts
 model/models.ts
+model/oAuthProvider.ts
 model/onboardingRequest.ts
 model/passwordReset.ts
 model/passwordResetRequest.ts
+model/passwordResetResponse.ts
+model/providersResponse.ts
 model/pushConfig.ts
 model/pushKeys.ts
 model/pushResult.ts

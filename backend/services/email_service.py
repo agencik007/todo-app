@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 # ── Email sender & frontend ───────────────────────────────────────────────────
 EMAIL_FROM = os.getenv("EMAIL_FROM", "noreply@example.com")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200")
+# Frontend page where sign-in methods are managed
+ACCOUNT_SETTINGS_PATH = "/todos?settings=accounts"
 
 # ── Mode switch ───────────────────────────────────────────────────────────────
 # Real SMTP (Brevo etc.) unless USE_MAILHOG=true - the dev stack sets it.
@@ -278,6 +280,25 @@ def send_password_reset_email(
         language,
         action_url=f"{FRONTEND_URL}/reset-password/{reset_token}",
         duration=format_hours(language, expires_in_hours),
+    )
+
+
+def send_provider_connected_email(
+    to_email: str, provider_name: str, removed: str, language: str = "en"
+) -> bool:
+    """
+    Tell the account's owner that a provider can now sign in to it.
+
+    `removed` names the sign-in methods disconnected at the same time, or is
+    empty.
+    """
+    return send_templated_email(
+        to_email,
+        "provider_connected",
+        language,
+        action_url=f"{FRONTEND_URL}{ACCOUNT_SETTINGS_PATH}",
+        provider=provider_name,
+        removed=removed,
     )
 
 

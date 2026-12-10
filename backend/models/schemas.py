@@ -18,6 +18,7 @@ from pydantic import (
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError, Url
 
+from config.oauth import OAuthProvider
 from models.group import GroupColor
 from services.push_endpoints import is_allowed_push_endpoint
 
@@ -238,6 +239,7 @@ class UserResponse(UserBase):
     timezone: str | None = None
     email_reminders: bool = False
     onboarding_completed: bool = False
+    has_password: bool = True
     message: str | None = None
     created_at: datetime
     updated_at: datetime
@@ -314,6 +316,18 @@ class LoginRequest(CamelBaseModel):
     password: str
 
 
+class ProvidersResponse(CamelBaseModel):
+    """Social login providers the server is configured for."""
+
+    providers: list[OAuthProvider]
+
+
+class ConnectResponse(CamelBaseModel):
+    """Where to send the browser to connect a provider."""
+
+    authorization_url: str
+
+
 # =============================================================================
 # Password Reset Schemas
 # =============================================================================
@@ -339,6 +353,14 @@ class PasswordReset(CamelBaseModel):
         from config.password_validator import validate_password_strength
 
         return validate_password_strength(v)
+
+
+class PasswordResetResponse(CamelBaseModel):
+    """Result of a password reset."""
+
+    message: str
+    # Providers disconnected because this was the first proof of the mailbox
+    removed_providers: list[OAuthProvider] = []
 
 
 # =============================================================================

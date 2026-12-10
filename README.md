@@ -17,7 +17,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and groups (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it; changes made after a create was first sent are queued after it, not folded into it). Groups, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
-- ✅ **Backend Tests** - 328 unit and integration tests with coverage (min. 80% enforced)
+- ✅ **Backend Tests** - 606 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Starter groups and local AI group suggestions** - a first-sign-in picker for starter groups and a group suggestion while typing a new task, computed by a small multilingual embedding model that runs inside the backend (no external AI service, no data leaves the server)
 - ✅ **E2E Tests** - Playwright tests of the full stack (register, verify email via MailHog, login, onboarding, tasks, due dates, group suggestions)
@@ -118,7 +118,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 - ✅ User accounts: registration, email verification, password reset, avatar, self-service account deletion
 - ✅ "What's new": a dismissible banner after an update and a history of changes in the settings
 - ✅ Public privacy policy page (`/privacy`, English and Polish)
-- ✅ Security: password strength validation, refresh token rotation with reuse detection, rate limiting, CSP and security headers
+- ✅ Security: password strength validation, refresh token rotation with reuse detection, a password reset ending every session at once (access tokens included), rate limiting, CSP and security headers
 - ✅ Weather from the mascot (Open-Meteo forecast for your location, place name from BigDataCloud; only with your permission, or a city you pick under Settings → Appearance → Weather location): every 5 minutes the mascot says the current weather in a speech bubble (temperature, feels-like, a short tip), keeps a cloud and an umbrella over its head while it rains or storms (snow gets a cloud and flakes and a shiver), and on a sunny day puts on shades and, when it is hot, wipes its brow. One switch in Settings turns the bubble and the scenes off. The scenes use only `transform` and `opacity` and stay still with `prefers-reduced-motion`
 - ✅ Polish / English UI (ngx-translate), light / dark mode and color themes
 - ✅ Responsive design
@@ -252,7 +252,7 @@ MAILHOG_PORT=1025
 FRONTEND_URL=http://localhost:4200
 ```
 
-Optional: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (browser notifications for task reminders, see [Task reminders](#task-reminders); push stays off while the keys are empty) and `REMINDER_WORKER_ENABLED` (default `true`; only read by the reminder worker). `AI_SUGGESTIONS_ENABLED` (default `true`; `false`, `0`, `no` or `off` turns the group suggestions off, see [AI group suggestions](#ai-group-suggestions)). In Docker it is set in `docker/docker.env`. `RATE_LIMIT_STORAGE_URI` (e.g. `redis://localhost:6379/0`; unset = each process counts in its own memory, which is fine for a single local `uvicorn`, see [Production deployment](#production-deployment)).
+Optional: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (browser notifications for task reminders, see [Task reminders](#task-reminders); push stays off while the keys are empty) and `REMINDER_WORKER_ENABLED` (default `true`; only read by the reminder worker). `AI_SUGGESTIONS_ENABLED` (default `true`; `false`, `0`, `no` or `off` turns the group suggestions off, see [AI group suggestions](#ai-group-suggestions)). In Docker it is set in `docker/docker.env`. `RATE_LIMIT_STORAGE_URI` (e.g. `redis://localhost:6379/0`; unset = each process counts in its own memory, which is fine for a single local `uvicorn`, see [Production deployment](#production-deployment)). `OAUTH_REDIRECT_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (sign-in with Google and GitHub, off while empty, see [Social login](#social-login-google-github)).
 
 > [!NOTE]
 > `ALLOWED_HOSTS` and `CORS_ORIGINS` are required — the backend refuses to start without them (see `backend/main.py`). `SECRET_KEY` must be at least 32 characters and not a known placeholder (see `backend/services/auth_service.py`).
@@ -264,6 +264,28 @@ Optional: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (browser n
 ### Docker (Alternative Setup)
 
 If you prefer using Docker, the entire application can be run in containers — see [Quick Start](#-quick-start).
+
+### Social login (Google, GitHub)
+
+The backend can sign users in with Google and GitHub, next to email and password. The app has no buttons for it yet; with the keys set the flow starts at `<API URL>/auth/google/login` or `<API URL>/auth/github/login`.
+
+> [!WARNING]
+> **Do not set these keys in production before the release that adds the sign-in buttons.** Until then an account created without a password can be deleted only after setting one through "Forgot password" (deleting asks for it), and a connected provider cannot be disconnected.
+
+A provider is on only when all three of its settings are set; with none, nothing changes:
+
+| Variable                                   | Value                                                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `OAUTH_REDIRECT_BASE_URL`                  | Public URL of the API, shared by both providers (dev: `http://localhost:8000`; production: the site origin) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client                                                                                         |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth App                                                                                            |
+
+Put them in `docker/docker.env` (and, once the release with the sign-in buttons is out, `docker/docker.prod.env` on the server), then recreate the containers (`make dev` / `make prod`). Use separate OAuth clients for development and production, and never commit the values.
+
+- **Google** ([Google Cloud console](https://console.cloud.google.com/)): an OAuth client of type web application, external audience published to production, scopes `openid email profile`, redirect URI `<OAUTH_REDIRECT_BASE_URL>/auth/google/callback`.
+- **GitHub** (Settings → Developer settings → OAuth Apps; an OAuth App, not a GitHub App): callback URL `<OAUTH_REDIRECT_BASE_URL>/auth/github/callback`. The app asks for `read:user user:email`.
+
+The frontend the browser is sent back to is `FRONTEND_URL`. Only the identity is requested and provider tokens are not stored. `GOOGLE_DISCOVERY_URL`, `GITHUB_AUTHORIZE_URL`, `GITHUB_TOKEN_URL` and `GITHUB_API_URL` replace the providers' endpoints (for a fake provider in tests); leave them unset otherwise. The compose files don't pass them to the containers.
 
 ### AI group suggestions
 
@@ -366,18 +388,19 @@ After running the backend with `DEBUG=True`, API documentation is available at:
 
 ### Available endpoints
 
-| Prefix    | Description                                                                                                             |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `/`       | Application status                                                                                                      |
-| `/health` | Health check (process only)                                                                                             |
-| `/auth`   | Registration, login, token refresh, email verification, password reset; `/auth/health` also checks the database         |
-| `/users`  | Current user's avatar, language preference, time zone (`PUT /users/me/timezone`), email reminders (`PUT /users/me/email-reminders`), account deletion and first-sign-in onboarding (`POST /users/me/onboarding`) |
-| `/todos`  | Tasks CRUD, reordering and group suggestions (`POST /todos/suggest-group`)                                              |
-| `/groups` | Task groups CRUD and the starter group catalogue (`GET /groups/catalog`)                                                |
-| `/push`   | Browser notifications: `GET /push/config`, `POST` / `DELETE /push/subscriptions`                                        |
+| Prefix    | Description                                                                                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`       | Application status                                                                                                                                                                                                                                     |
+| `/health` | Health check (process only)                                                                                                                                                                                                                            |
+| `/auth`   | Registration, login, token refresh, email verification, password reset, sign-in with Google and GitHub (`GET /auth/providers`, `GET /auth/{provider}/login` and `/callback`, `POST /auth/{provider}/connect`); `/auth/health` also checks the database |
+| `/users`  | Current user's avatar, language preference, time zone (`PUT /users/me/timezone`), email reminders (`PUT /users/me/email-reminders`), account deletion and first-sign-in onboarding (`POST /users/me/onboarding`)                                       |
+| `/todos`  | Tasks CRUD, reordering and group suggestions (`POST /todos/suggest-group`)                                                                                                                                                                             |
+| `/groups` | Task groups CRUD and the starter group catalogue (`GET /groups/catalog`)                                                                                                                                                                               |
+| `/push`   | Browser notifications: `GET /push/config`, `POST` / `DELETE /push/subscriptions`                                                                                                                                                                       |
 
 All `/todos`, `/groups`, `/users` and `/push` endpoints require an authenticated user with a verified email. The full, up-to-date list is in Swagger UI.
 
+- `GET /auth/providers` lists the configured providers. `GET /auth/{provider}/login?returnUrl=&lang=` and the provider's `GET /auth/{provider}/callback` are browser navigations (10 requests per minute per client each, not in Swagger UI) that redirect to `FRONTEND_URL`; a failure redirects with `?error=<code>`. `POST /auth/{provider}/connect` (verified user) returns the `authorizationUrl` that connects the provider to the signed-in account, in the same browser only. A provider that is not configured answers `404` with `AUTH_OAUTH_PROVIDER_UNAVAILABLE`. See [Social login](#social-login-google-github).
 - `GET /groups/catalog` returns the starter groups (localised names) the user can pick from.
 - `POST /users/me/onboarding` takes `groupKeys` (catalogue keys), creates those groups and marks the account as onboarded (`onboardingCompleted` in `UserResponse`). A repeat call answers `409`. The frontend sends users who have not finished it to `/welcome`.
 - `/todos` accept `reminderOffsetMinutes` (minutes before the due moment: 0, 15, 60 or 1440 for a task with a time; 0 or 1440 for a date without a time, which fires at 9:00 in the user's time zone; `null` = no reminder) and return the read-only `remindAt` (UTC). A reminder needs a due date (`REMINDER_WITHOUT_DATE`), and the offset must be one of the allowed values (`REMINDER_INVALID_OFFSET`).
@@ -391,7 +414,7 @@ All `/todos`, `/groups`, `/users` and `/push` endpoints require an authenticated
 
 ### Backend - Tests (Pytest)
 
-The application has a comprehensive suite of tests (currently **328**), including API tests for Todo, Auth, Groups and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
+The application has a comprehensive suite of tests (currently **606**), including API tests for Todo, Auth, Groups and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
 
 ```bash
 # In Docker (dev stack running)
@@ -455,7 +478,7 @@ make e2e-down                   # stop it and drop its data
 | Job        | What it checks                                                                                                                                                                                                                           |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `backend`  | `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database (the migrations must build the schema the models describe) and the full `pytest` suite (with the coverage gate) against PostgreSQL 15 |
-| `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier), `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date) and `npm run build` (SSR + prerender)                                                                                                                                        |
+| `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier), `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date) and `npm run build` (SSR + prerender)                                                             |
 | `e2e`      | Builds the production Docker images, starts `docker/docker-compose.e2e.yml` and runs the Playwright tests                                                                                                                                |
 
 To reproduce the backend job locally, format and lint with `ruff format` / `ruff check` in `backend/` (configured in `backend/ruff.toml`; use the version pinned in `requirements-dev.txt`; the pre-commit hook already does this for staged files) and run `make test-backend`. For the frontend job, run `npm run lint`, `npm run format:check` and `npm run check-releases` in `frontend/` (`npx prettier --write .` fixes formatting). For the e2e job, run `make test-e2e`; when it fails in CI, the HTML report (with traces and screenshots) is attached to the run as the `playwright-report` artifact.
@@ -689,6 +712,7 @@ Set these in `docker/docker.prod.env` (same variables as `docker/docker.env.exam
 - `USE_MAILHOG=false` (also the default) and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` — a real SMTP server for verification, password-reset and task reminder emails.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`, a `mailto:` address) — enable browser push notifications for task reminders; leave them empty to switch push off. Generate a pair once with `docker exec todo-backend python -m scripts.generate_vapid_keys` and keep it: a new pair invalidates every browser subscription.
 - `REMINDER_WORKER_ENABLED` (default `true`) — set to `false` to make the `reminder-worker` service idle without sending reminders.
+- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. **Leave them empty until the release that adds the sign-in buttons**: before it, an account created without a password can be deleted only after setting one through "Forgot password", and a connected provider cannot be disconnected (see [Social login](#social-login-google-github)). Empty keeps the feature off.
 
 **Rate limiting is shared through Redis.** Every limiter is built by `create_limiter()` in `backend/config/rate_limit.py`, which keeps the counters in `RATE_LIMIT_STORAGE_URI` — in Docker the `redis` service (`redis://redis:6379/0`, the compose default). Both Uvicorn workers therefore count against the same limits (5 logins a minute means 5, not up to 10), and backend restarts and deploys keep them. Redis stores nothing else and runs without persistence, so restarting the `redis` container only resets the limits. If Redis is unreachable, slowapi falls back to per-worker in-memory counters (the old, roughly doubled limits) and switches back once Redis answers again; requests keep working. Without `RATE_LIMIT_STORAGE_URI` (running `uvicorn` outside Docker) each process counts in its own memory.
 
@@ -870,12 +894,12 @@ docker-compose -f docker/docker-compose.yml --env-file docker/docker.env exec ba
 todo-app/
 ├── backend/                 # Python FastAPI backend
 │   ├── AGENTS.md            # Backend rules for contributors and AI agents
-│   ├── config/              # database, auth, api_messages, password validation, rate_limit
+│   ├── config/              # database, auth, api_messages, password validation, rate_limit, oauth (social login settings)
 │   ├── i18n/                # en.json, pl.json - email texts
 │   ├── templates/email/     # Jinja2 email templates (layout, shared blocks, one .html + .txt per email)
-│   ├── models/              # SQLAlchemy models (user, todo, group, refresh_token, push_subscription) + Pydantic schemas
-│   ├── routes/              # API routes (auth, users, todos, groups, push)
-│   ├── services/            # Business logic (auth, email, embedder + suggestion_service for group suggestions, push + reminders + reminder_worker for task reminders)
+│   ├── models/              # SQLAlchemy models (user, todo, group, refresh_token, push_subscription, oauth_account) + Pydantic schemas
+│   ├── routes/              # API routes (auth, oauth, users, todos, groups, push)
+│   ├── services/            # Business logic (auth, email, embedder + suggestion_service for group suggestions, push + reminders + reminder_worker for task reminders, oauth_providers + oauth_identity + account_proof for social login, avatar_service)
 │   ├── migrations/          # Alembic migrations
 │   ├── openapi/             # export_openapi.py + the exported openapi.json (input of `npm run generate-api`)
 │   ├── scripts/             # seed.py - sample data for development; eval_suggestions.py - evaluates the group suggestion thresholds; generate_vapid_keys.py - VAPID key pair for browser notifications

@@ -8,6 +8,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from slowapi.util import get_remote_address
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -19,20 +20,22 @@ from config.rate_limit import create_limiter
 from models.schemas import (
     PasswordReset,
     PasswordResetRequest,
+    PasswordResetResponse,
     Token,
     UserCreate,
     UserResponse,
 )
 from models.user import User
+from services.account_proof import mark_email_proven, prove_email
 from services.auth_service import (
     authenticate_user,
-    create_access_token,
+    end_issued_access_tokens,
     hash_one_time_token,
     hash_password,
-    issue_refresh_token,
     revoke_all_refresh_tokens_for_user,
     revoke_refresh_token,
     rotate_refresh_token,
+    start_password_session,
 )
 from services.email_service import (
     send_finish_sign_up_email,
@@ -102,14 +105,13 @@ def _send_finish_sign_up_link(db: Session, user: User) -> None:
         logger.exception("Error sending finish sign-up email")
 
 
-def _create_access_token(user: User) -> str:
-    """Create a JWT access token for the given user."""
-    return create_access_token(data={"sub": user.id, "email": user.email})
-
-
-def _issue_refresh_token(db: Session, user: User) -> str:
-    """Issue a new server-side refresh token for the given user."""
-    return issue_refresh_token(db, user.id)
+def _invalid_credentials() -> HTTPException:
+    """The answer to a sign-in with a wrong email or password."""
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=api_error(ApiMessages.AUTH_INVALID_CREDENTIALS),
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
 def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
@@ -277,11 +279,7 @@ async def login(
     user = authenticate_user(db, email, password)
 
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=api_error(ApiMessages.AUTH_INVALID_CREDENTIALS),
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise _invalid_credentials()
 
     if not user.is_active:
         raise HTTPException(
@@ -295,9 +293,17 @@ async def login(
             detail=api_error(ApiMessages.AUTH_EMAIL_NOT_VERIFIED),
         )
 
-    _set_refresh_cookie(response, _issue_refresh_token(db, user))
+    # Off the event loop: it may have to wait for a reset of this account
+    tokens = await run_in_threadpool(
+        start_password_session, db, user.id, user.hashed_password
+    )
+    if tokens is None:
+        raise _invalid_credentials()
+
+    refresh_token, access_token = tokens
+    _set_refresh_cookie(response, refresh_token)
     return Token(
-        access_token=_create_access_token(user),
+        access_token=access_token,
         message=ApiMessages.AUTH_LOGIN_SUCCESS.value,
     )
 
@@ -348,10 +354,10 @@ def refresh_access_token(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    new_raw_token, user = result
+    new_raw_token, access_token = result
 
     _set_refresh_cookie(response, new_raw_token)
-    return Token(access_token=_create_access_token(user))
+    return Token(access_token=access_token)
 
 
 @router.get("/health")
@@ -433,9 +439,12 @@ def forgot_password(
 @limiter.limit("5/hour")
 def reset_password(
     request: Request, reset_data: PasswordReset, db: Session = Depends(get_db)
-):
+) -> PasswordResetResponse:
     """
     Reset password with token.
+
+    On an account whose email was not proven yet this is the first proof, so
+    the sign-in methods added before it are removed.
 
     Args:
         request: FastAPI request object (for rate limiting).
@@ -443,20 +452,25 @@ def reset_password(
         db: Database session.
 
     Returns:
-        dict: Success message.
+        PasswordResetResponse: Success message and disconnected providers.
 
     Raises:
         HTTPException: If token is invalid or expired.
     """
     token_hash = hash_one_time_token(reset_data.token)
+    # Hashed up front: bcrypt is slow, and logins and refreshes of this account
+    # wait while the row below is locked.
+    new_password_hash = hash_password(reset_data.new_password)
 
-    # Find user with valid reset token
+    # Find user with valid reset token. The row stays locked until the commit,
+    # so no login or refresh can start a session this reset would miss.
     user = (
         db.query(User)
         .filter(
             User.password_reset_token == token_hash,
             User.password_reset_expires_at > datetime.now(UTC),
         )
+        .with_for_update()
         .first()
     )
 
@@ -467,7 +481,8 @@ def reset_password(
         )
 
     # Update password and clear reset token
-    user.hashed_password = hash_password(reset_data.new_password)
+    user.hashed_password = new_password_hash
+    removed_providers = prove_email(db, user, keep_password=True)
     user.password_reset_token = None
     user.password_reset_expires_at = None
     # The reset link reached the mailbox, which proves the address too.
@@ -475,13 +490,18 @@ def reset_password(
     user.is_verified = True
     user.email_verification_token = None
     user.email_verification_expires_at = None
-    db.commit()
+    end_issued_access_tokens(user)
 
     # Invalidate any existing sessions - a password reset should log out
     # every device, including whoever might have compromised the account.
+    # This is the only commit: the new password, the proof and the logout
+    # take effect together or not at all.
     revoke_all_refresh_tokens_for_user(db, user.id)
 
-    return api_success(ApiMessages.AUTH_PASSWORD_RESET_SUCCESS)
+    return PasswordResetResponse(
+        message=ApiMessages.AUTH_PASSWORD_RESET_SUCCESS.value,
+        removed_providers=removed_providers,
+    )
 
 
 @router.get("/verify-email/{token}", response_model=dict)
@@ -509,6 +529,8 @@ def verify_email(token: str, db: Session = Depends(get_db)):
     user.is_verified = True
     user.email_verification_token = None
     user.email_verification_expires_at = None
+    # Not prove_email: this link keeps the password the account signed up with
+    mark_email_proven(user)
     db.commit()
 
     return api_success(ApiMessages.AUTH_EMAIL_VERIFIED_SUCCESS)
@@ -569,7 +591,8 @@ def logout(
 
     Revokes the current refresh token server-side (not just clearing the
     cookie, so a copied/stolen cookie can't keep refreshing access tokens
-    after logout) and clears the HttpOnly cookie. The client is responsible
+    after logout) and clears the HttpOnly cookie. A provider connection that
+    was started but not finished is dropped too. The client is responsible
     for discarding the in-memory access token.
 
     Args:
@@ -586,4 +609,6 @@ def logout(
         revoke_refresh_token(db, raw_refresh_token)
 
     _clear_refresh_cookie(response)
+    # The OAuth flow cookie: a pending connection must not complete after this
+    request.session.clear()
     return api_success(ApiMessages.AUTH_LOGOUT_SUCCESS)

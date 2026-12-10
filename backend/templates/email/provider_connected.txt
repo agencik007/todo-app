@@ -1,0 +1,14 @@
+{% extends "base.txt" %}
+{% block content -%}
+{{ t.greeting }}
+
+{{ t.message }}
+{% if removed %}
+
+{{ t.removed_text }}
+{% endif %}
+
+{{ t.button_text }}: {{ action_url }}
+
+{{ t.ignore_text }}
+{%- endblock %}

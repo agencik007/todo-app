@@ -22,16 +22,20 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from sqlalchemy import Connection, text
 from sqlalchemy import inspect as sa_inspect
+from starlette.middleware.sessions import SessionMiddleware
 
 from config.database import Base, engine
 from config.rate_limit import create_limiter
 from routes import (
     auth_router,
     groups_router,
+    oauth_router,
     push_router,
     todo_router,
     users_router,
 )
+from routes.auth import SECURE_COOKIES
+from services.auth_service import SECRET_KEY
 from services.embedder import warm_up_embedder
 from services.suggestion_service import catalog_space
 
@@ -222,6 +226,19 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
+# Temporary OAuth state for social login (state, nonce, return path) in its own
+# short-lived signed cookie, separate from the refresh cookie. Lax, not Strict:
+# a Strict cookie is not sent on the provider's redirect back.
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SECRET_KEY,
+    session_cookie="oauth_state",
+    max_age=600,
+    path="/auth",
+    same_site="lax",
+    https_only=SECURE_COOKIES,
+)
+
 # Trusted Host Middleware
 app.add_middleware(
     TrustedHostMiddleware,
@@ -243,6 +260,7 @@ app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 # Include routers
 app.include_router(auth_router)
+app.include_router(oauth_router)
 app.include_router(todo_router)
 app.include_router(users_router)
 app.include_router(groups_router)

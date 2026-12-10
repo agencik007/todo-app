@@ -1,6 +1,7 @@
 # Set testing environment variable BEFORE any imports
 # This disables rate limiting (config/rate_limit.py)
 import os
+from datetime import UTC, datetime
 from urllib.parse import urlparse, urlunparse
 
 os.environ["TESTING"] = "1"
@@ -11,7 +12,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from config.database import Base, get_db
+from config.oauth import OAuthProvider
 from models.group import Group
+from models.oauth_account import OAuthAccount
 from models.todo import Todo
 from models.user import User
 from services.auth_service import hash_password
@@ -21,6 +24,7 @@ from services.embedder import (
     install_embedder,
     reset_embedder,
 )
+from services.oauth_providers import reset_clients
 from tests.fakes import FakeEmbedder
 
 
@@ -145,6 +149,38 @@ def fake_embedder():
     app.dependency_overrides.pop(get_loaded_embedder, None)
 
 
+OAUTH_ENV_VARS = (
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GITHUB_CLIENT_ID",
+    "GITHUB_CLIENT_SECRET",
+    "OAUTH_REDIRECT_BASE_URL",
+    "GOOGLE_DISCOVERY_URL",
+    "GITHUB_AUTHORIZE_URL",
+    "GITHUB_TOKEN_URL",
+    "GITHUB_API_URL",
+)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def no_oauth_env(monkeypatch):
+    """Start every test with social login unconfigured.
+
+    The test process runs in the dev container, which gets docker/docker.env:
+    real provider keys there must not change test results.
+    """
+    for var in OAUTH_ENV_VARS:
+        monkeypatch.delenv(var, raising=False)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def fresh_oauth_clients():
+    """Build provider clients anew: they are cached with the settings they read."""
+    reset_clients()
+    yield
+    reset_clients()
+
+
 @pytest.fixture(scope="function")
 def test_db():
     """
@@ -217,6 +253,7 @@ def test_user(test_db):
         hashed_password=hash_password("testpassword123"),
         is_active=True,
         is_verified=True,
+        email_proven_at=datetime.now(UTC),
     )
     test_db.add(user)
     test_db.commit()
@@ -339,6 +376,50 @@ def second_user(test_db):
         hashed_password=hash_password("testpassword123"),
         is_active=True,
         is_verified=True,
+        email_proven_at=datetime.now(UTC),
+    )
+    test_db.add(user)
+    test_db.commit()
+    test_db.refresh(user)
+    return user
+
+
+@pytest.fixture(scope="function")
+def passwordless_user(test_db):
+    """A verified account with a proven email and no password."""
+    user = User(
+        email="passwordless@example.com",
+        hashed_password=None,
+        is_active=True,
+        is_verified=True,
+        email_proven_at=datetime.now(UTC),
+    )
+    test_db.add(user)
+    test_db.commit()
+    test_db.refresh(user)
+    return user
+
+
+@pytest.fixture(scope="function")
+def unproven_user(test_db):
+    """
+    A verified account whose mailbox was never proven to this app.
+
+    Made through GitHub: no password and one linked identity.
+    """
+    user = User(
+        email="unproven@example.com",
+        hashed_password=None,
+        is_active=True,
+        is_verified=True,
+        email_proven_at=None,
+        oauth_accounts=[
+            OAuthAccount(
+                provider=OAuthProvider.GITHUB,
+                subject="12345",
+                email="unproven@example.com",
+            )
+        ],
     )
     test_db.add(user)
     test_db.commit()
