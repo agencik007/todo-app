@@ -8,6 +8,11 @@
 
 @include settings-rows.rows;
 
+// A long address wraps inside its column instead of pushing into the button.
+.setting-hint {
+  overflow-wrap: anywhere;
+}
+
 // First child of the host, so the shared sibling rule skips it; it always
 // follows another section.
 .settings-section {

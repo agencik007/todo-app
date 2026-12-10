@@ -1,8 +1,10 @@
 import { HttpContext } from '@angular/common/http';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -49,6 +51,7 @@ export class ConnectedAccountsComponent {
   // 1. Injects (readonly #private)
   readonly #authStore = inject(AuthStore);
   readonly #confirmationService = inject(ConfirmationService);
+  readonly #destroyRef = inject(DestroyRef);
   readonly #oauth = inject(OAuthService);
   readonly #translate = inject(TranslateService);
   readonly #users = inject(UsersService);
@@ -96,6 +99,19 @@ export class ConnectedAccountsComponent {
       if (this.canWrite()) {
         untracked(() => void this.#load());
       }
+    });
+
+    // A successful connect leaves the section locked while the page navigates
+    // to the provider; coming back from the back-forward cache restores it as
+    // it was, so unlock it then.
+    afterNextRender(() => {
+      const onPageShow = (event: PageTransitionEvent): void => {
+        if (event.persisted) this.busy.set(false);
+      };
+      window.addEventListener('pageshow', onPageShow);
+      this.#destroyRef.onDestroy(() =>
+        window.removeEventListener('pageshow', onPageShow),
+      );
     });
   }
 
