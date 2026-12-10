@@ -610,20 +610,24 @@
   },
   "PRIVACY": {
     "TITLE": "Polityka prywatności",
-    "UPDATED": "Ostatnia aktualizacja: 5 listopada 2026",
+    "UPDATED": "Ostatnia aktualizacja: 10 grudnia 2026",
     "BACK": "Wróć",
     "SECTIONS": [
       {
         "TITLE": "Jakie dane zbieramy",
-        "BODY": "Przy zakładaniu konta zapisujemy Twój adres e-mail i bezpiecznie zahaszowane hasło (nigdy samo hasło). Przechowujemy też treści, które tworzysz: zadania, grupy, język interfejsu oraz – jeśli go dodasz – avatar."
+        "BODY": "Przy zakładaniu konta zapisujemy Twój adres e-mail i bezpiecznie zahaszowane hasło (nigdy samo hasło). Przechowujemy też treści, które tworzysz: zadania, grupy, język interfejsu oraz – jeśli go dodasz – avatar. Jeśli logujesz się przez Google lub GitHub, Twoje konto nie ma hasła; to, co wtedy zapisujemy, opisuje sekcja „Logowanie przez Google lub GitHub”."
       },
       {
         "TITLE": "W jakim celu",
-        "BODY": "Dane służą wyłącznie do działania aplikacji: logowania, synchronizacji zadań między urządzeniami i wysyłki wiadomości dotyczących konta (weryfikacja adresu, reset hasła) oraz przypomnień o zadaniach, o które prosisz (powiadomienia w przeglądarce i, jeśli je włączysz, e-maile z przypomnieniami). Nie sprzedajemy danych, nie wyświetlamy reklam i nie profilujemy użytkowników. Treść Twoich zadań jest analizowana na własnym serwerze aplikacji, aby podpowiedzieć grupę dla nowego zadania; nie trafia do podmiotów trzecich. Jedyny wyjątek to przypomnienia e-mailem, jeśli je włączysz: taka wiadomość zawiera tytuł zadania i trafia przez naszą usługę wysyłki e-maili (w wersji produkcyjnej Brevo) do dostawcy Twojej poczty."
+        "BODY": "Dane służą wyłącznie do działania aplikacji: logowania, synchronizacji zadań między urządzeniami i wysyłki wiadomości dotyczących konta (weryfikacja adresu, reset hasła, ustawienie hasła, potwierdzenie usunięcia konta i powiadomienie o połączeniu konta Google lub GitHub) oraz przypomnień o zadaniach, o które prosisz (powiadomienia w przeglądarce i, jeśli je włączysz, e-maile z przypomnieniami). Nie sprzedajemy danych, nie wyświetlamy reklam i nie profilujemy użytkowników. Treść Twoich zadań jest analizowana na własnym serwerze aplikacji, aby podpowiedzieć grupę dla nowego zadania; nie trafia do podmiotów trzecich. Jedyny wyjątek to przypomnienia e-mailem, jeśli je włączysz: taka wiadomość zawiera tytuł zadania i trafia przez naszą usługę wysyłki e-maili (w wersji produkcyjnej Brevo) do dostawcy Twojej poczty."
+      },
+      {
+        "TITLE": "Logowanie przez Google lub GitHub",
+        "BODY": "Logowanie przez Google lub GitHub jest opcjonalne: zawsze możesz użyć adresu e-mail i hasła. Logujesz się na stronie samego dostawcy, według jego polityki prywatności, a dostawca dowiaduje się, że logujesz się do tej aplikacji. Od Google aplikacja odczytuje identyfikator Twojego konta, adres e-mail wraz ze stanem jego weryfikacji oraz adres zdjęcia profilowego. Od GitHuba odczytuje numeryczny identyfikator użytkownika, Twój główny zweryfikowany adres e-mail oraz adres zdjęcia profilowego. Nie odczytuje Twojego imienia ani pozostałych danych profilu, a o dostęp prosi tylko do odczytu: nie może niczego zmienić na Twoim koncie Google ani GitHub. Jeśli logujesz się w ten sposób, a konta z tym adresem e-mail jeszcze nie ma, powstaje konto z tym adresem; nie ma ono hasła. Dla każdego połączonego konta zapisujemy dostawcę, Twój identyfikator u dostawcy, adres e-mail zgłoszony przez dostawcę (aktualizowany przy każdym logowaniu) oraz datę połączenia. Tokeny dostępu dostawcy służą tylko podczas logowania i nigdy nie są zapisywane. Jeśli Twoje konto nie ma jeszcze avatara, zdjęcie jest raz pobierane z serwera obrazów dostawcy i zapisywane jako Twój avatar, jak dodany przez Ciebie; jego pierwotny adres nie jest zapisywany, a avatar możesz w każdej chwili zmienić lub usunąć. Połączenie dostawcy powoduje wysłanie powiadomienia na adres e-mail Twojego konta. Dostawcę możesz w każdej chwili rozłączyć w Ustawieniach → Połączone konta (do zalogowania konto potrzebuje hasła lub innego połączonego konta); usuwa to wszystko, co o nim zapisaliśmy. Aby dodatkowo cofnąć aplikacji dostęp, usuń ją w ustawieniach konta Google lub GitHub."
       },
       {
         "TITLE": "Ciasteczka i pamięć lokalna",
-        "BODY": "Używamy jednego niezbędnego ciasteczka HttpOnly, które utrzymuje zalogowanie. Na urządzeniu zapisywane są też ustawienia interfejsu (motyw, kolory, tło, język), kopia avatara oraz — żeby aplikacja mogła je pokazać bez połączenia — kopia Twoich zadań, grup i profilu, a także zmiany w zadaniach wprowadzone offline, dopóki nie zostaną wysłane. Pliki aplikacji też są zapisywane, dzięki czemu uruchamia się offline. Kopia Twoich danych jest usuwana z urządzenia po wylogowaniu lub usunięciu konta; gdy sesja wygaśnie, niewysłane zmiany w zadaniach zostają do ponownego zalogowania, a są usuwane, jeśli na urządzeniu zaloguje się inne konto. Nie używamy ciasteczek śledzących ani reklamowych."
+        "BODY": "Używamy jednego niezbędnego ciasteczka HttpOnly, które utrzymuje zalogowanie. Gdy logujesz się lub łączysz konto Google albo GitHub, na czas tego kroku ustawiane jest drugie niezbędne ciasteczko: jest podpisane, HttpOnly, wysyłane tylko pod adresy logowania aplikacji, zawiera losową wartość kontrolną, stronę, na którą wrócisz, i język interfejsu (a przy łączeniu konta także informację, które konto o to poprosiło), a usuwane jest po powrocie od dostawcy lub najpóźniej po 10 minutach. Na urządzeniu zapisywane są też ustawienia interfejsu (motyw, kolory, tło, język), kopia avatara oraz — żeby aplikacja mogła je pokazać bez połączenia — kopia Twoich zadań, grup i profilu, a także zmiany w zadaniach wprowadzone offline, dopóki nie zostaną wysłane. Pliki aplikacji też są zapisywane, dzięki czemu uruchamia się offline. Kopia Twoich danych jest usuwana z urządzenia po wylogowaniu lub usunięciu konta; gdy sesja wygaśnie, niewysłane zmiany w zadaniach zostają do ponownego zalogowania, a są usuwane, jeśli na urządzeniu zaloguje się inne konto. Nie używamy ciasteczek śledzących ani reklamowych."
       },
       {
         "TITLE": "Lokalizacja i pogoda",
@@ -635,7 +639,7 @@
       },
       {
         "TITLE": "Przechowywanie i usuwanie",
-        "BODY": "Dane przechowujemy tak długo, jak istnieje Twoje konto. W każdej chwili możesz usunąć konto z menu konta (Usuń konto) – natychmiast i trwale usuwa to konto, zadania, grupy i avatar."
+        "BODY": "Dane przechowujemy tak długo, jak istnieje Twoje konto. W każdej chwili możesz usunąć konto z menu konta (Usuń konto), potwierdzając hasłem albo, jeśli konto nie ma hasła, linkiem wysłanym e-mailem, ważnym przez godzinę – natychmiast i trwale usuwa to konto, zadania, grupy, avatar i połączone konta Google oraz GitHub. Nic na Twoim koncie Google ani GitHub nie jest usuwane."
       },
       {
         "TITLE": "Twoje prawa",
