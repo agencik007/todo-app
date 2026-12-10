@@ -260,12 +260,16 @@ export class AuthStore {
    * After the server ended every session of an account from an emailed link
    * (a new password, a deletion): the refresh cookie of this browser either
    * still works (someone else is signed in here: left alone) or does not (it
-   * was that account's session, or there was none: the local state goes).
-   * An unreachable server decides nothing.
+   * was that account's session: the local state goes). Without a session
+   * here there is nothing to compare and nothing to clear, so no request is
+   * made. An unreachable server decides nothing.
    */
   async clearUserIfSessionEnded(options?: {
     keepPendingChanges?: boolean;
   }): Promise<void> {
+    if (!this.hasSession()) {
+      return;
+    }
     try {
       await firstValueFrom(this.authService.refreshToken());
     } catch (error) {
