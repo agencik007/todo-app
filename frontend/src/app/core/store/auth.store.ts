@@ -257,6 +257,25 @@ export class AuthStore {
   }
 
   /**
+   * After the server ended every session of an account from an emailed link
+   * (a new password, a deletion): the refresh cookie of this browser either
+   * still works (someone else is signed in here: left alone) or does not (it
+   * was that account's session, or there was none: the local state goes).
+   * An unreachable server decides nothing.
+   */
+  async clearUserIfSessionEnded(options?: {
+    keepPendingChanges?: boolean;
+  }): Promise<void> {
+    try {
+      await firstValueFrom(this.authService.refreshToken());
+    } catch (error) {
+      if (!isServerUnreachable(error)) {
+        this.clearUser(options);
+      }
+    }
+  }
+
+  /**
    * Performs a full logout:
    * 1. Removes this browser's push subscription (needs the access token; at
    *    most 3 seconds, never fails)

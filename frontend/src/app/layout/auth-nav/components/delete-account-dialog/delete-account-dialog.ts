@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   model,
   signal,
@@ -50,6 +51,13 @@ export class DeleteAccountDialogComponent {
   readonly data = signal<DeleteAccountData>({ password: '' });
   readonly deleteForm = form(this.data, deleteAccountSchema);
   readonly isSubmitting = signal(false);
+  /** An account without a password confirms by an emailed link instead. */
+  readonly hasPassword = computed(
+    () => this.#authStore.currentUser()?.hasPassword ?? true,
+  );
+  readonly canWrite = this.#authStore.canWrite;
+  readonly isSendingLink = signal(false);
+  readonly linkSent = signal(false);
 
   // 14. Event handlers (use 'on' prefix)
   onSubmit(event: Event): void {
@@ -69,7 +77,22 @@ export class DeleteAccountDialogComponent {
     });
   }
 
+  onSendLink(): void {
+    if (this.isSendingLink() || !this.canWrite()) return;
+
+    this.isSendingLink.set(true);
+    this.#authService.requestAccountDeletion().subscribe({
+      next: () => {
+        this.isSendingLink.set(false);
+        this.linkSent.set(true);
+      },
+      // The error toast comes from notificationInterceptor.
+      error: () => this.isSendingLink.set(false),
+    });
+  }
+
   onHide(): void {
+    this.linkSent.set(false);
     this.data.set({ password: '' });
     this.deleteForm().reset();
   }

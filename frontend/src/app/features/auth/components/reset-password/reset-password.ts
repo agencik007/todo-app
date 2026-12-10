@@ -21,6 +21,8 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { OAUTH_PROVIDER_NAMES } from '../../../../core/services/oauth.service';
+import { AuthStore } from '../../../../core/store/auth.store';
 import { extractApiMessageCode } from '../../../../core/utils/api-error.util';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { AuthService } from '../../services/auth.service';
@@ -55,6 +57,7 @@ const resetPasswordSchema = schema<ResetPasswordData>((p) => {
 })
 export class ResetPasswordComponent {
   private readonly authService = inject(AuthService);
+  private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly translate = inject(TranslateService);
@@ -71,6 +74,8 @@ export class ResetPasswordComponent {
   protected readonly success = signal(false);
   protected readonly isLoading = signal(false);
   protected readonly token = signal<string | null>(null);
+  /** Names of the providers the reset disconnected (an unproven email). */
+  protected readonly removedProviders = signal<string[]>([]);
 
   protected readonly passwordMismatch = computed(() => {
     const { password, confirmPassword } = this.resetPasswordData();
@@ -123,10 +128,24 @@ export class ResetPasswordComponent {
     };
 
     this.authService.resetPassword(resetData).subscribe({
-      next: () => {
+      next: async (response) => {
+        const removed = (response.removedProviders ?? []).map(
+          (provider) => OAUTH_PROVIDER_NAMES[provider],
+        );
+        // The reset ended every session of this account: if this browser was
+        // signed in as it, the local state goes (changes made offline stay
+        // for its next sign-in). Someone else's session is left alone.
+        await this.authStore.clearUserIfSessionEnded({
+          keepPendingChanges: true,
+        });
+        this.removedProviders.set(removed);
         this.success.set(true);
         this.isLoading.set(false);
-        setTimeout(() => this.router.navigate(['/login']), 2000);
+        // Providers were disconnected: the user reads that first and signs in
+        // with the button, no automatic redirect.
+        if (removed.length === 0) {
+          setTimeout(() => this.router.navigate(['/login']), 2000);
+        }
       },
       error: (err: unknown) => {
         const messageCode = extractApiMessageCode(err);

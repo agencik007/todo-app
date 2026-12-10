@@ -20,6 +20,25 @@
   }
 }
 
+.delete-account-hint {
+  margin: 0;
+  color: var(--p-text-muted-color);
+  font-size: var(--app-text-sm);
+}
+
+.delete-account-sent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  margin: 0;
+  color: var(--p-primary-color);
+  font-size: var(--app-text-sm);
+
+  i {
+    margin-top: 2px;
+  }
+}
+
 .delete-account-actions {
   display: flex;
   justify-content: flex-end;

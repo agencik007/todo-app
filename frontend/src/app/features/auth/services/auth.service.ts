@@ -5,6 +5,7 @@ import {
   UsersService as ApiUsersService,
   PasswordReset,
   PasswordResetRequest,
+  PasswordResetResponse,
   UserCreate as RegisterRequest,
   Token,
   UserResponse as User,
@@ -85,7 +86,7 @@ export class AuthService {
       .pipe(catchError(this.handleError));
   }
 
-  resetPassword(resetData: PasswordReset): Observable<{ message: string }> {
+  resetPassword(resetData: PasswordReset): Observable<PasswordResetResponse> {
     return this.apiAuthService
       .resetPasswordAuthResetPasswordPost(resetData)
       .pipe(catchError(this.handleError));
@@ -127,6 +128,20 @@ export class AuthService {
       }),
       catchError(this.handleError),
     );
+  }
+
+  /** Emails an account without a password a link to delete it (signed in). */
+  requestAccountDeletion(): Observable<{ message: string }> {
+    return this.apiUsersService
+      .requestAccountDeletionUsersMeDeletionRequestPost()
+      .pipe(catchError(this.handleError));
+  }
+
+  /** Deletes the account the emailed link belongs to; needs no session. */
+  confirmAccountDeletion(token: string): Observable<{ message: string }> {
+    return this.apiAuthService
+      .confirmAccountDeletionAuthConfirmAccountDeletionPost({ token })
+      .pipe(catchError(this.handleError));
   }
 
   logout(): Observable<unknown> {

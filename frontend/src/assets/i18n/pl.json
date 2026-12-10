@@ -28,7 +28,11 @@
       "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, grupy i avatar. Tej operacji nie można cofnąć.",
       "PASSWORD_LABEL": "Potwierdź hasłem",
       "CANCEL": "Anuluj",
-      "CONFIRM": "Usuń na zawsze"
+      "CONFIRM": "Usuń na zawsze",
+      "NO_PASSWORD": "Twoje konto nie ma hasła, więc potwierdzasz e-mailem. Dostaniesz link, a konto zostanie usunięte dopiero po jego otwarciu i potwierdzeniu.",
+      "SEND_LINK": "Wyślij link",
+      "SEND_LINK_AGAIN": "Wyślij ponownie",
+      "LINK_SENT": "Sprawdź skrzynkę e-mail: link jest ważny przez godzinę."
     },
     "PRIVACY": "Polityka prywatności"
   },
@@ -142,6 +146,7 @@
       "SUCCESS_TITLE": "Hasło zmienione!",
       "SUCCESS_MESSAGE": "Twoje hasło zostało pomyślnie zaktualizowane. Możesz się teraz zalogować przy użyciu nowego hasła.",
       "REDIRECTING": "Przekierowywanie do logowania…",
+      "PROVIDERS_REMOVED": "Odłączono od Twojego konta: {{providers}}. Dostawca nie potwierdził Twojego adresu e-mail, więc zaloguj się nowym hasłem.",
       "LOGIN_NOW": "Zaloguj się teraz",
       "NEW_PASSWORD_LABEL": "Nowe hasło",
       "NEW_PASSWORD_PLACEHOLDER": "Minimum 8 znaków",
@@ -161,6 +166,20 @@
         "MISMATCH": "Hasła nie są identyczne",
         "TOKEN_MISSING": "Brak prawidłowego tokenu resetującego hasło. Skorzystaj ponownie z linku w e-mailu.",
         "FAILED": "Token resetujący hasło jest nieprawidłowy lub wygasł."
+      }
+    },
+    "DELETE_ACCOUNT_CONFIRM": {
+      "TITLE": "Usuń konto",
+      "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, grupy i avatar. Tej operacji nie można cofnąć.",
+      "CONFIRM": "Usuń na zawsze",
+      "CANCEL": "Anuluj",
+      "DONE_TITLE": "Konto usunięte",
+      "DONE_MESSAGE": "Twoje konto i wszystkie jego dane zostały usunięte.",
+      "ERROR_TITLE": "Konto nie zostało usunięte",
+      "GO_TO_LOGIN": "Przejdź do logowania",
+      "GO_TO_APP": "Przejdź do swoich zadań",
+      "ERRORS": {
+        "FAILED": "Ten link jest nieprawidłowy lub wygasł."
       }
     },
     "VERIFY_EMAIL": {

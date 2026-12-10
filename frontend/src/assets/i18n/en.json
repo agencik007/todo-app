@@ -28,7 +28,11 @@
       "WARNING": "This permanently deletes your account, all your tasks, groups and your avatar. This cannot be undone.",
       "PASSWORD_LABEL": "Confirm with your password",
       "CANCEL": "Cancel",
-      "CONFIRM": "Delete permanently"
+      "CONFIRM": "Delete permanently",
+      "NO_PASSWORD": "Your account has no password, so you confirm by email. You will get a link, and the account is deleted only after you open it and confirm.",
+      "SEND_LINK": "Send link",
+      "SEND_LINK_AGAIN": "Send again",
+      "LINK_SENT": "Check your email: the link is valid for one hour."
     },
     "PRIVACY": "Privacy policy"
   },
@@ -142,6 +146,7 @@
       "SUCCESS_TITLE": "Password changed!",
       "SUCCESS_MESSAGE": "Your password has been successfully updated. You can now log in using the new password.",
       "REDIRECTING": "Redirecting to login…",
+      "PROVIDERS_REMOVED": "Disconnected from your account: {{providers}}. Your email address was not confirmed by a provider, so sign in with your new password.",
       "LOGIN_NOW": "Login now",
       "NEW_PASSWORD_LABEL": "New password",
       "NEW_PASSWORD_PLACEHOLDER": "Minimum 8 characters",
@@ -161,6 +166,20 @@
         "MISMATCH": "Passwords are not identical",
         "TOKEN_MISSING": "Missing valid password reset token. Please use the link in the E-mail again.",
         "FAILED": "Token is invalid or outdated"
+      }
+    },
+    "DELETE_ACCOUNT_CONFIRM": {
+      "TITLE": "Delete account",
+      "WARNING": "This permanently deletes your account, all your tasks, groups and your avatar. This cannot be undone.",
+      "CONFIRM": "Delete permanently",
+      "CANCEL": "Cancel",
+      "DONE_TITLE": "Account deleted",
+      "DONE_MESSAGE": "Your account and all its data have been deleted.",
+      "ERROR_TITLE": "Account not deleted",
+      "GO_TO_LOGIN": "Go to login",
+      "GO_TO_APP": "Go to your tasks",
+      "ERRORS": {
+        "FAILED": "This link is invalid or has expired."
       }
     },
     "VERIFY_EMAIL": {
