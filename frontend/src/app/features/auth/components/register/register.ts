@@ -27,6 +27,7 @@ import { extractApiMessageCode } from '../../../../core/utils/api-error.util';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { withPrerenderedInputValues } from '../../../../shared/utils/prerendered-input.util';
 import { AuthService } from '../../services/auth.service';
+import { ProviderButtonsComponent } from '../provider-buttons/provider-buttons';
 
 interface RegisterData {
   email: string;
@@ -56,6 +57,7 @@ const registerSchema = schema<RegisterData>((p) => {
     MessageModule,
     TranslatePipe,
     FormFieldComponent,
+    ProviderButtonsComponent,
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss',

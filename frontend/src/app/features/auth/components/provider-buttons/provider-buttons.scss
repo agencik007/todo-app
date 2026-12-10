@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.provider-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-3);
+  margin: var(--app-space-4) 0;
+  color: var(--p-text-muted-color);
+  font-size: var(--app-text-sm);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}
+
+.provider-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+
+// Touch target: the form's own buttons are shorter, these are the main way in for
+// many users.
+.provider-buttons ::ng-deep .p-button {
+  min-height: 44px;
+
+  // The theme's own ring on an outlined secondary button is a 1px grey line.
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.provider-icon {
+  display: block;
+}

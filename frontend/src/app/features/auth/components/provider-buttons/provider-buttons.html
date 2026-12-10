@@ -1,0 +1,39 @@
+@if (buttons().length > 0) {
+  <div
+    role="separator"
+    class="provider-divider"
+  >
+    <span>{{ 'AUTH.PROVIDERS.OR' | translate }}</span>
+  </div>
+
+  <div class="provider-buttons">
+    @for (button of buttons(); track button.provider) {
+      <p-button
+        type="button"
+        styleClass="w-full"
+        severity="secondary"
+        [outlined]="true"
+        [label]="'AUTH.PROVIDERS.CONTINUE_WITH' | translate: { provider: button.name }"
+        (onClick)="onSignIn(button.provider)"
+      >
+        <ng-template #icon>
+          @if (button.provider === 'google') {
+            <img
+              width="18"
+              src="/media/google-g.svg"
+              height="18"
+              class="provider-icon"
+              aria-hidden="true"
+              alt=""
+            />
+          } @else {
+            <i
+              class="pi pi-github"
+              aria-hidden="true"
+            ></i>
+          }
+        </ng-template>
+      </p-button>
+    }
+  </div>
+}

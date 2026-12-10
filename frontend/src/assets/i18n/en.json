@@ -198,6 +198,10 @@
         "SUMMARY": "Verification error",
         "NO_TOKEN": "Missing verification token"
       }
+    },
+    "PROVIDERS": {
+      "CONTINUE_WITH": "Continue with {{provider}}",
+      "OR": "or"
     }
   },
   "TODOS": {

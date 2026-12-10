@@ -198,6 +198,10 @@
         "SUMMARY": "Błąd weryfikacji",
         "NO_TOKEN": "Brak tokenu weryfikacji"
       }
+    },
+    "PROVIDERS": {
+      "CONTINUE_WITH": "Kontynuuj z {{provider}}",
+      "OR": "lub"
     }
   },
   "TODOS": {
