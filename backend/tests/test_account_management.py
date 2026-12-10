@@ -7,6 +7,7 @@ import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from starlette.requests import Request
 
 from config.oauth import OAuthProvider
 from models.oauth_account import OAuthAccount
@@ -744,3 +745,27 @@ class TestConfirmAccountDeletion:
 
     def test_requires_a_token(self, client):
         assert client.post(DELETION_PATH, json={}).status_code == 422
+
+
+# =============================================================================
+# Rate limiting
+# =============================================================================
+
+
+def test_email_sending_routes_are_limited_per_user(test_user, second_user):
+    # TESTING=1 switches limiting off, so check the key the limiter would use.
+    def key(user: User) -> str:
+        request = Request(
+            {
+                "type": "http",
+                "headers": [
+                    (name.lower().encode(), value.encode())
+                    for name, value in _bearer(user).items()
+                ],
+                "client": ("10.0.0.1", 1234),
+            }
+        )
+        return users_routes.limiter._key_func(request)
+
+    assert key(test_user) == f"user:{test_user.id}"
+    assert key(test_user) != key(second_user)

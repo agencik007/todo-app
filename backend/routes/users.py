@@ -19,7 +19,6 @@ from fastapi import (
     UploadFile,
     status,
 )
-from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages, api_error, api_success
@@ -46,6 +45,7 @@ from routes.auth import (
     _issue_password_reset_token,
 )
 from routes.groups import create_groups_for_user
+from routes.todo import suggestion_rate_limit_key
 from services import avatar_service
 from services.account_proof import linked_providers
 from services.auth_service import hash_one_time_token, lock_user, verify_password
@@ -57,7 +57,9 @@ from services.reminders import on_user_timezone_changed
 router = APIRouter(prefix="/users", tags=["users"])
 logger = logging.getLogger(__name__)
 
-limiter = create_limiter(get_remote_address)
+# Both limited routes send an email for the signed-in user: count per user, not
+# per IP, so a shared network neither shares nor multiplies the three requests.
+limiter = create_limiter(suggestion_rate_limit_key)
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 UPLOAD_CHUNK_SIZE = 64 * 1024
