@@ -33,7 +33,7 @@ Use `fastapi.HTTPException` with appropriate status codes from `fastapi.status`.
 
 ## Sessions
 
-- **Under `auth_service.lock_user`:** starting a session (`start_password_session`, `start_provider_session`), rotating one (`rotate_refresh_token`, including the revocation when a token is reused) deleting the account and disconnecting a provider (`disconnect_provider`). Never start a session with `issue_refresh_token`, which commits without the lock.
+- **Under `auth_service.lock_user`:** starting a session (`start_password_session`, `start_provider_session`), rotating one (`rotate_refresh_token`, including the revocation when a token is reused), deleting the account and disconnecting a provider (`disconnect_provider`). Never start a session with `issue_refresh_token`, which commits without the lock.
 - **Deletion by emailed link** (`POST /auth/confirm-account-deletion`) takes its own `FOR UPDATE` on the user row, in the query that finds the account by its deletion token, and clears the refresh cookie only when it belongs to the deleted account.
 - **Password reset** takes its own `FOR UPDATE` on the user row, in the query that finds the account by its reset token.
 - **First proof of the mailbox** (`prove_email`) ends every session (refresh and access tokens) under a `FOR UPDATE` on the user row that it takes itself.
