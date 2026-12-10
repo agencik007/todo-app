@@ -20,3 +20,9 @@
   align-items: center;
   gap: var(--app-space-2);
 }
+
+// The confirm dialog renders in the overlay; its empty host must not become a
+// flex item, because the gap would still apply around it.
+p-confirm-dialog {
+  position: absolute;
+}
