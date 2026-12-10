@@ -129,9 +129,7 @@ export class LoginComponent {
             await this.authStore.setUser(user);
             this.isLoading.set(false);
             this.loginAnimationService.trigger();
-            const returnUrl =
-              this.route.snapshot.queryParams['returnUrl'] || '/todos';
-            this.router.navigate([returnUrl]);
+            this.router.navigate([this.returnUrl ?? '/todos']);
           },
           error: () => {
             this.error.set(
