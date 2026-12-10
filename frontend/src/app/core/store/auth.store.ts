@@ -1,4 +1,4 @@
-import { HttpContext } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import {
   computed,
   effect,
@@ -262,7 +262,8 @@ export class AuthStore {
    * still works (someone else is signed in here: left alone) or does not (it
    * was that account's session: the local state goes). Without a session
    * here there is nothing to compare and nothing to clear, so no request is
-   * made. An unreachable server decides nothing.
+   * made. Only a 401 from the refresh means the session is gone; any other
+   * failure (unreachable server, 5xx) decides nothing and leaves it alone.
    */
   async clearUserIfSessionEnded(options?: {
     keepPendingChanges?: boolean;
@@ -273,7 +274,7 @@ export class AuthStore {
     try {
       await firstValueFrom(this.authService.refreshToken());
     } catch (error) {
-      if (!isServerUnreachable(error)) {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
         this.clearUser(options);
       }
     }
