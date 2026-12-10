@@ -145,7 +145,7 @@ frontend/src/app/
   layout/
 docs/            # design notes and implementation plans (pwa-plan.md = PWA roadmap)
 docker/          # Dockerfiles and docker-compose configurations (docker-compose.e2e.yml = e2e stack)
-e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/; AGENTS.md = e2e rules
+e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/, fake-oauth/ (fake GitHub for the social login specs); AGENTS.md = e2e rules
 .github/workflows/ # CI, CD and backup.yml (nightly age-encrypted DB dump as an artifact); .github/dependabot.yml = dependency update PRs
 .husky/          # Git hooks (Husky, installed by `npm install` in the root): pre-commit = lint-staged (Prettier + ESLint on staged frontend files, `ruff` on staged Python — these run on the host); post-checkout = rebuild/migrate the running dev stack after a branch switch
 CHANGELOG.md     # release notes in Polish, generated from releases.json — never edit by hand
