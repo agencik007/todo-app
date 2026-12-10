@@ -8,11 +8,12 @@ import {
 } from '@angular/core';
 import { FormField, form, required, schema } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { PasswordModule } from 'primeng/password';
 import { AuthStore } from '../../../../core/store/auth.store';
+import { extractApiMessageCode } from '../../../../core/utils/api-error.util';
 import { AuthService } from '../../../../features/auth/services/auth.service';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 
@@ -43,6 +44,7 @@ export class DeleteAccountDialogComponent {
   readonly #authService = inject(AuthService);
   readonly #authStore = inject(AuthStore);
   readonly #router = inject(Router);
+  readonly #translate = inject(TranslateService);
 
   // 3. Inputs / models
   readonly visible = model(false);
@@ -58,6 +60,7 @@ export class DeleteAccountDialogComponent {
   readonly canWrite = this.#authStore.canWrite;
   readonly isSendingLink = signal(false);
   readonly linkSent = signal(false);
+  readonly linkError = signal<string | null>(null);
 
   // 14. Event handlers (use 'on' prefix)
   onSubmit(event: Event): void {
@@ -81,18 +84,28 @@ export class DeleteAccountDialogComponent {
     if (this.isSendingLink() || !this.canWrite()) return;
 
     this.isSendingLink.set(true);
+    this.linkError.set(null);
+    // The request is silent: the dialog reports the result inline.
     this.#authService.requestAccountDeletion().subscribe({
       next: () => {
         this.isSendingLink.set(false);
         this.linkSent.set(true);
       },
-      // The error toast comes from notificationInterceptor.
-      error: () => this.isSendingLink.set(false),
+      error: (err: unknown) => {
+        const code = extractApiMessageCode(err);
+        this.isSendingLink.set(false);
+        this.linkError.set(
+          this.#translate.instant(
+            code ? `API_MESSAGES.${code}` : 'NAV.DELETE_ACCOUNT.LINK_ERROR',
+          ),
+        );
+      },
     });
   }
 
   onHide(): void {
     this.linkSent.set(false);
+    this.linkError.set(null);
     this.data.set({ password: '' });
     this.deleteForm().reset();
   }

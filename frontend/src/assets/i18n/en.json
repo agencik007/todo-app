@@ -32,7 +32,8 @@
       "NO_PASSWORD": "Your account has no password, so you confirm by email. You will get a link, and the account is deleted only after you open it and confirm.",
       "SEND_LINK": "Send link",
       "SEND_LINK_AGAIN": "Send again",
-      "LINK_SENT": "Check your email: the link is valid for one hour."
+      "LINK_SENT": "Check your email: the link is valid for one hour.",
+      "LINK_ERROR": "Could not send the link. Try again."
     },
     "PRIVACY": "Privacy policy"
   },
@@ -179,7 +180,8 @@
       "GO_TO_LOGIN": "Go to login",
       "GO_TO_APP": "Go to your tasks",
       "ERRORS": {
-        "FAILED": "This link is invalid or has expired."
+        "FAILED": "This link is invalid or has expired.",
+        "RETRY": "Could not reach the server. Try again."
       }
     },
     "VERIFY_EMAIL": {

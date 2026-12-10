@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,7 +55,7 @@ export class DeleteAccountConfirmComponent {
   onConfirm(): void {
     if (this.status() === 'pending') return;
     if (!this.#token) {
-      this.#fail(null);
+      this.#failForGood(null);
       return;
     }
 
@@ -68,13 +69,28 @@ export class DeleteAccountConfirmComponent {
         await this.#authStore.clearUserIfSessionEnded();
         this.status.set('done');
       },
-      // The error toast comes from notificationInterceptor.
-      error: (err: unknown) => this.#fail(extractApiMessageCode(err)),
+      // The request is silent: this page is the only place that reports it.
+      error: (err: unknown) => {
+        // Only a refused token is final. Anything else (no connection, a 5xx,
+        // a rate limit) leaves the link valid, so the button stays.
+        if (
+          err instanceof HttpErrorResponse &&
+          err.status === 400 &&
+          extractApiMessageCode(err) === 'USER_INVALID_DELETION_TOKEN'
+        ) {
+          this.#failForGood('USER_INVALID_DELETION_TOKEN');
+          return;
+        }
+        this.error.set(
+          this.#translate.instant('AUTH.DELETE_ACCOUNT_CONFIRM.ERRORS.RETRY'),
+        );
+        this.status.set('idle');
+      },
     });
   }
 
   // 12. Private methods (use # prefix)
-  #fail(messageCode: string | null): void {
+  #failForGood(messageCode: string | null): void {
     this.error.set(
       this.#translate.instant(
         messageCode

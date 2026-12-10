@@ -62,6 +62,15 @@
         <p class="m-0 text-secondary">
           {{ 'AUTH.DELETE_ACCOUNT_CONFIRM.WARNING' | translate }}
         </p>
+        @if (error()) {
+          <p-message
+            severity="error"
+            role="alert"
+            class="w-full"
+          >
+            {{ error() }}
+          </p-message>
+        }
         <p-button
           type="button"
           styleClass="w-full"

@@ -85,6 +85,19 @@
         </p>
       }
 
+      @if (linkError()) {
+        <p
+          role="alert"
+          class="delete-account-error"
+        >
+          <i
+            class="pi pi-times-circle"
+            aria-hidden="true"
+          ></i>
+          <span>{{ linkError() }}</span>
+        </p>
+      }
+
       <div class="delete-account-actions">
         <p-button
           type="button"

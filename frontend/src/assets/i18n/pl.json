@@ -32,7 +32,8 @@
       "NO_PASSWORD": "Twoje konto nie ma hasła, więc potwierdzasz e-mailem. Dostaniesz link, a konto zostanie usunięte dopiero po jego otwarciu i potwierdzeniu.",
       "SEND_LINK": "Wyślij link",
       "SEND_LINK_AGAIN": "Wyślij ponownie",
-      "LINK_SENT": "Sprawdź skrzynkę e-mail: link jest ważny przez godzinę."
+      "LINK_SENT": "Sprawdź skrzynkę e-mail: link jest ważny przez godzinę.",
+      "LINK_ERROR": "Nie udało się wysłać linku. Spróbuj ponownie."
     },
     "PRIVACY": "Polityka prywatności"
   },
@@ -179,7 +180,8 @@
       "GO_TO_LOGIN": "Przejdź do logowania",
       "GO_TO_APP": "Przejdź do swoich zadań",
       "ERRORS": {
-        "FAILED": "Ten link jest nieprawidłowy lub wygasł."
+        "FAILED": "Ten link jest nieprawidłowy lub wygasł.",
+        "RETRY": "Nie udało się połączyć z serwerem. Spróbuj ponownie."
       }
     },
     "VERIFY_EMAIL": {
