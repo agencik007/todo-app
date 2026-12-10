@@ -32,6 +32,17 @@ export class LoginPage {
     await this.page.getByLabel('Password', { exact: true }).fill(password);
     await this.page.getByRole('button', { name: 'Login', exact: true }).click();
   }
+
+  /** The "Continue with GitHub" button; it appears once the server reports the provider. */
+  continueWithGitHub(): Locator {
+    return this.page.getByRole('button', { name: 'Continue with GitHub' });
+  }
+
+  async clickContinueWithGitHub(): Promise<void> {
+    await expect(this.continueWithGitHub()).toBeVisible();
+    await waitForHydration(this.page);
+    await this.continueWithGitHub().click();
+  }
 }
 
 export class RegisterPage {
@@ -107,6 +118,11 @@ export class UserMenu {
     await expect(this.settingsDialog()).toBeHidden();
   }
 
+  /** The "Connected accounts" section of the settings dialog. */
+  connectedAccounts(): ConnectedAccounts {
+    return new ConnectedAccounts(this.settingsDialog());
+  }
+
   async logout(email: string): Promise<void> {
     await this.open(email);
     await this.page.getByRole('button', { name: 'Logout' }).click();
@@ -118,5 +134,25 @@ export class UserMenu {
     const dialog = this.page.getByRole('dialog', { name: 'Delete account' });
     await dialog.getByLabel('Confirm with your password').fill(password);
     await dialog.getByRole('button', { name: 'Delete permanently' }).click();
+  }
+}
+
+/** The "Connected accounts" section of the settings dialog (GitHub only in the e2e stack). */
+export class ConnectedAccounts {
+  readonly section: Locator;
+  readonly connectGitHub: Locator;
+  readonly disconnectGitHub: Locator;
+  readonly setPasswordByEmail: Locator;
+
+  constructor(dialog: Locator) {
+    this.section = dialog.getByRole('region', { name: 'Connected accounts' });
+    this.connectGitHub = this.section.getByRole('button', { name: 'Connect GitHub' });
+    this.disconnectGitHub = this.section.getByRole('button', { name: 'Disconnect GitHub' });
+    this.setPasswordByEmail = this.section.getByRole('button', { name: 'Set by email' });
+  }
+
+  /** A row of the section by its label (`GitHub`, `Password`). */
+  row(name: string): Locator {
+    return this.section.locator('.setting-row').filter({ hasText: name });
   }
 }

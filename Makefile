@@ -169,7 +169,7 @@ lint-frontend: ## Run frontend lint (there is no frontend test runner yet)
 
 # End-to-end tests. The stack runs in Docker; Playwright runs on the host (needs Node 22)
 # because the frontend calls the API at http://localhost:8000. Stop the dev stack first.
-e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8025)
+e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8025/9400)
 	$(COMPOSE_E2E) up --build --wait
 
 e2e-down: ## Stop the e2e stack and drop its data

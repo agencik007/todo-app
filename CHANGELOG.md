@@ -4,6 +4,19 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.3.0 — 10 grudnia 2026
+
+**Co nowego w Todo**
+
+- Na stronach logowania i rejestracji pojawiły się przyciski „Kontynuuj z Google” i „Kontynuuj z GitHub”. Pokazują się tylko te, które są włączone.
+- Jeśli konta z adresem e-mail od dostawcy jeszcze nie ma, powstaje nowe, bez hasła. Jeśli takie konto już istnieje, dostawca loguje do niego tylko wtedy, gdy sam obsługuje tę skrzynkę (adresy Gmail i Google Workspace); w pozostałych przypadkach zalogujesz się dotychczasowym sposobem i połączysz dostawcę w Ustawieniach.
+- Jeśli konto nie ma jeszcze avatara, zdjęcie profilowe z Google lub GitHuba jest pobierane i ustawiane jako avatar.
+- W Ustawieniach pojawiła się sekcja Połączone konta: połącz Google lub GitHub z kontem albo je rozłącz. Zawsze zostaje co najmniej jeden sposób logowania: hasło lub inne połączone konto.
+- Po połączeniu dostawcy dostajesz e-mail z powiadomieniem na adres konta.
+- Konto bez hasła możesz zabezpieczyć hasłem przez link wysłany e-mailem (także przez „Zapomniałeś hasła?”). Jeśli adres e-mail konta nie został jeszcze potwierdzony, ustawienie hasła rozłącza połączone konta.
+- Konto bez hasła usuniesz przez link z e-maila, ważny godzinę: konto zostaje usunięte dopiero po potwierdzeniu na stronie, na którą prowadzi link.
+- Polityka prywatności opisuje teraz logowanie przez Google i GitHub.
+
 ## 1.2.0 — 6 grudnia 2026
 
 **Co nowego w Todo**

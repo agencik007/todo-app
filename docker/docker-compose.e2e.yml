@@ -3,7 +3,8 @@
 # Run it as its own compose project (-p todo-e2e): throwaway database on tmpfs,
 # production images (SSR frontend), rate limiting off (TESTING=1). The frontend
 # calls the API at http://localhost:8000, so it publishes the same ports as the
-# dev stack - stop the dev stack (`make down`) first.
+# dev stack (4200, 8000, 8025) and the fake provider adds 9400 - stop the dev
+# stack (`make down`) first.
 #
 # Test-only credentials; never reuse them anywhere else.
 
@@ -27,6 +28,28 @@ services:
     ports:
       - "8025:8025" # HTTP API, read by the tests to follow email links
 
+  # A fake GitHub (e2e/fake-oauth/server.py): the browser opens its authorize
+  # page on localhost:9400, the backend calls it as fake-oauth:9400.
+  fake-oauth:
+    image: python:3.12-slim
+    command: ["python", "/fake-oauth/server.py"]
+    volumes:
+      - ../e2e/fake-oauth:/fake-oauth:ro
+    ports:
+      - "9400:9400"
+    healthcheck:
+      # The image has no curl or wget
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:9400/health')",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   backend:
     build:
       context: ..
@@ -46,6 +69,18 @@ services:
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
       - VAPID_SUBJECT=${VAPID_SUBJECT:-}
+      # Social login against the fake GitHub; Google stays off (no client id).
+      - GITHUB_CLIENT_ID=e2e
+      - GITHUB_CLIENT_SECRET=e2e
+      - OAUTH_REDIRECT_BASE_URL=http://localhost:8000
+      # Opened by the browser
+      - GITHUB_AUTHORIZE_URL=http://localhost:9400/authorize
+      # Called by the backend
+      - GITHUB_TOKEN_URL=http://fake-oauth:9400/token
+      - GITHUB_API_URL=http://fake-oauth:9400/
+      # e2e only: lets Authlib talk to a plain-http provider. Never set it in
+      # the dev or prod stack or in any .env file.
+      - AUTHLIB_INSECURE_TRANSPORT=1
     ports:
       - "8000:8000"
     depends_on:
@@ -53,6 +88,8 @@ services:
         condition: service_healthy
       mailhog:
         condition: service_started
+      fake-oauth:
+        condition: service_healthy
     healthcheck:
       test:
         [
