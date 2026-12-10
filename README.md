@@ -271,14 +271,15 @@ If you prefer using Docker, the entire application can be run in containers — 
 The app can sign users in with Google and GitHub, next to email and password. With a provider configured, the login and register pages show a "Continue with Google" / "Continue with GitHub" button (the browser is sent to `<API URL>/auth/<provider>/login`), and Settings has a "Connected accounts" section to connect or disconnect a provider and to set a password by email. An account without a password can set one through an emailed link (also through "Forgot password") and can delete itself through an emailed link: the link opens `/delete-account/<token>`, is valid for one hour and deletes only when its button is pressed.
 
 > [!WARNING]
-> **Before you switch it on in production**, with the keys still empty:
+> **Before you switch it on in production.** The keys switch on Connected accounts and `GET /auth/providers` in whatever release is running, so production must not get them until the release with the buttons is deployed. Do it in this order:
 >
-> 1. Create the production OAuth clients (separate from the development ones, see below).
-> 2. Set `OAUTH_REDIRECT_BASE_URL` to the site origin (e.g. `https://todo.example.com`) and check `SECURE_COOKIES=True`.
-> 3. Put the keys in `docker/docker.prod.env` and recreate the backend (`make prod`). If the deploy rolls back, remove the keys again.
-> 4. Sign in once with each provider in a real browser, including the installed app on a phone, and connect and disconnect each one in Settings. No automated test reaches Google or GitHub, so this is the only check against the real providers.
-> 5. Look at the "sign-in method was added" email in MailHog (dev) or your inbox.
-> 6. Take a backup first (`make backup-db STACK=prod`, see [Database Backup and Restore](#database-backup-and-restore)).
+> 1. **Before the merge (nothing restarts).** Create the production OAuth clients (separate from the development ones, redirect URI `<origin>/auth/<provider>/callback`, see below). On the server write `OAUTH_REDIRECT_BASE_URL` (the site origin, e.g. `https://todo.example.com`), the client ids and the client secrets into `docker/docker.prod.env` and check `SECURE_COOKIES=True`. Restart nothing. On a dev stack with the development keys, look at the "sign-in method was added" email in MailHog first.
+> 2. **Merge.** The deploy recreates the containers with the keys (it takes a database dump first, see [Continuous deployment](#continuous-deployment-github-actions)).
+> 3. **After the merge, check with each provider in a real browser** (no automated test reaches Google or GitHub, so this is the only check against the real providers):
+>    - you land on `/todos` signed in, and a reload keeps you signed in (this proves the refresh cookie survives the redirect from the provider);
+>    - you can connect and disconnect the provider in Settings → Connected accounts;
+>    - in the installed app on a phone you end up signed in inside the app window, not in a browser tab. If that fails, hide the buttons there and fix it separately: it does not block the release.
+> 4. **If the deploy rolls back or something is wrong,** remove the keys from `docker/docker.prod.env`, then redeploy the last good release with the deploy workflow (Actions → Deploy → _Run workflow_ with `sha`, see [Continuous deployment](#continuous-deployment-github-actions)); never `make up` or a raw `docker-compose` call, which fall back to the locally built `:local` images. The automatic rollback redeploys the last good release with the same `docker.prod.env`, so if it happens while the keys are in place, the result is the old release with the keys.
 
 A provider is on only when all three of its settings are set; with none, nothing changes:
 
@@ -288,7 +289,7 @@ A provider is on only when all three of its settings are set; with none, nothing
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client                                                                                         |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth App                                                                                            |
 
-Put them in `docker/docker.env` (and, after the checks above, `docker/docker.prod.env` on the server), then recreate the containers (`make dev` / `make prod`). Use separate OAuth clients for development and production, and never commit the values.
+Put them in `docker/docker.env` and recreate the dev containers with `make dev`; production reads them from `docker/docker.prod.env` and is changed through the checklist above and the deploy workflow, not `make prod`. Use separate OAuth clients for development and production, and never commit the values.
 
 - **Google** ([Google Cloud console](https://console.cloud.google.com/)): an OAuth client of type web application, external audience published to production, scopes `openid email profile`, redirect URI `<OAUTH_REDIRECT_BASE_URL>/auth/google/callback`.
 - **GitHub** (Settings → Developer settings → OAuth Apps; an OAuth App, not a GitHub App): callback URL `<OAUTH_REDIRECT_BASE_URL>/auth/github/callback`. The app asks for `read:user user:email`.
@@ -722,7 +723,7 @@ Set these in `docker/docker.prod.env` (same variables as `docker/docker.env.exam
 - `USE_MAILHOG=false` (also the default) and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` — a real SMTP server for verification, password-reset and task reminder emails.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`, a `mailto:` address) — enable browser push notifications for task reminders; leave them empty to switch push off. Generate a pair once with `docker exec todo-backend python -m scripts.generate_vapid_keys` and keep it: a new pair invalidates every browser subscription.
 - `REMINDER_WORKER_ENABLED` (default `true`) — set to `false` to make the `reminder-worker` service idle without sending reminders.
-- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. **Set them only after the checks in "Before you switch it on in production"** (see [Social login](#social-login-google-github)): sign in once with each provider in a real browser, including the installed app on a phone. Empty keeps the feature off.
+- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. Empty keeps the feature off. Write them into the file before the merge but follow the order in the production checklist of [Social login](#social-login-google-github).
 
 **Rate limiting is shared through Redis.** Every limiter is built by `create_limiter()` in `backend/config/rate_limit.py`, which keeps the counters in `RATE_LIMIT_STORAGE_URI` — in Docker the `redis` service (`redis://redis:6379/0`, the compose default). Both Uvicorn workers therefore count against the same limits (5 logins a minute means 5, not up to 10), and backend restarts and deploys keep them. Redis stores nothing else and runs without persistence, so restarting the `redis` container only resets the limits. If Redis is unreachable, slowapi falls back to per-worker in-memory counters (the old, roughly doubled limits) and switches back once Redis answers again; requests keep working. Without `RATE_LIMIT_STORAGE_URI` (running `uvicorn` outside Docker) each process counts in its own memory.
 

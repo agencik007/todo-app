@@ -31,6 +31,13 @@
 - `fake-oauth/server.py` is a stateless fake GitHub (Python standard library only), run by the `fake-oauth` service of the e2e compose file on port 9400. Its authorize page asks for an email and has "Authorize" and "Cancel" buttons; the code it hands back is also the access token and encodes that email, so `/token`, `/user` and `/user/emails` need no stored state. `pages/fake-provider.page.ts` wraps the page; `tests/social-login.spec.ts` uses it.
 - The backend reaches it through `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OAUTH_REDIRECT_BASE_URL`, `GITHUB_AUTHORIZE_URL` (opened by the browser, `localhost:9400`), `GITHUB_TOKEN_URL` and `GITHUB_API_URL` (called by the backend, `fake-oauth:9400`), set only in `docker-compose.e2e.yml`. `AUTHLIB_INSECURE_TRANSPORT=1` there lets Authlib talk to plain http: never set it in the dev or prod stack or an `.env` file.
 - Providers other than GitHub are not covered by e2e: Google stays off in this stack, and its claim rules are tested in the backend suite.
+- What this suite cannot prove (the app, the API and the fake are all same-site on `localhost` over http, and the fake accepts anything):
+  - cross-site cookie behaviour: the Lax `oauth_state` cookie on a cross-site return, the Strict refresh cookie after the redirect chain and `Secure` cookies;
+  - PKCE, the client secret and the registered `redirect_uri` (the fake ignores them), and GitHub's real token response format and `Accept` handling (the fake always answers JSON);
+  - everything about Google: discovery, nonce, `hd` and its button;
+  - the `returnUrl` round trip, the installed PWA and the production proxy routing of `/auth/<provider>/callback`.
+
+  These are checked by hand in the production checklist in the README's "Social login" section (step 3).
 
 ---
 
