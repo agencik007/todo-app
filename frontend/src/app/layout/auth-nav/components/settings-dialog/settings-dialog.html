@@ -213,6 +213,10 @@
       </label>
     </section>
 
+    @defer (when visible()) {
+      <app-connected-accounts />
+    }
+
     <section
       class="settings-section"
       aria-labelledby="settings-app"

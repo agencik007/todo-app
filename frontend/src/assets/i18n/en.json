@@ -555,6 +555,23 @@
       "EMAIL": "Email reminders",
       "EMAIL_HINT": "Get task reminders by email."
     },
+    "ACCOUNTS": {
+      "TITLE": "Connected accounts",
+      "NOT_CONNECTED": "Not connected",
+      "CONNECT": "Connect",
+      "CONNECT_ARIA": "Connect {{provider}}",
+      "DISCONNECT": "Disconnect",
+      "DISCONNECT_ARIA": "Disconnect {{provider}}",
+      "DISCONNECT_TITLE": "Disconnect {{provider}}?",
+      "DISCONNECT_MESSAGE": "You will no longer be able to sign in with {{provider}}. You can connect it again here.",
+      "CANCEL": "Cancel",
+      "CONNECTED": "{{provider}} connected.",
+      "PASSWORD": "Password",
+      "PASSWORD_SET": "Set",
+      "PASSWORD_NOT_SET": "Not set",
+      "SET_BY_EMAIL": "Set by email",
+      "PASSWORD_HINT": "Your email address is not confirmed yet. Setting a password disconnects the connected accounts."
+    },
     "BACKGROUND_TOOLTIP": {
       "off": "Background: Off",
       "aurora": "Background: Aurora",

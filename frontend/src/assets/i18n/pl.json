@@ -555,6 +555,23 @@
       "EMAIL": "Przypomnienia e-mailem",
       "EMAIL_HINT": "Otrzymuj przypomnienia o zadaniach e-mailem."
     },
+    "ACCOUNTS": {
+      "TITLE": "Połączone konta",
+      "NOT_CONNECTED": "Niepołączone",
+      "CONNECT": "Połącz",
+      "CONNECT_ARIA": "Połącz konto {{provider}}",
+      "DISCONNECT": "Rozłącz",
+      "DISCONNECT_ARIA": "Rozłącz konto {{provider}}",
+      "DISCONNECT_TITLE": "Rozłączyć konto {{provider}}?",
+      "DISCONNECT_MESSAGE": "Nie zalogujesz się już przez {{provider}}. Możesz połączyć to konto ponownie w tym miejscu.",
+      "CANCEL": "Anuluj",
+      "CONNECTED": "Połączono konto {{provider}}.",
+      "PASSWORD": "Hasło",
+      "PASSWORD_SET": "Ustawione",
+      "PASSWORD_NOT_SET": "Nieustawione",
+      "SET_BY_EMAIL": "Ustaw przez e-mail",
+      "PASSWORD_HINT": "Twój adres e-mail nie jest jeszcze potwierdzony. Ustawienie hasła rozłączy połączone konta."
+    },
     "BACKGROUND_TOOLTIP": {
       "off": "Tło: Wyłączone",
       "aurora": "Tło: Zorza",
