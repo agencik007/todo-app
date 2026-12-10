@@ -28,7 +28,7 @@ async function signUpWithGitHub(page: Page, email: string): Promise<void> {
   await expect(new TodosPage(page).greeting()).toBeVisible();
 }
 
-test('a new person continues with GitHub and lands on the welcome screen, then their tasks', async ({
+test('a new person continues with GitHub, skips the welcome screen and is signed in', async ({
   page,
 }) => {
   const { email } = newUser();
