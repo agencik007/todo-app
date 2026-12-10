@@ -628,6 +628,7 @@ class TestConfirmAccountDeletion:
 
         assert response.status_code == 400
         assert response.json()["detail"]["messageCode"] == "USER_INVALID_DELETION_TOKEN"
+        test_db.expire_all()
         assert test_db.get(User, passwordless_user.id) is not None
         assert uploads_removed == []
 
@@ -682,6 +683,7 @@ class TestConfirmAccountDeletion:
 
         client.post(DELETION_PATH, json={"token": token})
 
+        test_db.expire_all()
         assert test_db.get(User, second_user.id) is not None
 
     def test_does_not_clear_another_users_refresh_cookie(
