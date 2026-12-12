@@ -471,6 +471,8 @@ $saccade: 125ms cubic-bezier(0.23, 1, 0.32, 1);
   overflow: visible;
   background: transparent;
   color: inherit;
+  // A jump moves this box after its seat (see MascotFlight)
+  transition: translate 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 // Waiting for jumpIn()

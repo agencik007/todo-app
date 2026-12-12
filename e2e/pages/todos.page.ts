@@ -47,6 +47,41 @@ export class TodosPage {
     return this.dialog.locator('app-todo-mascot');
   }
 
+  /** Freezes the form mascot's jump part way (0 is the take-off, 1 the landing). */
+  async holdFormMascotJump(progress: number): Promise<void> {
+    await this.formMascot()
+      .locator('.rig')
+      .evaluate((rig, at) => {
+        const spin = rig.querySelector('.spin')!;
+        for (const animation of [...rig.getAnimations(), ...spin.getAnimations()]) {
+          animation.pause();
+          animation.currentTime = Number(animation.effect!.getComputedTiming().duration) * at;
+        }
+      }, progress);
+  }
+
+  /** Where the form mascot's seat is; waits for the page to react to a layout change. */
+  async formMascotSeatTop(): Promise<number> {
+    return this.formMascot().evaluate(async (mascot) => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return mascot.parentElement!.getBoundingClientRect().top;
+    });
+  }
+
+  /** How far (px) the form mascot is drawn from its seat on the form. */
+  async formMascotOffSeat(): Promise<number> {
+    return this.formMascot()
+      .locator('.rig')
+      .evaluate((rig) => {
+        const drawn = rig.getBoundingClientRect();
+        const seat = rig.closest('app-todo-mascot')!.parentElement!.getBoundingClientRect();
+        return Math.hypot(
+          drawn.x + drawn.width / 2 - (seat.x + seat.width / 2),
+          drawn.y + drawn.height / 2 - (seat.y + seat.height / 2),
+        );
+      });
+  }
+
   /** The mascot's left eye (on the button unless another mascot is given). */
   mascotEye(mascot = this.mascot()): Locator {
     return mascot.locator('.eye').first();

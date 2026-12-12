@@ -4,6 +4,13 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.5.2 — 12 grudnia 2026
+
+**Płynniejsza aplikacja na telefonie**
+
+- Maskotka ląduje na formularzu zadania bez przeskoku.
+- Animacje na telefonie są płynniejsze: tło „aurora” jest na nim prostsze.
+
 ## 1.5.1 — 12 grudnia 2026
 
 **Animacja po logowaniu przez Google i GitHub**

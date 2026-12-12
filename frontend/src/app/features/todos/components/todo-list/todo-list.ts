@@ -309,7 +309,9 @@ export class TodoListComponent implements OnInit {
       const perch = this.formPerch()?.nativeElement;
       if (mascot && perch) {
         untracked(() =>
-          mascot.jumpIn(this.#takeMascotJumpFrom(), this.#perchRect(perch)),
+          mascot.jumpIn(this.#takeMascotJumpFrom(), () =>
+            this.#perchRect(perch),
+          ),
         );
       }
     });

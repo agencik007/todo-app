@@ -6,6 +6,7 @@ import { motionDuration } from './mascot-state';
 export class MascotFlight {
   readonly #host: HTMLElement;
   #flight: Animation[] = [];
+  #followFrame = 0;
   constructor(host: HTMLElement) {
     this.#host = host;
   }
@@ -21,6 +22,8 @@ export class MascotFlight {
       animation.cancel();
     }
     this.#flight = [];
+    cancelAnimationFrame(this.#followFrame);
+    this.#host.style.removeProperty('translate');
     this.#host.removeAttribute('popover');
   }
   /**
@@ -84,13 +87,15 @@ export class MascotFlight {
       }
     }
   }
-  jump(from: DOMRect | null, to: DOMRect, finish: () => void): void {
+  /** `seat` says where the jump lands; it is asked again on every frame. */
+  jump(from: DOMRect | null, seat: () => DOMRect, finish: () => void): void {
     const rig = this.#host.querySelector<HTMLElement>('.rig');
     const spin = this.#host.querySelector<HTMLElement>('.spin');
     if (!rig || !spin || !this.supported) {
       finish();
       return;
     }
+    const to = seat();
     const start = from ?? new DOMRect(to.x, to.y - 120, to.width, to.height);
     const dx = start.x + start.width / 2 - (to.x + to.width / 2);
     const dy = start.y + start.height / 2 - (to.y + to.height / 2);
@@ -132,5 +137,19 @@ export class MascotFlight {
     ];
 
     this.#flight[0].onfinish = finish;
+    this.#follow(seat, to);
+  }
+
+  /**
+   * The seat can move mid-air: on a phone the title field takes the focus and
+   * the keyboard pushes the form up. The whole path shifts with it, and the
+   * stylesheet eases the shift.
+   */
+  #follow(seat: () => DOMRect, pinned: DOMRect): void {
+    this.#followFrame = requestAnimationFrame(() => {
+      const now = seat();
+      this.#host.style.translate = `${now.x - pinned.x}px ${now.y - pinned.y}px`;
+      this.#follow(seat, pinned);
+    });
   }
 }

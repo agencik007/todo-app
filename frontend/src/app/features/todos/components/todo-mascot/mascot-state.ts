@@ -116,12 +116,12 @@ export class MascotState {
     const current = this.#enter('jump', 'form');
     return () => this.#finish(current);
   }
-  /** A resize ends a measured flight early, preserving any pending task. */
+  /** A resize ends a flight measured once, preserving any pending task. */
   land(): void {
     const current = this.#active();
     if (
       current &&
-      ['jump', 'trip', 'pirouette', 'walk', 'balloon'].includes(current.name)
+      ['trip', 'pirouette', 'walk', 'balloon'].includes(current.name)
     )
       this.#finish(current, true);
   }

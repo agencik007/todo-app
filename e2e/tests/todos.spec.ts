@@ -516,3 +516,41 @@ test('closing the form gives focus back to the button that opened it', async ({ 
   await expect(todos.dialog).toBeHidden();
   await expect(edit).toBeFocused();
 });
+
+// On a phone the form's title field takes the focus while the mascot is still in
+// the air, and the on-screen keyboard pushes the form up.
+test.describe('the mascot jumping onto the form on a phone', () => {
+  test.use({ viewport: { width: 412, height: 840 }, hasTouch: true, isMobile: true });
+
+  const keyboards: [string, (page: Page) => Promise<void>][] = [
+    ['shrinks the window', (page) => page.setViewportSize({ width: 412, height: 560 })],
+    [
+      'moves the form without a resize',
+      (page) =>
+        page.getByRole('dialog').evaluate((dialog) => {
+          dialog.style.position = 'relative';
+          dialog.style.top = '-120px';
+        }),
+    ],
+  ];
+
+  for (const [name, openKeyboard] of keyboards) {
+    test(`lands on its seat when the keyboard ${name}`, async ({ page }) => {
+      const todos = new TodosPage(page);
+      await todos.addButton().tap();
+      await expect(todos.formMascot()).toHaveAttribute('data-state', 'jump');
+      // Held mid-air, after the dialog's opening zoom would be over
+      await todos.holdFormMascotJump(0.5);
+      await expect(todos.dialog).toHaveCSS('transform', /none|matrix\(1, 0, 0, 1, 0, 0\)/);
+
+      const seatTop = await todos.formMascotSeatTop();
+      await openKeyboard(page);
+      await expect.poll(() => todos.formMascotSeatTop()).toBeLessThan(seatTop - 60);
+
+      // Still flying, and heading for where the form is now
+      await expect(todos.formMascot()).toHaveAttribute('data-state', 'jump');
+      await todos.holdFormMascotJump(0.999);
+      await expect.poll(() => todos.formMascotOffSeat()).toBeLessThan(4);
+    });
+  }
+});
