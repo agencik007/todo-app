@@ -1,0 +1,118 @@
+import { loginViaApi } from '../fixtures/api';
+import { urls } from '../fixtures/env';
+import { expect, test } from '../fixtures/test';
+import { UserMenu } from '../pages/auth.pages';
+import { TourPage } from '../pages/tour.page';
+import { WelcomePage } from '../pages/welcome.page';
+
+test.describe('guided tour for a new account', () => {
+  test.use({ onboarded: false, toured: false });
+
+  test.beforeEach(async ({ loggedIn }) => {
+    void loggedIn;
+  });
+
+  test('starts on the task list right after the welcome page', async ({ page }) => {
+    const welcome = new WelcomePage(page);
+    await welcome.goto();
+    await expect(welcome.heading).toBeVisible();
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeHidden();
+
+    await welcome.skip.click();
+
+    await expect(page).toHaveURL(/\/todos$/);
+    await expect(tour.popover).toBeVisible();
+    await expect(tour.title).toHaveText('Welcome to your task list');
+    await expect(tour.progress).toHaveText(/^1 \/ \d+$/);
+  });
+
+  test('skipping ends the tour for good, even after a reload', async ({ page, request, user }) => {
+    const welcome = new WelcomePage(page);
+    await welcome.goto();
+    await welcome.skip.click();
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    const saved = page.waitForResponse(
+      (response) => response.url().endsWith('/users/me/tour') && response.ok(),
+    );
+    await tour.skip.click();
+
+    await expect(tour.popover).toBeHidden();
+    await saved;
+
+    // The server remembers it, so no other browser or device gets the tour either.
+    const token = await loginViaApi(request, user);
+    const me = await request.get(`${urls.api}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect((await me.json()).tourCompleted).toBe(true);
+
+    await page.reload();
+    await expect(page.locator('#todo-search-input')).toBeVisible();
+    await expect(tour.popover).toBeHidden();
+  });
+
+  test('walking through every step to "Done" ends it', async ({ page }) => {
+    const welcome = new WelcomePage(page);
+    await welcome.goto();
+    await welcome.skip.click();
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    const titles = await tour.titles();
+
+    expect(titles).toEqual([
+      'Welcome to your task list',
+      'Groups',
+      'Add a group',
+      'Add a task',
+      'Filter and search',
+      'Search from anywhere',
+      'Your account',
+    ]);
+    await tour.done.click();
+    await expect(tour.popover).toBeHidden();
+  });
+});
+
+test.describe('guided tour on a phone', () => {
+  test.use({ toured: false, viewport: { width: 400, height: 800 } });
+
+  test('points at the menu button and leaves out the hidden sidebar', async ({
+    page,
+    loggedIn,
+  }) => {
+    void loggedIn;
+    await page.goto('/todos');
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    const titles = await tour.titles();
+
+    expect(titles).toContain('Groups');
+    expect(titles).not.toContain('Add a group');
+  });
+});
+
+test.describe('replaying the guided tour', () => {
+  test('from the settings dialog, without changing what the server knows', async ({
+    page,
+    loggedIn,
+  }) => {
+    await page.goto('/todos');
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeHidden();
+
+    const menu = new UserMenu(page);
+    await menu.openSettings(loggedIn.email);
+    await menu.settingsDialog().getByRole('button', { name: /^Take the tour/ }).click();
+
+    await expect(tour.popover).toBeVisible();
+    await expect(tour.title).toHaveText('Welcome to your task list');
+    await tour.close.click();
+    await expect(tour.popover).toBeHidden();
+  });
+});

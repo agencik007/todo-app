@@ -3,6 +3,7 @@ import { waitForEmailLink } from '../fixtures/mailhog';
 import { expect, test } from '../fixtures/test';
 import { GuestNav, LoginPage, RegisterPage, UserMenu } from '../pages/auth.pages';
 import { TodosPage } from '../pages/todos.page';
+import { TourPage } from '../pages/tour.page';
 import { WelcomePage } from '../pages/welcome.page';
 
 test('a new user registers, verifies the email, logs in and logs out', async ({
@@ -25,6 +26,7 @@ test('a new user registers, verifies the email, logs in and logs out', async ({
   await new WelcomePage(page).skip.click();
   await expect(page).toHaveURL(/\/todos/);
   await expect(new TodosPage(page).greeting()).toBeVisible();
+  await new TourPage(page).skipWhenItStarts();
 
   await page.getByRole('button', { name: user.email }).click();
   await page.getByRole('button', { name: 'Logout' }).click();

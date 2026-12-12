@@ -40,11 +40,15 @@ export async function createVerifiedUser(
   const token = verifyPath.split('/').pop();
   const response = await request.get(`${urls.api}/auth/verify-email/${token}`);
   expect(response.ok(), await response.text()).toBeTruthy();
-  if (onboarded) {
-    await completeOnboardingViaApi(request, user);
-  }
-  if (toured) {
-    await completeTourViaApi(request, user);
+  if (onboarded || toured) {
+    // One login for both, the dev stack limits how many a minute may be.
+    const token = await loginViaApi(request, user);
+    if (onboarded) {
+      await completeOnboardingViaApi(request, user, [], token);
+    }
+    if (toured) {
+      await completeTourViaApi(request, user, token);
+    }
   }
   return user;
 }
@@ -66,8 +70,9 @@ export async function completeOnboardingViaApi(
   request: APIRequestContext,
   user: TestUser,
   groupKeys: string[] = [],
+  knownToken?: string,
 ): Promise<void> {
-  const token = await loginViaApi(request, user);
+  const token = knownToken ?? (await loginViaApi(request, user));
   const response = await request.post(`${urls.api}/users/me/onboarding`, {
     data: { groupKeys },
     headers: { Authorization: `Bearer ${token}` },
@@ -76,8 +81,12 @@ export async function completeOnboardingViaApi(
 }
 
 /** Marks the guided tour as finished, so it doesn't start for this user. */
-export async function completeTourViaApi(request: APIRequestContext, user: TestUser): Promise<void> {
-  const token = await loginViaApi(request, user);
+export async function completeTourViaApi(
+  request: APIRequestContext,
+  user: TestUser,
+  knownToken?: string,
+): Promise<void> {
+  const token = knownToken ?? (await loginViaApi(request, user));
   const response = await request.post(`${urls.api}/users/me/tour`, {
     headers: { Authorization: `Bearer ${token}` },
   });
