@@ -55,6 +55,23 @@ test.describe('guided tour for a new account', () => {
     await expect(tour.popover).toBeHidden();
   });
 
+  test('the arrow points at the middle of the highlighted element on every step', async ({
+    page,
+  }) => {
+    const welcome = new WelcomePage(page);
+    await welcome.goto();
+    await welcome.skip.click();
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    await tour.walk(async (title) => {
+      const miss = await tour.arrowMissBy();
+      if (miss !== null) {
+        expect(miss, `arrow on "${title}"`).toBeLessThanOrEqual(2);
+      }
+    });
+  });
+
   test('walking through every step to "Done" ends it', async ({ page }) => {
     const welcome = new WelcomePage(page);
     await welcome.goto();
@@ -94,6 +111,20 @@ test.describe('guided tour on a phone', () => {
 
     expect(titles).toContain('Groups');
     expect(titles).not.toContain('Add a group');
+  });
+
+  test('the arrow still points at each element on a phone', async ({ page, loggedIn }) => {
+    void loggedIn;
+    await page.goto('/todos');
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    await tour.walk(async (title) => {
+      const miss = await tour.arrowMissBy();
+      if (miss !== null) {
+        expect(miss, `arrow on "${title}"`).toBeLessThanOrEqual(2);
+      }
+    });
   });
 });
 
