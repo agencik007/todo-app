@@ -47,6 +47,9 @@ class User(Base):
     # Set when the user finishes (or skips) the first-login onboarding
     onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Set when the user finishes or skips the guided tour of the app
+    tour_completed_at = Column(DateTime(timezone=True), nullable=True)
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
@@ -75,6 +78,11 @@ class User(Base):
     def onboarding_completed(self) -> bool:
         """Whether the user has already gone through the onboarding."""
         return self.onboarding_completed_at is not None
+
+    @property
+    def tour_completed(self) -> bool:
+        """Whether the user has already finished or skipped the guided tour."""
+        return self.tour_completed_at is not None
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email={self.email})>"

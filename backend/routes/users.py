@@ -318,6 +318,32 @@ def complete_onboarding(
     return user
 
 
+@router.post("/me/tour", response_model=UserResponse)
+def complete_tour(
+    current_user: User = Depends(get_current_verified_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Mark the guided tour as finished (or skipped).
+
+    Idempotent: finishing it again (e.g. in a second tab) keeps the first
+    timestamp and is not an error.
+
+    Args:
+        current_user: Current authenticated user.
+        db: Database session.
+
+    Returns:
+        UserResponse: The user, with tourCompleted set.
+    """
+    user = db.get(User, current_user.id)
+    if not user.tour_completed:
+        user.tour_completed_at = datetime.now(UTC)
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 @router.get("/me/connections", response_model=ConnectionsResponse)
 def get_connections(
     current_user: User = Depends(get_current_verified_user),

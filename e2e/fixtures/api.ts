@@ -26,12 +26,14 @@ export async function registerUser(request: APIRequestContext, user: TestUser): 
 /**
  * Registers `user` and verifies the email through the link MailHog captured.
  * The first-login onboarding is completed with no starter groups unless
- * `onboarded` is false; the app then sends the user to `/welcome`.
+ * `onboarded` is false; the app then sends the user to `/welcome`. The guided
+ * tour is marked as done unless `toured` is false, so its overlay never
+ * covers the page the test is about.
  */
 export async function createVerifiedUser(
   request: APIRequestContext,
   user: TestUser = newUser(),
-  { onboarded = true }: { onboarded?: boolean } = {},
+  { onboarded = true, toured = true }: { onboarded?: boolean; toured?: boolean } = {},
 ): Promise<TestUser> {
   await registerUser(request, user);
   const verifyPath = await waitForEmailLink(request, user.email, VERIFY_EMAIL_PATH);
@@ -40,6 +42,9 @@ export async function createVerifiedUser(
   expect(response.ok(), await response.text()).toBeTruthy();
   if (onboarded) {
     await completeOnboardingViaApi(request, user);
+  }
+  if (toured) {
+    await completeTourViaApi(request, user);
   }
   return user;
 }
@@ -65,6 +70,15 @@ export async function completeOnboardingViaApi(
   const token = await loginViaApi(request, user);
   const response = await request.post(`${urls.api}/users/me/onboarding`, {
     data: { groupKeys },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
+
+/** Marks the guided tour as finished, so it doesn't start for this user. */
+export async function completeTourViaApi(request: APIRequestContext, user: TestUser): Promise<void> {
+  const token = await loginViaApi(request, user);
+  const response = await request.post(`${urls.api}/users/me/tour`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
