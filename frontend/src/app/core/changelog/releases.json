@@ -1,120 +1,51 @@
 {
   "releases": [
     {
-      "version": "1.6.0",
-      "date": "2026-12-12",
-      "title": { "pl": "Gesty maskotki", "en": "Mascot gestures" },
-      "highlights": [
-        {
-          "pl": "Maskotka reaguje na tempo ruchu kursora i ugina się, gdy przytrzymujesz przycisk dodawania zadania.",
-          "en": "The mascot reacts to pointer speed and crouches when you hold the add button."
-        },
-        {
-          "pl": "Po ukończeniu zadania maskotka może podskoczyć, obrócić się albo odbić dwa razy.",
-          "en": "The mascot can leap, twist or bounce twice when you complete a task."
-        }
-      ],
-      "changes": [
-        {
-          "pl": "Na wietrze maskotka łapie równowagę, w deszczu kołysze parasolką, a na mrozie rozciera dłonie.",
-          "en": "The mascot steadies itself in the wind, swings its umbrella in the rain and rubs its hands in the cold."
-        },
-        {
-          "pl": "Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.",
-          "en": "In the evening the mascot blinks, yawns and picks up a book more often."
-        }
-      ]
-    },
-    {
-      "version": "1.5.1",
-      "date": "2026-12-12",
-      "title": { "pl": "Reakcje maskotki", "en": "Mascot reactions" },
-      "highlights": [
-        {
-          "pl": "Gdy kończysz kilka zadań podczas skoku lub gestu maskotki, po animacji zobaczysz reakcję na ostatnią zmianę.",
-          "en": "If you finish several tasks during a jump or gesture, the mascot reacts to the latest change when the animation ends."
-        }
-      ],
-      "changes": [
-        {
-          "pl": "Po powrocie do karty maskotka pomija przerwane animacje.",
-          "en": "The mascot skips interrupted animations when you return to the tab."
-        }
-      ]
-    },
-    {
-      "version": "1.5.0",
-      "date": "2026-12-12",
-      "title": { "pl": "Lot balonikiem", "en": "Balloon ride" },
-      "highlights": [
-        {
-          "pl": "Balonik unosi maskotkę poza ekran. Po trzech sekundach wraca w rozbłysku iskier.",
-          "en": "A balloon lifts the mascot off screen. Three seconds later, it returns in a burst of sparks."
-        }
-      ],
-      "changes": [
-        {
-          "pl": "Podczas lotu maskotki na jej miejscu zostaje plus. Nadal możesz nim dodać zadanie.",
-          "en": "While the mascot is in the air, you can still add a task using the plus sign in its place."
-        }
-      ]
-    },
-    {
-      "version": "1.4.2",
-      "date": "2026-12-12",
-      "title": { "pl": "Oczy maskotki", "en": "Mascot eyes" },
-      "highlights": [
-        {
-          "pl": "Maskotka łagodniej śledzi kursor tuż nad głową.",
-          "en": "The mascot follows your pointer more gently just above its head."
-        }
-      ],
-      "changes": [
-        {
-          "pl": "Tęczówki pozostają okrągłe, a po powiększeniu widoku spojrzenie nie przesuwa się za daleko w górę.",
-          "en": "The irises stay round and the eyes no longer look too far up when you zoom in."
-        }
-      ]
-    },
-    {
-      "version": "1.4.1",
-      "date": "2026-12-12",
-      "title": { "pl": "Spojrzenie maskotki", "en": "Mascot gaze" },
-      "highlights": [
-        {
-          "pl": "Oczy maskotki pozostają widoczne, gdy spogląda w górę lub na boki.",
-          "en": "The mascot keeps its eyes in view when looking up or sideways."
-        }
-      ],
-      "changes": [
-        {
-          "pl": "Źrenice maskotki nie uciekają już pod powieki podczas śledzenia kursora i animacji.",
-          "en": "The pupils stay visible as the mascot follows your pointer and moves."
-        }
-      ]
-    },
-    {
       "version": "1.4.0",
       "date": "2026-12-12",
       "title": { "pl": "Maskotka ożywa", "en": "Your mascot comes to life" },
       "highlights": [
         {
-          "pl": "Maskotka zasypia podczas przerwy i budzi się, gdy wracasz.",
-          "en": "The mascot falls asleep during breaks and wakes up when you return."
+          "pl": "Maskotka reaguje na dodawanie i kończenie zadań, a po ostatnim zadaniu tańczy wśród konfetti.",
+          "en": "The mascot reacts when you add or complete tasks, and dances with confetti after your last one."
         },
         {
-          "pl": "Ukończ ostatnie zadanie, żeby zobaczyć taniec z konfetti.",
-          "en": "Finish your last task to see a dance with confetti."
+          "pl": "Podczas przerwy maskotka czyta, żongluje albo lata balonikiem, a po dłuższej chwili zasypia.",
+          "en": "During breaks the mascot reads, juggles or takes a balloon ride, and falls asleep after a while."
+        },
+        {
+          "pl": "Oczy maskotki śledzą kursor, a gdy przytrzymujesz przycisk dodawania zadania, maskotka się ugina.",
+          "en": "The mascot’s eyes follow your pointer, and it crouches when you hold the add button."
         }
       ],
       "changes": [
         {
-          "pl": "Maskotka reaguje na dodawanie i kończenie zadań, a także na cofnięcie ukończenia.",
-          "en": "The mascot reacts when you add, complete or reopen a task."
+          "pl": "Po ukończeniu zadania maskotka może podskoczyć, obrócić się albo odbić dwa razy. Kilka zadań ukończonych jedno po drugim nagradza brawami i tańcem.",
+          "en": "When you complete a task, the mascot can leap, twist or bounce twice. Finishing several in quick succession earns applause and a dance."
         },
         {
-          "pl": "Podczas przerw maskotka czyta, żongluje i reaguje na pogodę. Przytrzymaj nad nią kursor, żeby zobaczyć, jak się peszy.",
-          "en": "During breaks the mascot reads, juggles and reacts to the weather. Hover for a moment to see it get shy."
+          "pl": "Maskotka reaguje też na cofnięcie ukończenia zadania.",
+          "en": "The mascot also reacts when you reopen a task."
+        },
+        {
+          "pl": "Przy włączonej pogodzie maskotka łapie równowagę na wietrze, kołysze parasolką w deszczu i rozciera dłonie na mrozie.",
+          "en": "With weather turned on, the mascot steadies itself in the wind, swings its umbrella in the rain and rubs its hands in the cold."
+        },
+        {
+          "pl": "Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.",
+          "en": "In the evening the mascot blinks, yawns and picks up a book more often."
+        },
+        {
+          "pl": "Przytrzymaj kursor nad maskotką, żeby zobaczyć, jak się peszy.",
+          "en": "Hover over the mascot for a moment to see it get shy."
+        },
+        {
+          "pl": "Podczas lotu balonikiem na miejscu maskotki zostaje plus, którym nadal dodasz zadanie.",
+          "en": "During the balloon ride a plus sign stays in the mascot’s place, so you can still add a task."
+        },
+        {
+          "pl": "Na komputerze komunikat o braku połączenia nie zasłania już bocznego panelu.",
+          "en": "On desktop the offline notice no longer covers the sidebar."
         }
       ]
     },

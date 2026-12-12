@@ -4,43 +4,17 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
-## 1.6.0 — 12 grudnia 2026
-
-**Gesty maskotki**
-
-- Na wietrze maskotka łapie równowagę, w deszczu kołysze parasolką, a na mrozie rozciera dłonie.
-- Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.
-
-## 1.5.1 — 12 grudnia 2026
-
-**Reakcje maskotki**
-
-- Po powrocie do karty maskotka pomija przerwane animacje.
-
-## 1.5.0 — 12 grudnia 2026
-
-**Lot balonikiem**
-
-- Podczas lotu maskotki na jej miejscu zostaje plus. Nadal możesz nim dodać zadanie.
-
-## 1.4.2 — 12 grudnia 2026
-
-**Oczy maskotki**
-
-- Tęczówki pozostają okrągłe, a po powiększeniu widoku spojrzenie nie przesuwa się za daleko w górę.
-
-## 1.4.1 — 12 grudnia 2026
-
-**Spojrzenie maskotki**
-
-- Źrenice maskotki nie uciekają już pod powieki podczas śledzenia kursora i animacji.
-
 ## 1.4.0 — 12 grudnia 2026
 
 **Maskotka ożywa**
 
-- Maskotka reaguje na dodawanie i kończenie zadań, a także na cofnięcie ukończenia.
-- Podczas przerw maskotka czyta, żongluje i reaguje na pogodę. Przytrzymaj nad nią kursor, żeby zobaczyć, jak się peszy.
+- Po ukończeniu zadania maskotka może podskoczyć, obrócić się albo odbić dwa razy. Kilka zadań ukończonych jedno po drugim nagradza brawami i tańcem.
+- Maskotka reaguje też na cofnięcie ukończenia zadania.
+- Przy włączonej pogodzie maskotka łapie równowagę na wietrze, kołysze parasolką w deszczu i rozciera dłonie na mrozie.
+- Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.
+- Przytrzymaj kursor nad maskotką, żeby zobaczyć, jak się peszy.
+- Podczas lotu balonikiem na miejscu maskotki zostaje plus, którym nadal dodasz zadanie.
+- Na komputerze komunikat o braku połączenia nie zasłania już bocznego panelu.
 
 ## 1.3.0 — 10 grudnia 2026
 
