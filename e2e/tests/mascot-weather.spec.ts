@@ -54,6 +54,41 @@ test.describe('with location access', () => {
     await expect(todos.mascot()).not.toHaveAttribute('data-weather', /.+/);
   });
 
+  test('both pupils stay in view when looking up in snow at larger scales', async ({
+    page, loggedIn,
+  }) => {
+    const todos = new TodosPage(page);
+    await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+    await page.addInitScript(() => {
+      localStorage.setItem('christmas_enabled', 'true');
+      localStorage.setItem('mascot_welcome', new Date().toDateString());
+    });
+    await page.route('https://api.open-meteo.com/**', (route) =>
+      route.fulfill({ json: forecastWith(73) }),
+    );
+    await todos.goto();
+    await expect(todos.mascot()).toHaveAttribute('data-weather', 'snow');
+    await expect(todos.santaHat()).toBeVisible();
+    for (const scale of [1, 2]) {
+      await todos.addButton().evaluate((el, factor) => {
+        el.style.transformOrigin = 'bottom right';
+        el.style.transform = 'scale(' + factor + ')';
+        el.style.transition = 'none';
+      }, scale);
+      const box = (await todos.addButton().boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, 1);
+      await expect.poll(async () => {
+        const offsets = await todos.pupilOffsets();
+        return offsets.length === 2 && offsets.every(({ y }) => y < -0.09 && y > -0.19);
+      }).toBe(true);
+      await page.mouse.move(1, box.y + box.height / 2);
+      await expect.poll(async () => {
+        const offsets = await todos.pupilOffsets();
+        return offsets.length === 2 && offsets.every(({ x }) => x < -0.12 && x > -0.22);
+      }).toBe(true);
+    }
+  });
+
   test('snow and storm have their own scenes, and cloudy weather has none', async ({
     page,
     loggedIn,

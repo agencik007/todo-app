@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.4.1",
+      "date": "2026-12-12",
+      "title": { "pl": "Spojrzenie maskotki", "en": "Mascot gaze" },
+      "highlights": [
+        {
+          "pl": "Oczy maskotki pozostają widoczne, gdy spogląda w górę lub na boki.",
+          "en": "The mascot keeps its eyes in view when looking up or sideways."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Źrenice maskotki nie uciekają już pod powieki podczas śledzenia kursora i animacji.",
+          "en": "The pupils stay visible as the mascot follows your pointer and moves."
+        }
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-12-12",
       "title": { "pl": "Maskotka ożywa", "en": "Your mascot comes to life" },

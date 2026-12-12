@@ -74,12 +74,25 @@ export class TodosPage {
   }
 
   /**
-   * How far (px) the left eye's iris is turned sideways: negative is to the
+   * How far (cqw) the left eye's iris is turned sideways: negative is to the
    * left. The component aims it with the `--look-x` custom property.
    */
   async mascotLookX(mascot = this.mascot()): Promise<number> {
     return this.mascotEye(mascot).evaluate(
       (eye: HTMLElement) => parseFloat(eye.style.getPropertyValue('--look-x')) || 0,
+    );
+  }
+
+  async pupilOffsets(): Promise<{ x: number; y: number }[]> {
+    return this.mascot().locator('.eye').evaluateAll((eyes) =>
+      eyes.map((eye) => {
+        const box = eye.getBoundingClientRect();
+        const pupil = eye.querySelector('.pupil')!.getBoundingClientRect();
+        return {
+          x: (pupil.left + pupil.width / 2 - box.left) / box.width - 0.5,
+          y: (pupil.top + pupil.height / 2 - box.top) / box.height - 0.5,
+        };
+      }),
     );
   }
 

@@ -140,7 +140,11 @@
   }
   :host([data-state='concerned']),
   :host([data-state='bored']) {
+    .iris {
+      transform: translateY(4cqw);
+    }
     .lid--upper {
+      translate: none;
       transform: translateY(-56%);
     }
     .arm--right {
@@ -158,8 +162,12 @@
     .arm--left {
       transform: rotate(138deg);
     }
-    .eye:first-child .lid--upper {
-      transform: translateY(-45%);
+    .eye:nth-last-child(2) .iris {
+      transform: translateY(5cqw);
+    }
+    .eye:nth-last-child(2) .lid--upper {
+      translate: none;
+      transform: translateY(-53%);
     }
   }
   :host([data-state='relieved']) {
@@ -235,17 +243,24 @@
     }
   }
   :host(
-      :is(
-        [data-state='proud'],
-        [data-state='clap'],
-        [data-state='welcome'],
-        [data-state='dance'],
-        [data-state='finale'],
-        [data-state='nod']
-      )
+    :is(
+      [data-state='proud'],
+      [data-state='clap'],
+      [data-state='welcome'],
+      [data-state='dance'],
+      [data-state='finale'],
+      [data-state='nod']
     )
+  ) {
+    .iris {
+      transform: translateY(-3cqw);
+    }
+    .lid--upper {
+      translate: none;
+    }
     .lid--lower {
-    transform: translateY(60%);
+      transform: translateY(60%);
+    }
   }
 }
 

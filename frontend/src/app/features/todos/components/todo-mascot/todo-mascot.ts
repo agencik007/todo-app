@@ -112,8 +112,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
    * right in front of them.
    */
   static readonly GAZE_DEPTH_PX = 70;
-  /** How far the iris can move from the middle, as a share of the eye width. */
-  static readonly GAZE_REACH = 0.26;
   /** With no pointer, focus or touch for this long, the eyes look around. */
   static readonly WANDER_AFTER_MS = 4000;
   /** The guide points this far into the field, where its text starts. */
@@ -661,20 +659,18 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       const distance = Math.hypot(dx, dy);
       // The eyeball turns towards a point GAZE_DEPTH_PX in front of the screen
       const slant = Math.hypot(distance, TodoMascotComponent.GAZE_DEPTH_PX);
-      const sin = distance / slant;
       const cos = TodoMascotComponent.GAZE_DEPTH_PX / slant;
-      const reach = rect.width * TodoMascotComponent.GAZE_REACH * sin;
-      const unit = distance ? 1 / distance : 0;
-
-      eye.style.setProperty('--look-x', `${dx * unit * reach}px`);
-      eye.style.setProperty('--look-y', `${dy * unit * reach}px`);
+      // Only the direction comes from screen coordinates. Size the excursion
+      // in the same local units as the iris, independent of rotation and zoom.
+      eye.style.setProperty('--look-x', `${(dx / slant) * 7}cqw`);
+      eye.style.setProperty('--look-y', `${(dy / slant) * 6}cqw`);
       // A turned iris is seen at an angle: narrower along the turn. Axis only,
       // so -90..90deg is enough and avoids spinning through 180deg.
       eye.style.setProperty(
         '--look-turn',
         `${dx ? (Math.atan(dy / dx) * 180) / Math.PI : 90}deg`,
       );
-      eye.style.setProperty('--look-squash', `${0.45 + 0.55 * cos}`);
+      eye.style.setProperty('--look-squash', `${0.72 + 0.28 * cos}`);
     });
   }
 
