@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { effect, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { updatePreset } from '@primeuix/styled';
+import { appLogoSvg } from '../../shared/utils/app-logo-svg.util';
 import { THEME_PRESETS } from '../config/theme-presets';
 
 export type ColorPalette =
@@ -61,5 +62,25 @@ export class ColorService {
 
     // Update PrimeNG theme preset
     updatePreset(THEME_PRESETS[palette]);
+
+    // The new variables are in place on the next frame.
+    requestAnimationFrame(() => this.#updateFavicon());
+  }
+
+  /**
+   * Repaints the tab's SVG favicon in the palette's colours. Installed app
+   * icons (manifest, iOS) are fixed images and keep the default cyan.
+   */
+  #updateFavicon(): void {
+    const link = document.querySelector<HTMLLinkElement>(
+      'link[rel="icon"][type="image/svg+xml"]',
+    );
+    const style = getComputedStyle(document.documentElement);
+    const from = style.getPropertyValue('--p-primary-400').trim();
+    const to = style.getPropertyValue('--p-primary-600').trim();
+    if (!link || !from || !to) return;
+
+    link.href =
+      'data:image/svg+xml,' + encodeURIComponent(appLogoSvg(from, to));
   }
 }
