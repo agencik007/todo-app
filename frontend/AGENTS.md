@@ -126,8 +126,8 @@ Use SCSS partials in `src/app/shared/global-styling`.
 **Design system** (details in the README's _Design System_ section):
 
 - Use design tokens from `_tokens.scss` (`--app-space-*`, `--app-radius-*`, `--app-text-*`, `--app-shadow-*`, `--app-transition-*`) instead of hardcoded values. Colors come from the PrimeUIX theme (`--p-*` variables) — never hardcode hex colors.
-- Reuse the primitives in `src/app/shared/ui/` (`button[appIconButton]`, `app-badge`, `app-empty-state`, `app-form-field`) before creating ad-hoc equivalents. Add a new primitive only when a pattern repeats in at least two features.
-- App icons are the one place with literal colors (images can't read CSS variables). Edit the masters `public/icons/icon.svg`, `scripts/icons/icon-maskable.svg` (keep the mark inside the central 80 %) and `scripts/icons/shortcut-new.svg`, then run `npm run generate-icons` and commit the regenerated `favicon.ico`, PNGs, iOS launch screens (`public/icons/splash/`) and the `apple-touch-startup-image` block it rewrites in `src/index.html` (never edit that block by hand).
+- Reuse the primitives in `src/app/shared/ui/` (`button[appIconButton]`, `app-badge`, `app-empty-state`, `app-form-field`, `app-logo`) before creating ad-hoc equivalents. Add a new primitive only when a pattern repeats in at least two features.
+- App icons are the one place with literal colors (images can't read CSS variables). They draw the same mark as `app-logo` (its paths at 62 % of the tile, in the default Ocean Depth cyan) — change both together. Edit the masters `public/icons/icon.svg`, `scripts/icons/icon-maskable.svg` (keep the mark inside the central 80 %) and `scripts/icons/shortcut-new.svg`, then run `npm run generate-icons` and commit the regenerated `favicon.ico`, PNGs, iOS launch screens (`public/icons/splash/`) and the `apple-touch-startup-image` block it rewrites in `src/index.html` (never edit that block by hand).
 - The install dialog's screenshots (`public/screenshots/`, listed in the manifest) are taken from the running app: 1280×720 at 1.5× (`wide`) and 360×640 at 3× (`narrow`), saved as WebP. Retake them when the todo list's look changes noticeably.
 
 ---

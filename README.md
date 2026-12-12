@@ -991,6 +991,7 @@ The frontend has a small design system layered on top of the PrimeNG (PrimeUIX A
 | `app-badge`             | Small label / pill (e.g. group badge on a todo)                                                                                               |
 | `app-empty-state`       | Empty list / info state with icon or emoji, heading and description                                                                           |
 | `app-form-field`        | Label (with optional icon and `required` asterisk) + projected control and error messages; presentational only — validation stays in the form |
+| `app-logo`              | The app mark (three ticked rows on a tile in the theme's primary color); size with `--app-logo-size`, `drawDelays` draws the ticks in          |
 
 Before adding a new ad-hoc button, badge or empty state, check whether one of these fits.
 
