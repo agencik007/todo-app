@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.5.0",
+      "date": "2026-12-12",
+      "title": { "pl": "Lot balonikiem", "en": "Balloon ride" },
+      "highlights": [
+        {
+          "pl": "Balonik unosi maskotkę poza ekran. Po trzech sekundach wraca w rozbłysku iskier.",
+          "en": "A balloon lifts the mascot off screen. Three seconds later, it returns in a burst of sparks."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Podczas lotu maskotki na jej miejscu zostaje plus. Nadal możesz nim dodać zadanie.",
+          "en": "While the mascot is in the air, you can still add a task using the plus sign in its place."
+        }
+      ]
+    },
+    {
       "version": "1.4.2",
       "date": "2026-12-12",
       "title": { "pl": "Oczy maskotki", "en": "Mascot eyes" },

@@ -109,6 +109,31 @@ test('the mascot rests, sleeps and wakes up on activity', async ({ page }) => {
   await expect(todos.formMascot()).toBeVisible();
 });
 
+test('the balloon leaves the viewport for three seconds and returns to the add button', async ({
+  page,
+}) => {
+  const todos = new TodosPage(page);
+  await page.clock.install({ time: new Date(2026, 11, 12, 12) });
+  await page.evaluate(() => localStorage.setItem('mascot_welcome', new Date().toDateString()));
+  await page.reload();
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  const home = (await todos.addButton().boundingBox())!;
+  await page.clock.fastForward(16_000);
+  await page.clock.fastForward(3_000);
+  // Pick the balloon from the daytime pool without location access.
+  await page.evaluate(() => { Math.random = () => 14.5 / 17; });
+  await page.clock.fastForward(11_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'balloon');
+  expect((await todos.balloonPosition(1_800)).top).toBeLessThan(home.y - 40);
+  expect((await todos.balloonPosition(2_500)).bottom).toBeLessThan(0);
+  expect((await todos.balloonPosition(5_499)).bottom).toBeLessThan(0);
+  expect((await todos.balloonPosition(5_750)).top).toBeGreaterThan(0);
+  expect((await todos.balloonPosition(6_750)).top).toBeCloseTo(home.y, 0);
+  await page.clock.fastForward(7_000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  expect(await todos.mascot().getAttribute('popover')).toBeNull();
+});
+
 test('the mascot gets shy on hover and reduced motion cancels the scene', async ({ page }) => {
   const todos = new TodosPage(page);
   await page.clock.install();

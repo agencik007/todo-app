@@ -6,7 +6,6 @@
 .spark,
 .cup,
 .book,
-.balloon,
 .snowman,
 .fan,
 .gust {
@@ -154,32 +153,6 @@
     background: var(--p-rose-600);
   }
 }
-.balloon {
-  left: -72%;
-  top: -106%;
-  width: 63%;
-  height: 78%;
-  border-radius: 50% 50% 52% 52% / 42% 42% 63% 63%;
-  background: radial-gradient(
-    circle at 30% 26%,
-    var(--p-rose-100) 4%,
-    var(--p-rose-400) 16%,
-    var(--p-rose-600) 85%
-  );
-  transform-origin: 50% 100%;
-  animation: inflate var(--scene-ms) ease-out;
-  &::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    width: 1px;
-    height: 85%;
-    background: var(--p-surface-500);
-    transform-origin: top;
-    transform: rotate(-8deg);
-  }
-}
 .snowman {
   left: -74%;
   bottom: 0;
@@ -285,12 +258,8 @@
     transform: rotate(-90deg);
   }
 }
-:host([data-state='magic']) .arm--left,
-:host([data-state='balloon']) .arm--left {
+:host([data-state='magic']) .arm--left {
   transform: rotate(116deg);
-}
-:host([data-state='balloon']) .rig {
-  animation: lift var(--scene-ms) ease-in-out;
 }
 :host([data-state='read']) {
   .iris {
@@ -447,18 +416,6 @@
     transform: translate(6px, -11px);
   }
 }
-@keyframes inflate {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  24%,
-  82% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 @keyframes roll-snow {
   0% {
     transform: translateX(-48px) rotate(-160deg);
@@ -554,15 +511,6 @@
   }
   85% {
     transform: rotate(-6deg);
-  }
-}
-@keyframes lift {
-  32%,
-  70% {
-    transform: translateY(-32px) rotate(-7deg);
-  }
-  48% {
-    transform: translateY(-24px) rotate(3deg);
   }
 }
 @keyframes reading {

@@ -1,4 +1,18 @@
 @for (key of [run()]; track key) {
+  @if (state() === 'balloon') {
+    <span class="launch-pad"><i class="pi pi-plus"></i></span>
+    <span class="nova">
+      <span class="pulse"></span>
+      <span class="pulse echo"></span>
+      @for (i of rays; track i) {
+        <span
+          class="ray"
+          [style.--i]="i"
+          ><span></span
+        ></span>
+      }
+    </span>
+  }
   <span class="rig">
     <span class="hop">
       <span class="spin">
@@ -45,7 +59,7 @@
               <span class="book"></span>
             }
             @case ('balloon') {
-              <span class="balloon"></span>
+              <span class="tether"><span class="balloon"></span></span>
             }
             @case ('snowman') {
               <span class="snowman"><span></span></span>

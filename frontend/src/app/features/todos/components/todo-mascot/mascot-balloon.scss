@@ -1,0 +1,541 @@
+// The stationary layers mark the clickable button. Only the rig travels.
+.launch-pad,
+.nova,
+.tether,
+.balloon,
+.pulse,
+.ray,
+.ray span {
+  position: absolute;
+  pointer-events: none;
+}
+.launch-pad,
+.nova,
+.pulse {
+  inset: 0;
+}
+.launch-pad {
+  display: grid;
+  place-items: center;
+  color: var(--p-primary-color);
+  border: 2px dashed color-mix(in srgb, currentColor 65%, transparent);
+  border-radius: var(--app-radius-xl);
+  background: color-mix(in srgb, var(--p-content-background) 85%, transparent);
+  opacity: 0;
+  animation:
+    pad-in 0.24s 0.82s ease-out forwards,
+    pad-out 0.14s var(--return-at) ease-in forwards;
+}
+.launch-pad i {
+  font-size: 36cqw;
+}
+:host([data-state='balloon']) {
+  .rig {
+    animation:
+      fly-up var(--ascent) linear forwards,
+      materialize var(--burst) var(--return-at) linear forwards;
+  }
+  .arm--left {
+    animation:
+      reach-up var(--ascent) ease-out forwards,
+      cheer-port 0.86s var(--return-at) ease-out forwards;
+  }
+  .arm--right {
+    animation:
+      farewell var(--ascent) ease-in-out forwards,
+      cheer-starboard 0.86s var(--return-at) ease-out forwards;
+  }
+  .iris {
+    animation:
+      look-up var(--ascent) ease-in-out,
+      return-gaze 0.95s var(--return-at) ease-out;
+  }
+  .lid--upper {
+    translate: none;
+  }
+  .lid--lower {
+    animation: beam 0.86s var(--return-at) ease-out;
+  }
+  .spin {
+    animation: pop-turn 0.8s var(--return-at) ease-out;
+  }
+  .arm {
+    transition: none;
+  }
+}
+// The string pivots at the raised hand. The balloon grows from the knot.
+.tether {
+  left: -20px;
+  bottom: calc(100% - 16px);
+  width: 2px;
+  height: 104cqw;
+  transform-origin: 50% 100%;
+  background: linear-gradient(var(--p-rose-400), var(--p-surface-400));
+  animation: pull var(--ascent) ease-in-out forwards;
+}
+.balloon {
+  bottom: 100%;
+  left: calc(50% - 51cqw);
+  width: 102cqw;
+  height: 124cqw;
+  border-radius: 50% 50% 52% 52% / 43% 43% 60% 60%;
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(
+      ellipse 12% 18% at 25% 24%,
+      var(--p-rose-50),
+      transparent 90%
+    ),
+    radial-gradient(
+      circle at 34% 30%,
+      var(--p-rose-200),
+      var(--p-rose-400) 30%,
+      var(--p-rose-600) 68%,
+      var(--p-rose-800)
+    );
+  box-shadow: inset -3px -4px 6px
+    color-mix(in srgb, var(--p-rose-200) 60%, transparent);
+  animation: pump var(--ascent) ease-in-out forwards;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 9px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background: var(--p-rose-600);
+  }
+}
+@keyframes pull {
+  0%,
+  12% {
+    opacity: 0;
+    transform: rotate(-30deg) scaleY(0.1);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(-23deg) scaleY(0.45);
+  }
+  32% {
+    transform: rotate(-12deg) scaleY(1);
+  }
+  49% {
+    transform: rotate(-26deg);
+  }
+  67% {
+    transform: rotate(3deg);
+  }
+  83% {
+    transform: rotate(-16deg);
+  }
+  99% {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-8deg);
+  }
+}
+@keyframes pump {
+  0%,
+  8% {
+    transform: scale(0.12);
+  }
+  19% {
+    transform: scale(0.68, 0.57);
+  }
+  22% {
+    transform: scale(0.61, 0.65);
+  }
+  32% {
+    transform: scale(1.09, 0.98);
+  }
+  39% {
+    transform: scale(0.96, 1.05);
+  }
+  54%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fly-up {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  14% {
+    transform: rotate(-6deg) scale(1.04, 0.94);
+    animation-timing-function: ease-in-out;
+  }
+  28% {
+    transform: rotate(4deg) scale(0.97, 1.04);
+    animation-timing-function: ease-out;
+  }
+  34% {
+    transform: scale(1.14, 0.81);
+    animation-timing-function: cubic-bezier(0.15, 0.55, 0.42, 1);
+  }
+  47% {
+    transform: translate(-23px, -48px) rotate(12deg) scale(0.95, 1.08);
+    animation-timing-function: ease-in-out;
+  }
+  55% {
+    transform: translate(-35px, -41px) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.5);
+  }
+  75% {
+    transform: translate(-26px, calc(var(--exit-y) * 0.3)) rotate(7deg);
+    animation-timing-function: cubic-bezier(0.36, 0.22, 0.69, 0.56);
+  }
+  100% {
+    transform: translate(-58px, var(--exit-y)) rotate(0deg);
+    opacity: 1;
+  }
+}
+@keyframes reach-up {
+  from {
+    transform: rotate(38deg);
+  }
+  12%,
+  100% {
+    transform: rotate(116deg);
+  }
+}
+@keyframes farewell {
+  0%,
+  30%,
+  100% {
+    transform: rotate(-38deg);
+  }
+  45%,
+  62%,
+  77% {
+    transform: rotate(-155deg);
+  }
+  54%,
+  70% {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes look-up {
+  10%,
+  40% {
+    transform: translate(-16%, -14%);
+  }
+  60%,
+  100% {
+    transform: translate(0, 12%);
+  }
+}
+@keyframes pad-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+}
+@keyframes pad-out {
+  from {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+// Shock wave, a bright core and independently timed streaks and embers.
+.nova {
+  isolation: isolate;
+}
+.nova::before,
+.nova::after {
+  content: '';
+  position: absolute;
+  inset: -135%;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    var(--p-surface-0) 4%,
+    var(--p-amber-200) 17%,
+    color-mix(in srgb, var(--p-orange-400) 65%, transparent) 34%,
+    transparent 100%
+  );
+  animation: flare 640ms var(--return-at) ease-out;
+}
+.nova::after {
+  inset: -55%;
+  background: var(--p-amber-100);
+  clip-path: polygon(
+    50% 0,
+    55% 36%,
+    85% 13%,
+    63% 43%,
+    100% 50%,
+    62% 56%,
+    84% 86%,
+    56% 64%,
+    50% 100%,
+    44% 64%,
+    15% 86%,
+    36% 56%,
+    0 50%,
+    36% 44%,
+    14% 12%,
+    44% 37%
+  );
+  animation-duration: 0.38s;
+}
+.pulse {
+  border-radius: 50%;
+  border: 2px solid var(--p-amber-200);
+  opacity: 0;
+  box-shadow:
+    0 0 7px var(--p-orange-400),
+    inset 0 0 5px var(--p-amber-300);
+  animation: shock 650ms var(--return-at) cubic-bezier(0.12, 0.65, 0.25, 1);
+}
+.echo {
+  border-color: var(--p-primary-200);
+  animation-delay: calc(var(--return-at) + 115ms);
+  animation-duration: 770ms;
+  box-shadow: none;
+}
+.ray {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(calc(var(--i) * 137.508deg));
+  --length: 116px;
+  --lag: 0ms;
+  --tone: var(--p-amber-300);
+  &:nth-child(3n) {
+    --length: 86px;
+    --lag: 55ms;
+    --tone: var(--p-rose-400);
+  }
+  &:nth-child(4n) {
+    --length: 149px;
+    --lag: 24ms;
+    --tone: var(--p-primary-300);
+  }
+  &:nth-child(5n) {
+    --length: 105px;
+    --lag: 98ms;
+    --tone: var(--p-sky-300);
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    opacity: 0;
+    background: var(--tone);
+    box-shadow: 0 0 7px var(--tone);
+    animation: gather 520ms calc(var(--return-at) - 520ms + var(--lag) * 0.35)
+      cubic-bezier(0.58, 0.04, 0.89, 0.52);
+  }
+  span {
+    width: 31px;
+    height: 3px;
+    border-radius: var(--app-radius-full);
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--tone),
+      var(--p-surface-0)
+    );
+    transform-origin: right;
+    animation: streak 0.68s calc(var(--return-at) + var(--lag))
+      cubic-bezier(0.08, 0.58, 0.23, 1);
+  }
+  &:nth-child(even) span {
+    width: 8px;
+    height: 8px;
+    border-radius: 0;
+    background: var(--tone);
+    clip-path: polygon(
+      50% 0,
+      63% 36%,
+      100% 50%,
+      63% 64%,
+      50% 100%,
+      37% 64%,
+      0 50%,
+      37% 36%
+    );
+    animation-name: ember;
+    animation-duration: 1.26s;
+  }
+}
+@keyframes gather {
+  0% {
+    opacity: 0;
+    transform: rotate(-56deg) translateX(var(--length)) scale(0.5);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 1;
+    transform: rotate(0deg) translateX(13px) scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+@keyframes flare {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes shock {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.4);
+  }
+}
+@keyframes streak {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) scaleX(0.24);
+  }
+  17% {
+    opacity: 1;
+    transform: translateX(19px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--length)) scaleX(0.06);
+  }
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(calc(var(--length) * 0.67)) rotate(65deg) scale(1.4);
+  }
+  71% {
+    opacity: 0.86;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--length)) rotate(190deg) scale(0.35);
+  }
+}
+@keyframes materialize {
+  0% {
+    transform: translateY(-28px) scale(0.14);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.14, 0.8, 0.36, 1);
+  }
+  9% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate(-9px, -32px) scale(1.18);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.9, 0.42);
+  }
+  34% {
+    transform: scale(1.16, 0.78);
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translateY(-11px) scale(0.94, 1.08);
+    animation-timing-function: ease-in;
+  }
+  56% {
+    transform: scale(1.06, 0.94);
+    animation-timing-function: ease-out;
+  }
+  68%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes pop-turn {
+  0% {
+    transform: rotate(-28deg);
+  }
+  36% {
+    transform: rotate(10deg);
+  }
+  65% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes return-gaze {
+  0%,
+  72% {
+    transform: translateY(-13%);
+  }
+}
+@keyframes beam {
+  22%,
+  80% {
+    transform: translateY(58%);
+  }
+}
+@keyframes cheer-port {
+  0%,
+  45% {
+    transform: rotate(150deg);
+  }
+  100% {
+    transform: rotate(38deg);
+  }
+}
+@keyframes cheer-starboard {
+  0%,
+  45% {
+    transform: rotate(-150deg);
+  }
+  100% {
+    transform: rotate(-38deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host([data-state='balloon']) *,
+  .ray::before,
+  .nova::before,
+  .nova::after,
+  .balloon::after {
+    animation: none !important;
+  }
+  .tether,
+  .nova,
+  .launch-pad {
+    display: none;
+  }
+}

@@ -1,3 +1,9 @@
+export const balloonTiming = {
+  ascent: 2500,
+  away: 3000,
+  burst: 1450,
+} as const;
+
 export const sceneDuration = {
   antic: 1400,
   curious: 1800,
@@ -24,7 +30,7 @@ export const sceneDuration = {
   pushUp: 2900,
   balance: 2700,
   magic: 2300,
-  balloon: 3600,
+  balloon: balloonTiming.ascent + balloonTiming.away + balloonTiming.burst,
   read: 3900,
   coffee: 3100,
   wind: 2600,

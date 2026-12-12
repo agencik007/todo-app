@@ -61,6 +61,9 @@ hiding, push-ups, stretching, juggling, a balloon and a magic trick. Morning inc
 the chance of coffee or stretching, evening of yawning. With weather enabled the
 current conditions can add a fan, umbrella, shivering, wind, thunder or building a snowman.
 
+- The balloon carries the character above the viewport. After three seconds away it
+  reappears in a burst of light at the original button. A small plus marks the active
+  button throughout the absence. Resize, reduced motion and opening a form cancel the flight.
 - The list column clips its content, so for the trip the drawing is a `popover` in the browser's top
   layer, pinned over the button; the distances are measured when it starts.
 - The flying drawing lets clicks through; the empty button stays where it was and still works.

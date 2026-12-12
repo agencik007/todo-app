@@ -1,16 +1,16 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  OnInit,
   afterNextRender,
   booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   isDevMode,
+  OnInit,
   signal,
   untracked,
 } from '@angular/core';
@@ -21,6 +21,7 @@ import {
   MascotPreviewTarget,
 } from '../../../../core/services/mascot-preview.service';
 import {
+  balloonTiming,
   MascotReaction,
   MascotScene,
   sceneDuration,
@@ -69,6 +70,7 @@ interface Point {
     './mascot-weather.scss',
     './mascot-expressions.scss',
     './mascot-props.scss',
+    './mascot-balloon.scss',
   ],
   host: {
     'aria-hidden': 'true',
@@ -146,6 +148,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   );
   /** Keys the drawing, so a new celebration restarts its animations. */
   readonly run = signal(0);
+  readonly rays = Array.from({ length: 28 }, (_, index) => index);
   readonly duration = computed(() => {
     const state = this.state();
     return state in sceneDuration
@@ -256,6 +259,23 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     if (scene === 'joy') {
       this.#celebrate();
       return;
+    }
+    if (scene === 'balloon') {
+      if (
+        this.guide() ||
+        this.#reducedMotion() ||
+        typeof this.#host.showPopover !== 'function'
+      )
+        return;
+      const rect = this.#host.getBoundingClientRect();
+      this.#pin(rect);
+      this.#host.style.setProperty('--exit-y', `${-rect.bottom - 4}px`);
+      this.#host.style.setProperty('--ascent', `${balloonTiming.ascent}ms`);
+      this.#host.style.setProperty(
+        '--return-at',
+        `${balloonTiming.ascent + balloonTiming.away}ms`,
+      );
+      this.#host.style.setProperty('--burst', `${balloonTiming.burst}ms`);
     }
     this.#motion.set(scene);
     const hour = new Date().getHours();

@@ -83,6 +83,20 @@ export class TodosPage {
     );
   }
 
+  /** Inspect the running flight without waiting for wall-clock animation frames. */
+  async balloonPosition(ms: number): Promise<{ top: number; bottom: number }> {
+    return this.mascot().locator('.rig').evaluate((rig, time) => {
+      for (const animation of rig.getAnimations()) {
+        if (animation instanceof CSSAnimation) {
+          animation.pause();
+          animation.currentTime = time;
+        }
+      }
+      const { top, bottom } = rig.getBoundingClientRect();
+      return { top, bottom };
+    }, ms);
+  }
+
   async pupilOffsets(): Promise<{ x: number; y: number; visible: boolean }[]> {
     return this.mascot().locator('.eye').evaluateAll((eyes) =>
       eyes.map((eye) => {
