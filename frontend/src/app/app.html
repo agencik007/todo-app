@@ -54,6 +54,7 @@
   @if (isDevMode) {
     <div class="dev-tools">
       @defer (on idle) {
+        <app-dev-toolbox />
         <app-todo-mascot-preview />
       }
     </div>

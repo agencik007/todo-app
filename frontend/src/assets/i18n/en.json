@@ -528,6 +528,22 @@
     "GO_TO_LIST": "Go to the task list",
     "REDUCED_MOTION": "Reduced motion is on, so nothing moves."
   },
+  "DEV_TOOLBOX": {
+    "TITLE": "Dev toolbox",
+    "TOASTS": "Toasts",
+    "TOAST_SUCCESS": "Success",
+    "TOAST_INFO": "Info",
+    "TOAST_WARN": "Warning",
+    "TOAST_ERROR": "Error",
+    "TOAST_DETAIL": "A sample message to check how the toast looks.",
+    "TOAST_UPDATE": "App update",
+    "TOAST_CLEAR": "Clear all",
+    "BANNERS": "Banners",
+    "OFFLINE_ON": "Go offline",
+    "OFFLINE_OFF": "Back online",
+    "ANIMATIONS": "Animations",
+    "LOGIN_ANIMATION": "Login animation"
+  },
   "MASCOT_WEATHER": {
     "NOW": "Right now: {{temp}}°C (feels like {{feelsLike}}°C), {{description}}.",
     "LOCATION": "Your location is unknown. Set your city in Settings to get the weather here.",

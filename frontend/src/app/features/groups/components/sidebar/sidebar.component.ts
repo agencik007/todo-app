@@ -19,6 +19,7 @@ import { ScreenSizeService } from '../../../../core/services/screen-size.service
 import { SidebarService } from '../../../../core/services/sidebar.service';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { GroupColorHexPipe } from '../../../../shared/pipes/group-color-hex.pipe';
+import { AppLogoComponent } from '../../../../shared/ui/app-logo/app-logo';
 import { IconButtonDirective } from '../../../../shared/ui/icon-button/icon-button.directive';
 import { GroupStore } from '../../store/group.store';
 import { GroupFormComponent } from '../group-form/group-form.component';
@@ -38,6 +39,7 @@ import { GroupFormComponent } from '../group-form/group-form.component';
     TranslatePipe,
     TooltipModule,
     IconButtonDirective,
+    AppLogoComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './sidebar.html',

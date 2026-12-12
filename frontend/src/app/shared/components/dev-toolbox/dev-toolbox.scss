@@ -1,0 +1,39 @@
+// Placed by App's .dev-tools, above the mascot preview. Narrow enough on phones
+// to leave the "Add task" button free.
+.toolbox {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--app-space-1);
+  max-width: min(34rem, calc(100vw - 6rem));
+  padding: var(--app-space-1);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--app-radius-lg);
+  background: var(--p-content-background);
+  box-shadow: var(--app-shadow-md);
+}
+
+.toolbox__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+  max-height: min(60dvh, 26rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-left: var(--app-space-1);
+  border-left: 1px solid var(--p-content-border-color);
+}
+
+.toolbox__heading {
+  margin: 0 0 var(--app-space-1);
+  padding: 0 var(--app-space-2);
+  color: var(--p-text-muted-color);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+
+.toolbox__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-1);
+}

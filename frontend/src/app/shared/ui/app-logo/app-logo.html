@@ -1,0 +1,28 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  fill="none"
+  class="app-logo__icon"
+>
+  @for (row of rows; track row.check; let i = $index) {
+    <path
+      stroke-width="3"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      stroke="currentColor"
+      pathLength="1"
+      class="app-logo__stroke"
+      [style.--delay.ms]="drawDelays()?.[i] ?? 0"
+      [attr.d]="row.check"
+    />
+    <path
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke="currentColor"
+      pathLength="1"
+      class="app-logo__stroke app-logo__stroke--line"
+      [style.--delay.ms]="(drawDelays()?.[i] ?? 0) + 110"
+      [attr.d]="row.line"
+    />
+  }
+</svg>
