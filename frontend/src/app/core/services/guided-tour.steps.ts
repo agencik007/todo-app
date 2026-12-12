@@ -10,6 +10,7 @@ export interface TourStepDef {
   /** Texts for an anchor that needs its own wording (e.g. the phone's menu button). */
   keyByAnchor?: Readonly<Record<string, string>>;
   side?: 'top' | 'bottom' | 'left' | 'right';
+  /** Centred on the element unless a step says otherwise. */
   align?: 'start' | 'center' | 'end';
 }
 
@@ -35,13 +36,12 @@ export const TOUR_STEPS: readonly TourStepDef[] = [
     anchors: ['groups', 'menu-button'],
     keyByAnchor: { 'menu-button': 'GROUPS_MENU' },
     side: 'right',
-    align: 'start',
   },
   { key: 'ADD_GROUP', anchors: ['add-group'], side: 'right' },
   { key: 'ADD_TASK', anchors: ['add-task'], side: 'left' },
-  { key: 'FILTERS', anchors: ['filters'], side: 'bottom', align: 'start' },
+  { key: 'FILTERS', anchors: ['filters'], side: 'bottom' },
   { key: 'SEARCH', anchors: ['search'], side: 'bottom' },
-  { key: 'USER_MENU', anchors: ['user-menu'], side: 'bottom', align: 'end' },
+  { key: 'USER_MENU', anchors: ['user-menu'], side: 'bottom' },
 ];
 
 /** The fewest steps worth a tour (a welcome and one real step is not). */

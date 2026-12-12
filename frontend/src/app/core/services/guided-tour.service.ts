@@ -8,6 +8,7 @@ import type { Driver, DriveStep, PopoverDOM } from 'driver.js';
 import { firstValueFrom } from 'rxjs';
 import { SILENT_NOTIFICATIONS } from '../interceptors/notification.interceptor';
 import { AuthStore } from '../store/auth.store';
+import { aimArrow } from './guided-tour.arrow';
 import {
   ResolvedTourStep,
   resolveTourSteps,
@@ -71,28 +72,43 @@ export class GuidedTourService {
   /**
    * Replays the tour (from the settings or the command palette), after going
    * to the task list, where its anchors are. Never changes what the server
-   * knows.
+   * knows. `stepKey` opens the tour at that step (the dev toolbox's step
+   * list); a tour that is already open is closed first. Resolves to whether a
+   * tour started: it doesn't when that step has no element on this screen.
    */
-  async start(): Promise<void> {
+  async start(options: { stepKey?: string } = {}): Promise<boolean> {
+    this.#driver?.destroy();
     if (!this.#router.url.startsWith('/todos')) {
       await this.#router.navigateByUrl('/todos');
     }
-    await this.#run(false, GuidedTourService.READY_TIMEOUT_MS);
+    return this.#run(
+      false,
+      GuidedTourService.READY_TIMEOUT_MS,
+      options.stepKey,
+    );
   }
 
-  async #run(markAsDone: boolean, waitMs: number): Promise<void> {
+  async #run(
+    markAsDone: boolean,
+    waitMs: number,
+    stepKey?: string,
+  ): Promise<boolean> {
     const window = this.#document.defaultView;
     if (!isPlatformBrowser(this.#platformId) || !window || this.#running()) {
-      return;
+      return false;
     }
 
     // Taken before the first await so a second call can't start a second tour.
     this.#running.set(true);
 
     const resolved = await this.#resolveWhenReady(window, waitMs);
-    if (resolved.length === 0) {
+    // The step the toolbox asked for may be absent on this screen.
+    const firstIndex = stepKey
+      ? resolved.findIndex(({ def }) => def.key === stepKey)
+      : 0;
+    if (resolved.length === 0 || firstIndex < 0) {
       this.#running.set(false);
-      return;
+      return false;
     }
 
     let driverModule: typeof import('driver.js');
@@ -101,7 +117,7 @@ export class GuidedTourService {
     } catch {
       // Offline with the chunk not cached yet: try again next time.
       this.#running.set(false);
-      return;
+      return false;
     }
 
     const t = (key: string): string => this.#translate.instant(key);
@@ -115,7 +131,7 @@ export class GuidedTourService {
         title: t(`TOUR.STEPS.${key}.TITLE`),
         description: t(`TOUR.STEPS.${key}.DESCRIPTION`),
         side: def.side,
-        align: def.align,
+        align: def.align ?? 'center',
       },
     }));
 
@@ -135,9 +151,12 @@ export class GuidedTourService {
       overlayClickBehavior: 'none',
       stagePadding: 6,
       stageRadius: 10,
-      popoverOffset: 12,
+      // Room for the arrow: its tip ends about at the highlight's edge.
+      popoverOffset: 18,
       onPopoverRender: (popover, { driver }) =>
         this.#addSkipButton(popover, driver),
+      onPopoverPositioned: (popover, { state }) =>
+        aimArrow(popover, state.activeElement, window),
       onDestroyed: (_element, _step, { reason }) => {
         this.#driver = null;
         this.#running.set(false);
@@ -146,7 +165,8 @@ export class GuidedTourService {
         }
       },
     });
-    this.#driver.drive();
+    this.#driver.drive(firstIndex);
+    return true;
   }
 
   /**

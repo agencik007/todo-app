@@ -140,22 +140,51 @@
     }
   }
 
-  // The arrow is a border: colour the side it points from.
+  // The arrow: a square turned 45°, filled like the popover and outlined like
+  // its border, so it reads as one shape with it. It is twice the library's
+  // default; `aimArrow` slides it along the edge to the element's centre, and
+  // the library's side class says which edge it sits on. Each side below draws
+  // only the two outer edges of the diamond and centres it on the border.
+  --app-tour-arrow: 16px;
+
+  .driver-popover-arrow {
+    box-sizing: border-box;
+    width: var(--app-tour-arrow);
+    height: var(--app-tour-arrow);
+    background: var(--app-tour-bg);
+    border: 0 solid var(--p-content-border-color);
+    transform: rotate(45deg);
+  }
+
+  // Popover above the element: the arrow hangs from its bottom edge.
   .driver-popover-arrow-side-top {
-    border-top-color: var(--app-tour-bg);
+    top: calc(100% + 1px - var(--app-tour-arrow) / 2);
+    border-width: 0 1px 1px 0;
   }
 
+  // Popover below the element: the arrow rises from its top edge.
   .driver-popover-arrow-side-bottom {
-    border-bottom-color: var(--app-tour-bg);
+    top: calc(-1px - var(--app-tour-arrow) / 2);
+    border-width: 1px 0 0 1px;
   }
 
+  // Popover left of the element: the arrow sits on its right edge.
   .driver-popover-arrow-side-left {
-    border-left-color: var(--app-tour-bg);
+    left: calc(100% + 1px - var(--app-tour-arrow) / 2);
+    border-width: 1px 1px 0 0;
   }
 
+  // Popover right of the element: the arrow sits on its left edge.
   .driver-popover-arrow-side-right {
-    border-right-color: var(--app-tour-bg);
+    left: calc(-1px - var(--app-tour-arrow) / 2);
+    border-width: 0 0 1px 1px;
   }
+}
+
+// Dev toolbox: outlines every element the tour can point at.
+.dev-tour-anchors [data-tour] {
+  outline: 2px dashed var(--p-red-500);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
