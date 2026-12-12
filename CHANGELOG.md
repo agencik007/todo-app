@@ -4,6 +4,14 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.6.0 — 12 grudnia 2026
+
+**Przewodnik po aplikacji**
+
+- Po pierwszym zalogowaniu przewodnik pokazuje grupy, dodawanie zadań, filtry, wyszukiwanie i ustawienia.
+- Na telefonie przewodnik wskazuje przycisk menu zamiast panelu grup.
+- Przewodnik pojawia się tylko raz dla konta, także gdy zalogujesz się na innym urządzeniu.
+
 ## 1.5.2 — 12 grudnia 2026
 
 **Płynniejsza aplikacja na telefonie**

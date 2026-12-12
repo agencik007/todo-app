@@ -1,6 +1,38 @@
 {
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-12",
+      "title": {
+        "pl": "Przewodnik po aplikacji",
+        "en": "A quick tour of the app"
+      },
+      "highlights": [
+        {
+          "pl": "Nowe konto zaczyna od krótkiego przewodnika po najważniejszych miejscach aplikacji.",
+          "en": "A new account starts with a short tour of the app's main controls."
+        },
+        {
+          "pl": "Przewodnik możesz pominąć w każdej chwili i obejrzeć ponownie w Ustawieniach lub w palecie poleceń.",
+          "en": "You can skip the tour at any time and replay it from Settings or the command palette."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Po pierwszym zalogowaniu przewodnik pokazuje grupy, dodawanie zadań, filtry, wyszukiwanie i ustawienia.",
+          "en": "After your first sign-in, a tour points out groups, adding tasks, filters, search and settings."
+        },
+        {
+          "pl": "Na telefonie przewodnik wskazuje przycisk menu zamiast panelu grup.",
+          "en": "On a phone the tour points at the menu button instead of the groups panel."
+        },
+        {
+          "pl": "Przewodnik pojawia się tylko raz dla konta, także gdy zalogujesz się na innym urządzeniu.",
+          "en": "The tour shows once per account, even when you sign in on another device."
+        }
+      ]
+    },
+    {
       "version": "1.5.2",
       "date": "2026-12-12",
       "title": {
