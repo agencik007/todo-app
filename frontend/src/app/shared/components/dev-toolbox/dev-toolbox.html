@@ -81,6 +81,41 @@
           />
         </div>
       </section>
+
+      <section class="toolbox__section">
+        <h2 class="toolbox__heading">{{ 'DEV_TOOLBOX.TOUR' | translate }}</h2>
+        <div class="toolbox__buttons">
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [label]="'DEV_TOOLBOX.TOUR_START' | translate"
+            (onClick)="onStartTour()"
+          />
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="!areAnchorsShown()"
+            [outlined]="areAnchorsShown()"
+            [label]="
+              (areAnchorsShown() ? 'DEV_TOOLBOX.TOUR_ANCHORS_OFF' : 'DEV_TOOLBOX.TOUR_ANCHORS_ON')
+                | translate
+            "
+            (onClick)="onToggleAnchors()"
+          />
+        </div>
+        <div class="toolbox__buttons">
+          @for (step of tourSteps; track step.key; let i = $index) {
+            <p-button
+              size="small"
+              severity="secondary"
+              [text]="true"
+              [label]="i + 1 + '. ' + (step.label | translate)"
+              (onClick)="onStartTour(step.key)"
+            />
+          }
+        </div>
+      </section>
     </div>
   }
 </div>

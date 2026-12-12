@@ -586,7 +586,12 @@
     "OFFLINE_ON": "Go offline",
     "OFFLINE_OFF": "Back online",
     "ANIMATIONS": "Animations",
-    "LOGIN_ANIMATION": "Login animation"
+    "LOGIN_ANIMATION": "Login animation",
+    "TOUR": "Guided tour",
+    "TOUR_START": "Start tour",
+    "TOUR_ANCHORS_ON": "Show anchors",
+    "TOUR_ANCHORS_OFF": "Hide anchors",
+    "TOUR_STEP_UNAVAILABLE": "That step has no element on this screen."
   },
   "MASCOT_WEATHER": {
     "NOW": "Right now: {{temp}}°C (feels like {{feelsLike}}°C), {{description}}.",
