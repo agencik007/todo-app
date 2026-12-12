@@ -3,7 +3,10 @@
     {
       "version": "1.5.0",
       "date": "2026-12-12",
-      "title": { "pl": "Nowa ikona i powitanie", "en": "A new icon and welcome" },
+      "title": {
+        "pl": "Nowa ikona i powitanie",
+        "en": "A new icon and welcome"
+      },
       "highlights": [
         {
           "pl": "Aplikacja ma nową ikonę: trzy odhaczone zadania na kolorowym kaflu, taką samą w panelu bocznym, na karcie przeglądarki i po instalacji.",
