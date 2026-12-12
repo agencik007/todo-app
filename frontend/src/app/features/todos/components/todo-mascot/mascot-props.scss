@@ -281,33 +281,55 @@
 :host([data-state='snowman']) .rig {
   animation: build var(--scene-ms) ease-in-out;
 }
-:host([data-state='wind']) .rig {
-  animation: lean var(--scene-ms) ease-in-out;
+
+:host([data-state='wind']) {
+  .rig {
+    animation: lean var(--scene-ms) ease-in-out;
+  }
+  .arm {
+    animation: brace-wind var(--scene-ms) ease-in-out;
+  }
+  .lid--upper {
+    animation: squint var(--scene-ms) ease-in-out;
+  }
+  .iris {
+    transform: translateX(-4cqw);
+  }
 }
 :host([data-state='fan']) .arm--left {
   transform: rotate(86deg);
 }
 :host([data-state='frost']) {
   .rig {
-    animation: shiver 100ms linear alternate infinite;
+    animation: huddle var(--scene-ms) ease-in-out;
+  }
+  .spin {
+    animation: shiver 110ms 330ms linear alternate 14;
   }
   .arm {
     z-index: 2;
-    animation: warm 0.2s ease-in-out infinite alternate;
+    animation: warm var(--scene-ms) ease-in-out;
   }
-  .arm--right {
-    --warm: 68deg;
+  .lid--upper {
+    animation: squint var(--scene-ms) ease-in-out;
   }
 }
 :host([data-state='umbrella']) {
   .umbrella {
     opacity: 1;
     transform: none;
-    animation: twirl 650ms ease-in-out alternate 4;
+    animation: twirl var(--scene-ms) ease-in-out;
   }
   .arm--right {
     z-index: 1;
     transform: rotate(162deg);
+    animation: grip var(--scene-ms) ease-in-out;
+  }
+  .hop {
+    animation: tug var(--scene-ms) ease-in-out;
+  }
+  .iris {
+    transform: translate(4cqw, -4cqw);
   }
 }
 :host([data-state='thunder']) {
@@ -319,6 +341,9 @@
   }
   .bolt {
     animation: flash var(--scene-ms) ease-out;
+  }
+  .spin {
+    animation: shiver 90ms 720ms linear alternate 6;
   }
 }
 
@@ -533,45 +558,122 @@
   }
 }
 @keyframes lean {
-  24%,
-  75% {
-    transform: rotate(16deg);
+  13% {
+    transform: translateX(4px) rotate(12deg);
   }
-  48% {
-    transform: rotate(8deg);
+  30% {
+    transform: rotate(-9deg);
+  }
+  51% {
+    transform: translateX(7px) rotate(18deg);
+  }
+  73% {
+    transform: translateX(-2px) rotate(-12deg);
+  }
+  88% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes brace-wind {
+  17%,
+  54% {
+    transform: rotate(calc(var(--side) * 70deg - 39deg));
+  }
+  34%,
+  76% {
+    transform: rotate(calc(var(--side) * 80deg + 24deg));
+  }
+}
+@keyframes squint {
+  15%,
+  60% {
+    transform: translateY(-57%);
+  }
+  34%,
+  75% {
+    transform: translateY(-72%);
+  }
+}
+@keyframes huddle {
+  15%,
+  69% {
+    transform: translateY(3px) scale(0.93, 0.91);
+  }
+  87% {
+    transform: translateY(-2px) scale(0.98, 1.04);
   }
 }
 @keyframes shiver {
   from {
-    transform: translateX(-1px);
+    transform: translateX(-1px) rotate(-1.5deg);
   }
   to {
-    transform: translateX(1px);
+    transform: translateX(1px) rotate(1.5deg);
   }
 }
 @keyframes warm {
-  from {
-    transform: rotate(var(--warm, -68deg)) scaleY(1.44);
+  17%,
+  33%,
+  49%,
+  65%,
+  81% {
+    transform: translateY(7px) rotate(calc(var(--side) * -55deg)) scaleY(1.52);
   }
-  to {
-    transform: rotate(var(--warm, -68deg)) scaleY(1.26);
+  25%,
+  41%,
+  57%,
+  73% {
+    transform: translateY(7px) rotate(calc(var(--side) * -65deg)) scaleY(1.55);
   }
 }
 @keyframes twirl {
-  from {
-    transform: rotate(-14deg);
+  17% {
+    transform: translateX(-3px) rotate(-12deg);
   }
-  to {
-    transform: rotate(12deg);
+  38% {
+    transform: translateX(4px) rotate(32deg);
+  }
+  56% {
+    transform: translateX(-2px) rotate(-8deg);
+  }
+  76% {
+    transform: translateX(2px) rotate(18deg);
+  }
+  89% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes grip {
+  17%,
+  56% {
+    transform: rotate(153deg);
+  }
+  38%,
+  76% {
+    transform: rotate(173deg);
+  }
+}
+@keyframes tug {
+  20%,
+  58% {
+    transform: rotate(-5deg);
+  }
+  41% {
+    transform: translateY(-5px) rotate(8deg);
+  }
+  78% {
+    transform: rotate(3deg);
   }
 }
 @keyframes flash {
   0%,
-  24%,
+  13%,
+  30%,
   100% {
     opacity: 0;
   }
-  12% {
+  6%,
+  18% {
     opacity: 1;
   }
 }

@@ -9,6 +9,7 @@ import type { MascotOuting } from '../../../../core/services/mascot.service';
 export const motionDuration = {
   ...sceneDuration,
   away: 0,
+  press: 0,
   jump: 820,
   thinking: 4000,
   joy: 700,
@@ -79,11 +80,22 @@ export class MascotState {
   interact(name: 'wake' | 'dizzy' | 'shy'): void {
     if (this.canStart('interaction')) this.#enter(name, 'interaction');
   }
+  press(): void {
+    if (
+      this.canStart('interaction') ||
+      this.#active()?.source === 'interaction'
+    )
+      this.#enter('press', 'interaction');
+  }
+  release(): void {
+    const current = this.#active();
+    if (current?.name === 'press') this.#finish(current);
+  }
   task(name: MascotReaction): void {
     if (this.canStart('task')) this.#enter(name, 'task');
     else if (this.#active()?.source !== 'preview') this.#pending = name;
   }
-  preview(name: Exclude<Motion, 'away' | 'jump'>): void {
+  preview(name: Exclude<Motion, 'away' | 'jump' | 'press'>): void {
     this.#pending = null;
     this.#enter(name, 'preview');
   }
@@ -139,7 +151,7 @@ export class MascotState {
       endsAt: duration ? Date.now() + duration : null,
     };
     this.#active.set(current);
-    // A jump ends on the Web Animation's finish event. Sleep and away
+    // A jump ends on the Web Animation's finish event. Sleep, press and away
     // last until an external event. All other scenes share this one timer.
     if (duration && name !== 'jump') {
       this.#timer = setTimeout(() => this.#finish(current), duration);

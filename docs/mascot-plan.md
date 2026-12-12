@@ -21,7 +21,7 @@ The eyes are what the mascot is about.
   the upper lid's shadow) holding a blue iris with fibres, a dark limbal ring, an amber ring around
   the pupil and the pupil. Reflections stay put while the iris moves under them. Upper lid for
   blinking, lower lid for smiling eyes, both in the body's colour.
-- **Gaze.** `TodoMascotComponent` aims each eye on its own at the pointer, a touch or the focused
+- **Gaze.** `MascotGaze` aims each eye on its own at the pointer, a touch or the focused
   element. Viewing distance scales with eye height. The round irises move by at most 23% of
   their diameter horizontally and 17% vertically. The upper lid follows the eye up and down.
   The aim is written once per frame to `--look-*` custom properties on the eyes, without signals,
@@ -45,20 +45,25 @@ The eyes are what the mascot is about.
 
 ## States
 
-| State           | Motion                                        | Timing                                     |
-| --------------- | --------------------------------------------- | ------------------------------------------ |
-| `idle` breathe  | body moves up and down slightly               | 4 s loop, `ease-in-out`                    |
-| `idle` blink    | upper lids close (~60 ms) and open (~150 ms)  | random single or double blink every 3–8 s  |
-| `idle` mischief | wave and a small hop                          | a wave, stretch or balance after short pauses   |
-| `joy`           | crouch and jump, arms up, smiling eyes at you | once, 700 ms; arms use the button's spring |
+| State           | Motion                                        | Timing                                        |
+| --------------- | --------------------------------------------- | --------------------------------------------- |
+| `idle` breathe  | Body expands, hands follow slightly later     | 4 s loop with easing                          |
+| `idle` blink    | Single or double blink                        | 3–8 s between checks, 2–4.6 s in the evening |
+| `idle` mischief | Wave, stretch or balance                      | After a short pause                           |
+| `press`         | Crouch, narrow eyes and raise arms            | Until release or cancellation                 |
+| `joy`           | Twist, double bounce or leap with smiling eyes | 700 ms                                        |
 
 ## Trip
 
 At each eligible check MascotService draws from a weighted pool, excluding the previous
 three choices. The somersault (3.6 s) and pirouette (3 s) end in two seconds of dizziness.
-The walk takes 12 s. Shorter scenes include reading, coffee, balancing, sneaking,
+The walk takes 12 s. Hands trail the steps by 70 ms. During a pirouette the
+arms tuck in as the spin accelerates, then spread to brake. The eyes stop spinning
+before the last balance corrections. Shorter scenes include reading, coffee, balancing, sneaking,
 hiding, push-ups, stretching, juggling, a balloon and a magic trick. Morning increases
-the chance of coffee or stretching, evening of yawning. With weather enabled the
+the chance of coffee or stretching. Afternoon favours juggling, balancing and walking.
+From 19:00 local time, reading and yawning become more likely. Yawns get another
+boost after 21:00. With weather enabled the
 current conditions can add a fan, umbrella, shivering, wind, thunder or building a snowman.
 
 - The balloon carries the character above the viewport. After three seconds away it
@@ -135,7 +140,12 @@ Finishing the last open task across all groups takes priority and triggers confe
 
 ## Attention and rest
 
-The first visit of the local day gets a wave. Hovering for a few seconds prompts a shy peek.
+The first visit of the local day gets a wave. Fast passes near the button lift the
+hands sooner. The eyes keep their usual travel limits. The first idle check after
+650 ms of hover starts a curious tilt, followed by a shy peek after 2.2 seconds.
+A primary pointer press crouches the mascot until release, cancellation or window
+blur. The button still opens the form through its normal click handler. Switching
+to reduced motion cancels the hold. A release outside the button opens no form.
 Circling the button quickly makes the character dizzy. After 15 seconds of inactivity the
 mascot looks curious (concerned if a visible task is overdue), then bored at 45 seconds,
 yawns at 90 and sleeps at 120. At night it wears a sleeping cap unless the Christmas hat
@@ -150,6 +160,7 @@ on its own. Mascots register with `MascotPreviewService` in dev mode only. A new
 there. The expanded bar counts down the remaining seconds of timed animations
 and shows when the scheduler will next check whether a button outing can start.
 
-The development bar derives its extra buttons from sceneDuration in core/services/mascot-scenes.ts.
+Repeated Joy previews cycle through the three jumps. Test the hold on the actual
+add button with the toolbar collapsed. The development bar derives its extra buttons from sceneDuration in core/services/mascot-scenes.ts.
 Add both translations under MASCOT_PREVIEW. Explicit preview scenes override ordinary events and discard task feedback.
 Selecting another scene or closing the bar ends a sleep preview immediately.

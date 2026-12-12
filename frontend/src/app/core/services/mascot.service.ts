@@ -21,6 +21,15 @@ export class MascotService {
 
   #recent: (MascotOuting | MascotScene)[] = [];
   #welcomed = '';
+  #cheer = 0;
+
+  // Persist the sequence across button and form instances.
+  nextCheer(): string {
+    const styles = ['twist', 'bounce', 'leap'];
+    const style = styles[this.#cheer];
+    this.#cheer = (this.#cheer + 1) % styles.length;
+    return style;
+  }
 
   welcomeToday(): boolean {
     const today = new Date().toDateString();
@@ -53,7 +62,9 @@ export class MascotService {
       'coffee',
     ];
     if (hour >= 5 && hour < 11) pool.push('coffee', 'stretch', 'coffee');
-    if (hour >= 20 || hour < 5) pool.push('yawn', 'yawn');
+    if (hour >= 15 && hour < 19) pool.push('juggle', 'balance', 'walk');
+    if (hour >= 19 || hour < 5) pool.push('yawn', 'read', 'read');
+    if (hour >= 21 || hour < 5) pool.push('yawn', 'yawn');
     if (weather) pool.push(weather, weather, weather, weather);
     const choices = pool.filter((x) => !this.#recent.includes(x));
     const outing = choices[Math.floor(Math.random() * choices.length)];

@@ -59,7 +59,7 @@ import { FormPose, MascotState, Motion, motionDuration } from './mascot-state';
     'aria-hidden': 'true',
     '[attr.data-state]': 'state()',
     '[class.is-night]': 'night()',
-    '[class.is-alt]': 'variant()',
+    '[attr.data-cheer]': "state() === 'joy' ? cheer() : null",
     '[style.--scene-ms]': 'duration()',
     '[class.is-plain]': '!enabled()',
     '[class.is-guide]': '!!guide()',
@@ -79,7 +79,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   static readonly TRIP_EVERY_MS = 30000;
   readonly overdue = input(false);
   readonly night = signal(false);
-  readonly variant = signal(false);
+  readonly cheer = signal('leap');
   /** False: only the plain "+" button, without the character. */
   readonly enabled = input(true);
   /**
@@ -210,7 +210,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     );
     switch (name) {
       case 'joy':
-        this.variant.update((v) => !v);
+        this.cheer.set(this.#mascot.nextCheer());
         this.run.update((n) => n + 1);
         break;
       case 'trip':
@@ -232,6 +232,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       return;
     }
     if (!this.#motion.canStart('ambient')) return;
+    if (this.#idle.inspectHover()) {
+      this.#motion.ambient('curious');
+      return;
+    }
     if (this.#mascot.welcomeToday()) {
       this.#motion.ambient('welcome');
       return;
@@ -300,6 +304,26 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   #watchActivity(): void {
     const activity = (): void => this.#activity();
+    const button = this.#host.closest('button');
+    const onPress = (event: PointerEvent): void => {
+      if (
+        event.isPrimary &&
+        event.button === 0 &&
+        this.#canAnimate() &&
+        !this.#preview.isOpen()
+      ) {
+        this.#idle.leave();
+        this.#motion.press();
+      }
+    };
+    const release = (event: Event): void => {
+      if (event instanceof PointerEvent && !event.isPrimary) return;
+      this.#motion.release();
+    };
+    button?.addEventListener('pointerdown', onPress);
+    document.addEventListener('pointerup', release, true);
+    document.addEventListener('pointercancel', release, true);
+    window.addEventListener('blur', release);
     const onPointer = (event: PointerEvent): void => {
       if (!this.enabled()) return;
       activity();
@@ -308,7 +332,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         !this.#reducedMotion() &&
         !this.#preview.isOpen() &&
         event.pointerType === 'mouse' &&
-        this.#idle.pointer(event, this.#host.getBoundingClientRect()) &&
+        !event.buttons &&
+        this.#idle.pointer(event, this.#gaze.bounds()) &&
         this.#canAnimate()
       )
         this.#motion.interact('dizzy');
@@ -372,6 +397,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     document.addEventListener('focusin', onFocus);
     root.addEventListener('pointerleave', onLeave);
     this.#destroyRef.onDestroy(() => {
+      button?.removeEventListener('pointerdown', onPress);
+      document.removeEventListener('pointerup', release, true);
+      document.removeEventListener('pointercancel', release, true);
+      window.removeEventListener('blur', release);
       motion.removeEventListener('change', onMotionChange);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('pointermove', onPointer);

@@ -1,6 +1,31 @@
 {
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-12",
+      "title": { "pl": "Gesty maskotki", "en": "Mascot gestures" },
+      "highlights": [
+        {
+          "pl": "Maskotka reaguje na tempo ruchu kursora i ugina się, gdy przytrzymujesz przycisk dodawania zadania.",
+          "en": "The mascot reacts to pointer speed and crouches when you hold the add button."
+        },
+        {
+          "pl": "Po ukończeniu zadania maskotka może podskoczyć, obrócić się albo odbić dwa razy.",
+          "en": "The mascot can leap, twist or bounce twice when you complete a task."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Na wietrze maskotka łapie równowagę, w deszczu kołysze parasolką, a na mrozie rozciera dłonie.",
+          "en": "The mascot steadies itself in the wind, swings its umbrella in the rain and rubs its hands in the cold."
+        },
+        {
+          "pl": "Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.",
+          "en": "In the evening the mascot blinks, yawns and picks up a book more often."
+        }
+      ]
+    },
+    {
       "version": "1.5.1",
       "date": "2026-12-12",
       "title": { "pl": "Reakcje maskotki", "en": "Mascot reactions" },

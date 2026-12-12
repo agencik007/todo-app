@@ -177,6 +177,42 @@ test('the mascot gets shy on hover and reduced motion cancels the scene', async 
   await expect(todos.formMascot()).toHaveAttribute('data-state', 'idle');
 });
 
+test('a hold can be cancelled or released to open the form', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await page.clock.install();
+  await page.evaluate(() => localStorage.setItem('mascot_welcome', new Date().toDateString()));
+  await page.reload();
+  await todos.addButton().hover();
+  await page.clock.fastForward(1400);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'curious');
+  await page.mouse.down();
+  await page.clock.fastForward(4000);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'press');
+  await page.mouse.move(80, 80);
+  await page.mouse.up();
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  await expect(todos.dialog).toBeHidden();
+
+  await todos.addButton().hover();
+  await page.mouse.down();
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'press');
+  await page.mouse.up();
+  await expect(todos.dialog).toBeVisible();
+  await expect(todos.formMascot()).toHaveAttribute('data-state', 'idle');
+});
+
+test('reduced motion cancels the hold without disabling the button', async ({ page }) => {
+  const todos = new TodosPage(page);
+  await todos.addButton().hover();
+  await page.mouse.down();
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'press');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+  expect(await todos.mascotAnimation(todos.mascot(), '.arm--left')).toBe('none');
+  await page.mouse.up();
+  await expect(todos.formMascot()).toHaveAttribute('data-state', 'idle');
+});
+
 test("the mascot's eyes follow the pointer", async ({ page }) => {
   const todos = new TodosPage(page);
   await expect(todos.mascotEye()).toBeVisible();

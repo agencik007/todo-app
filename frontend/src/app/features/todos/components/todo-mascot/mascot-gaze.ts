@@ -29,6 +29,9 @@ export class MascotGaze {
   /** Where the eyes look; null is straight ahead, at the user. */
   #gazeTarget: Point | null = null;
   #gazeFrame = 0;
+  #lastSample: Point | null = null;
+  #sampleTime = 0;
+  #bounds: DOMRect | null = null;
   /** When the pointer, a touch or the focus last gave the eyes a target. */
   #lastLookAt = 0;
   #wanderTimer: ReturnType<typeof setTimeout> | null = null;
@@ -52,6 +55,8 @@ export class MascotGaze {
     cancelAnimationFrame(this.#gazeFrame);
     this.#gazeFrame = 0;
     this.#gazeTarget = null;
+    this.#lastSample = null;
+    this.#bounds = null;
   }
   start(): void {
     this.request();
@@ -96,9 +101,16 @@ export class MascotGaze {
     }
   }
 
+  bounds(): DOMRect {
+    return (this.#bounds ??= this.#host.getBoundingClientRect());
+  }
+
   request(): void {
     if (this.#view.enabled() && !this.#gazeFrame) {
-      this.#gazeFrame = requestAnimationFrame(() => this.#aimEyes());
+      this.#gazeFrame = requestAnimationFrame(() => {
+        this.#aimEyes();
+        this.#bounds = null;
+      });
     }
   }
 
@@ -127,19 +139,40 @@ export class MascotGaze {
         ? []
         : eyes.map((eye) => eye.getBoundingClientRect());
     if (!field && this.#view.state() === 'idle' && this.#view.enabled()) {
-      const rect = this.#host.getBoundingClientRect();
+      const rect = this.bounds();
       const dx = target ? target.x - rect.left - rect.width / 2 : 0;
       const dy = target ? target.y - rect.top - rect.height / 2 : 0;
       const proximity =
         target && !this.#reducedMotion()
           ? Math.max(0, 1 - Math.hypot(dx, dy) / (rect.width * 2.2 || 1))
           : 0;
+      // Measure one sample per rendered frame. Fast passes near the face
+      // raise the hands sooner, while the irises keep their fixed travel limits.
+      const now = performance.now();
+      const elapsed = now - this.#sampleTime;
+      const speed =
+        this.#lastSample && target && elapsed > 0 && elapsed < 100
+          ? Math.hypot(
+              target.x - this.#lastSample.x,
+              target.y - this.#lastSample.y,
+            ) / elapsed
+          : 0;
+      this.#lastSample = target;
+      this.#sampleTime = now;
+      const alert = proximity * Math.min(speed / 1.6, 1);
+      this.#host.style.setProperty('--reaction-time', 185 - alert * 105 + 'ms');
       this.#host.style.setProperty(
         '--lean',
         `${((proximity * dx) / (rect.width || 1)) * 9}deg`,
       );
-      this.#host.style.setProperty('--reach', `${38 + proximity * 26}deg`);
-      this.#host.style.setProperty('--interest', String(1 + proximity * 0.16));
+      this.#host.style.setProperty(
+        '--reach',
+        `${38 + proximity * 26 + alert * 18}deg`,
+      );
+      this.#host.style.setProperty(
+        '--interest',
+        String(1 + proximity * 0.16 + alert * 0.12),
+      );
     }
     if (button && target) {
       const host = this.#host.getBoundingClientRect();

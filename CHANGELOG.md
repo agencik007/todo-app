@@ -4,6 +4,13 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.6.0 — 12 grudnia 2026
+
+**Gesty maskotki**
+
+- Na wietrze maskotka łapie równowagę, w deszczu kołysze parasolką, a na mrozie rozciera dłonie.
+- Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.
+
 ## 1.5.1 — 12 grudnia 2026
 
 **Reakcje maskotki**

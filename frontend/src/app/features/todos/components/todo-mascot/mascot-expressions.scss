@@ -20,13 +20,37 @@
     .arm--right {
       transform: rotate(calc(-1 * var(--reach, 38deg)));
     }
+    .arm {
+      transition-duration: var(--reaction-time, 185ms);
+    }
     .rig {
-      scale: var(--press, 1);
-      transition: scale 160ms ease-out;
+      transition: transform 300ms cubic-bezier(0.24, 1.65, 0.42, 1);
+    }
+  }
+  :host([data-state='press']) {
+    .rig {
+      transform: scale(1.11, 0.8);
+      transition: transform 320ms cubic-bezier(0.2, 0.8, 0.25, 1);
     }
     .lid--upper {
-      transform: translateY(var(--press-lid, -84%));
+      transform: translateY(-42%);
+      translate: none;
+      transition: transform 260ms ease-out;
     }
+    .arm {
+      transform: rotate(calc(var(--side) * 78deg));
+      transition: transform 310ms ease-out;
+    }
+    .spin {
+      animation: brace 850ms ease-out forwards;
+    }
+  }
+  :host([data-state='idle']:not(.is-guide):not(.is-plain)) .arm {
+    animation: breathe-arm 4s ease-in-out infinite;
+    animation-play-state: var(--mascot-play, running);
+  }
+  :host([data-state='pirouette']) .arm {
+    animation: tuck var(--scene-ms) ease-in-out;
   }
   :host([data-state='walk']) .spin {
     animation: waddle 1.2s ease-in-out infinite;
@@ -35,16 +59,20 @@
     animation: scan 3s ease-in-out infinite;
   }
   :host([data-state='dizzy']) .arm {
-    animation: flail 480ms ease-in-out alternate 4;
+    animation: flail var(--scene-ms) ease-in-out;
   }
-  :host(.is-alt[data-state='joy']) .spin {
+  :host([data-cheer='bounce']) .rig {
+    animation-name: double-hop;
+  }
+  :host([data-cheer='twist']) .spin {
     animation: twist 700ms ease-in-out;
   }
   :host([data-state='jump']) .arm {
     animation: trail 820ms ease-in-out;
   }
   :host([data-state='jump']) .arm--right {
-    animation-direction: reverse;
+    animation-duration: 785ms;
+    animation-delay: 35ms;
   }
   :host([data-state='curious']) .rig {
     animation: tilt var(--scene-ms) ease-in-out;
@@ -448,16 +476,76 @@
     transform: rotate(7deg);
   }
 }
+@keyframes brace {
+  28% {
+    transform: rotate(-4deg);
+  }
+  60% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: translateY(2px) scale(1.02, 0.96);
+  }
+}
+@keyframes breathe-arm {
+  57% {
+    rotate: calc(var(--side) * 5deg);
+  }
+}
+@keyframes double-hop {
+  10%,
+  53% {
+    transform: scale(1.08, 0.88);
+  }
+  31% {
+    transform: translateY(-12px) rotate(-7deg);
+  }
+  70% {
+    transform: translateY(-8px) rotate(6deg);
+  }
+  86% {
+    transform: scale(1.05, 0.94);
+  }
+}
+@keyframes tuck {
+  10% {
+    transform: rotate(calc(var(--side) * 94deg));
+  }
+  35%,
+  60% {
+    transform: rotate(calc(var(--side) * -42deg)) scaleY(0.8);
+  }
+  84% {
+    transform: rotate(calc(var(--side) * 110deg));
+  }
+  94% {
+    transform: rotate(calc(var(--side) * 25deg));
+  }
+}
 @keyframes flail {
-  to {
-    transform: rotate(105deg);
+  14%,
+  51% {
+    transform: rotate(calc(var(--side) * 88deg - 39deg));
+  }
+  32%,
+  68% {
+    transform: rotate(calc(var(--side) * 80deg + 37deg));
+  }
+  86% {
+    transform: rotate(calc(var(--side) * 32deg));
   }
 }
 @keyframes trail {
-  25% {
-    transform: rotate(54deg);
+  12% {
+    transform: rotate(calc(var(--side) * 18deg));
   }
-  72% {
-    transform: rotate(142deg);
+  43% {
+    transform: rotate(calc(var(--side) * 63deg));
+  }
+  78% {
+    transform: rotate(calc(var(--side) * 142deg));
+  }
+  94% {
+    transform: rotate(calc(var(--side) * 29deg));
   }
 }

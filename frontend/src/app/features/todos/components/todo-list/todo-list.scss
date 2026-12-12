@@ -687,18 +687,16 @@
         0 0 0 1px color-mix(in srgb, var(--p-primary-500) 35%, transparent)
           inset;
 
-      transform: translateY(-2px) scale(1.04);
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(-2px) scale(1.04);
+      }
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     &:active {
-      --press: 1.07 0.88;
-      --press-lid: -46%;
+      transform: scale(0.97);
     }
-  }
-  &:active {
-    transform: scale(0.97);
   }
 
   &:focus-visible {

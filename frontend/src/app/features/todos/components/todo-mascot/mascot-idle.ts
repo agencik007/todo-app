@@ -4,6 +4,7 @@ export class MascotIdle {
   #since = Date.now();
   #stage = 0;
   #hover = 0;
+  #inspected = false;
   #angle: number | null = null;
   #turn = 0;
   #lastMove = 0;
@@ -21,6 +22,7 @@ export class MascotIdle {
   }
   leave(): void {
     this.#hover = 0;
+    this.#inspected = false;
     this.#angle = null;
     this.#turn = 0;
   }
@@ -32,7 +34,10 @@ export class MascotIdle {
     const now = Date.now();
     if (r <= 28) {
       if (!this.#hover) this.#hover = now;
-    } else this.#hover = 0;
+    } else {
+      this.#hover = 0;
+      this.#inspected = false;
+    }
     if (r > 160 || r < 30 || now - this.#lastMove > 250) {
       this.#angle = null;
       this.#turn = 0;
@@ -49,6 +54,13 @@ export class MascotIdle {
       }
     }
     return false;
+  }
+
+  inspectHover(): boolean {
+    if (this.#inspected || this.#hover <= 0 || Date.now() - this.#hover < 650)
+      return false;
+    this.#inspected = true;
+    return true;
   }
 
   takeHover(): boolean {
@@ -92,7 +104,11 @@ export class MascotIdle {
           : 'balance';
     }
     if (now >= this.#blinkAt) {
-      this.#blinkAt = now + 2200 + Math.random() * 4900;
+      const hour = new Date(now).getHours();
+      const sleepy = hour >= 19 || hour < 5;
+      this.#blinkAt =
+        now +
+        (sleepy ? 2000 + Math.random() * 2600 : 3000 + Math.random() * 5000);
       return 'blink';
     }
     return null;
