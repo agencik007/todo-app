@@ -1,6 +1,31 @@
 {
   "releases": [
     {
+      "version": "1.5.0",
+      "date": "2026-12-12",
+      "title": { "pl": "Nowa ikona i powitanie", "en": "A new icon and welcome" },
+      "highlights": [
+        {
+          "pl": "Aplikacja ma nową ikonę: trzy odhaczone zadania na kolorowym kaflu, taką samą w panelu bocznym, na karcie przeglądarki i po instalacji.",
+          "en": "The app has a new icon: three ticked tasks on a colored tile, the same in the sidebar, the browser tab and the installed app."
+        },
+        {
+          "pl": "Po zalogowaniu ikona odhacza swoje zadania, a potem leci do maskotki.",
+          "en": "After you sign in, the icon ticks off its tasks and then flies to the mascot."
+        },
+        {
+          "pl": "Ikona na karcie przeglądarki przyjmuje kolor wybranej palety.",
+          "en": "The icon in the browser tab takes on the color of your chosen palette."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Animacja logowania jest krótsza i spokojniejsza.",
+          "en": "The sign-in animation is shorter and calmer."
+        }
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-12-12",
       "title": { "pl": "Maskotka ożywa", "en": "Your mascot comes to life" },
