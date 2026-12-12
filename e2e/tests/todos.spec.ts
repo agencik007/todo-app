@@ -134,6 +134,33 @@ test('the balloon leaves the viewport for three seconds and returns to the add b
   expect(await todos.mascot().getAttribute('popover')).toBeNull();
 });
 
+test('a gesture finishes before the latest task reaction plays', async ({
+  page,
+  request,
+  loggedIn,
+}) => {
+  const todos = new TodosPage(page);
+  for (const title of ['First task', 'Second task']) {
+    await createTodoViaApi(request, loggedIn, { title });
+  }
+  await page.clock.install();
+  await page.evaluate(() => localStorage.setItem('mascot_welcome', new Date().toDateString()));
+  await page.reload();
+  await todos.addButton().hover();
+  await page.clock.fastForward(3500);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'shy');
+  for (const title of ['First task', 'Second task']) {
+    const checkbox = todos.row(title).getByRole('checkbox');
+    await checkbox.click();
+    await expect(checkbox).toBeChecked();
+    await expect(todos.mascot()).toHaveAttribute('data-state', 'shy');
+  }
+  await page.clock.fastForward(2500);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'finale');
+  await page.clock.fastForward(3100);
+  await expect(todos.mascot()).toHaveAttribute('data-state', 'idle');
+});
+
 test('the mascot gets shy on hover and reduced motion cancels the scene', async ({ page }) => {
   const todos = new TodosPage(page);
   await page.clock.install();

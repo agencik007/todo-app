@@ -19,7 +19,7 @@
 
 $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-$sun-duration: 4000ms; // TodoMascotComponent.SUN_MS
+$sun-duration: 4000ms; // motionDuration.sun
 $storm-period: 6s;
 
 // The weather's states, calm only: one selector with :is(), so each rule is

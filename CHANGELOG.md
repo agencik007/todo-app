@@ -4,6 +4,12 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.5.1 — 12 grudnia 2026
+
+**Reakcje maskotki**
+
+- Po powrocie do karty maskotka pomija przerwane animacje.
+
 ## 1.5.0 — 12 grudnia 2026
 
 **Lot balonikiem**

@@ -901,6 +901,11 @@ docker-compose -f docker/docker-compose.yml --env-file docker/docker.env exec ba
 
 ## 📁 Project Structure
 
+The [task mascot](docs/mascot-plan.md#state-transitions) lives in
+`frontend/src/app/features/todos/components/todo-mascot/`. Each instance has its own
+state controller for scene priorities and pending reactions. Separate classes handle
+idle gestures, eye tracking and flights.
+
 ```
 todo-app/
 ├── backend/                 # Python FastAPI backend

@@ -45,7 +45,17 @@ export type MascotScene = keyof typeof sceneDuration;
 
 export type TaskFeedback =
   'created' | 'failed' | 'undone' | 'completed' | 'overdue' | 'last';
-export type MascotReaction = MascotScene | 'joy';
+export type MascotReaction =
+  | 'joy'
+  | 'motivated'
+  | 'clap'
+  | 'proud'
+  | 'dance'
+  | 'finale'
+  | 'relieved'
+  | 'nod'
+  | 'confused'
+  | 'surprised';
 
 export class TaskReactions {
   #recent: number[] = [];

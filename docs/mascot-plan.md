@@ -100,6 +100,29 @@ Leaving the description makes both hands point at the submit button until the ti
 or description regains focus. An empty title redirects the guide to the title field.
 With reduced motion the bubble, eyes and hands hold their poses.
 
+## State transitions
+
+Each button or form mascot owns its own `MascotState` in the `todo-mascot` directory.
+The component connects Angular inputs and browser events to that controller.
+`MascotIdle` detects gestures and inactivity, `MascotGaze` measures eyes and caret
+positions, and `MascotFlight` owns the top layer and Web Animations.
+
+The controller ranks events by source. From highest to lowest, the order is
+form transfers, pointer interactions and waking, task feedback, weather, autonomous
+scenes, sleep and idle. Weather and autonomous scenes cannot wake a sleeping mascot.
+A guided form falls back to its current field pose when a temporary scene ends.
+
+During a transfer or interaction, each task replaces the pending reaction.
+Landing or finishing the gesture plays that reaction once. New task feedback
+also replaces an active task reaction. Lower priority background events expire
+immediately. A completed trip or pirouette leads to dizziness only on a normal finish.
+
+Timed scenes share one completion timer per instance. A jump ends on the browser
+animation finish event. Each callback checks the active scene identity so a late
+completion cannot stop its successor. Resizing ends a pinned flight and preserves
+pending feedback. Hiding the tab, disabling the mascot or switching to reduced motion
+clears the pending reaction and cancels the scene.
+
 ## Motion rules
 
 Only `transform` and `opacity` move. The button (the hit area) stays still; its content jumps. With
@@ -128,5 +151,5 @@ there. The expanded bar counts down the remaining seconds of timed animations
 and shows when the scheduler will next check whether a button outing can start.
 
 The development bar derives its extra buttons from sceneDuration in core/services/mascot-scenes.ts.
-Add both translations under MASCOT_PREVIEW. Sleep persists until another scene is chosen
-or normal interaction resumes after closing the bar.
+Add both translations under MASCOT_PREVIEW. Explicit preview scenes override ordinary events and discard task feedback.
+Selecting another scene or closing the bar ends a sleep preview immediately.

@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.5.1",
+      "date": "2026-12-12",
+      "title": { "pl": "Reakcje maskotki", "en": "Mascot reactions" },
+      "highlights": [
+        {
+          "pl": "Gdy kończysz kilka zadań podczas skoku lub gestu maskotki, po animacji zobaczysz reakcję na ostatnią zmianę.",
+          "en": "If you finish several tasks during a jump or gesture, the mascot reacts to the latest change when the animation ends."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Po powrocie do karty maskotka pomija przerwane animacje.",
+          "en": "The mascot skips interrupted animations when you return to the tab."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-12-12",
       "title": { "pl": "Lot balonikiem", "en": "Balloon ride" },

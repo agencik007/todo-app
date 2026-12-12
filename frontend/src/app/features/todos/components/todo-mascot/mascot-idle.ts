@@ -51,13 +51,16 @@ export class MascotIdle {
     return false;
   }
 
+  takeHover(): boolean {
+    if (this.#hover <= 0 || Date.now() - this.#hover < 2200) return false;
+    this.#hover = -1;
+    return true;
+  }
+
   next(overdue: boolean): MascotScene | 'blink' | null {
     const now = Date.now();
     const quiet = now - this.#since;
-    if (this.#hover > 0 && now - this.#hover >= 2200) {
-      this.#hover = -1;
-      return 'shy';
-    }
+
     const stage =
       quiet >= 120000
         ? 4
