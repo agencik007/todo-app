@@ -10,6 +10,17 @@ body {
 }
 
 .app-shell {
+  // The fixed desktop sidebar sits beside both the task list and its offline notice.
+  @include responsive.min-width(responsive.$md) {
+    &:has(app-sidebar) {
+      --app-sidebar-width: 260px;
+    }
+
+    &:has(app-sidebar .sidebar.collapsed) {
+      --app-sidebar-width: 68px;
+    }
+  }
+
   display: flex;
   flex-direction: column;
   height: 100vh;

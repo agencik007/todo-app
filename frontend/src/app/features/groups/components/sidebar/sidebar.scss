@@ -18,14 +18,10 @@
 }
 
 .sidebar-placeholder {
-  width: 260px;
+  width: var(--app-sidebar-width, 260px);
   height: 100%;
   flex-shrink: 0;
   transition: width var(--app-transition-slow);
-
-  &.collapsed {
-    width: 68px;
-  }
 
   @media (max-width: 767px) {
     display: none;
@@ -35,7 +31,7 @@
 .sidebar {
   height: 100vh;
   height: 100dvh;
-  width: 260px;
+  width: var(--app-sidebar-width, 260px);
   position: fixed;
   top: 0;
   left: 0;
@@ -50,8 +46,6 @@
   overflow: hidden;
 
   &.collapsed {
-    width: 68px;
-
     .sidebar-header {
       justify-content: center;
       padding: 1.25rem 0.75rem;
