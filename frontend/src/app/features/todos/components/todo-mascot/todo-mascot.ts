@@ -106,12 +106,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   static readonly JUMP_MS = 820;
   /** How far the jump rises above a straight line from start to landing. */
   static readonly JUMP_ARC_PX = 90;
-  /**
-   * How far in front of the screen the eyes sit, in px: the smaller, the
-   * sooner they turn all the way, and the more they cross when the pointer is
-   * right in front of them.
-   */
-  static readonly GAZE_DEPTH_PX = 70;
+  /** Scale the virtual viewing distance with the face, including browser zoom. */
+  static readonly GAZE_DEPTH_IN_EYE_HEIGHTS = 2.8;
   /** With no pointer, focus or touch for this long, the eyes look around. */
   static readonly WANDER_AFTER_MS = 4000;
   /** The guide points this far into the field, where its text starts. */
@@ -618,13 +614,16 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       const rect = this.#host.getBoundingClientRect();
       const dx = target ? target.x - rect.left - rect.width / 2 : 0;
       const dy = target ? target.y - rect.top - rect.height / 2 : 0;
-      const near = target && !this.#reducedMotion() && Math.hypot(dx, dy) < 120;
+      const proximity =
+        target && !this.#reducedMotion()
+          ? Math.max(0, 1 - Math.hypot(dx, dy) / (rect.width * 2.2 || 1))
+          : 0;
       this.#host.style.setProperty(
         '--lean',
-        near ? Math.sign(dx) * Math.min(7, Math.abs(dx) / 10) + 'deg' : '0deg',
+        `${((proximity * dx) / (rect.width || 1)) * 9}deg`,
       );
-      this.#host.style.setProperty('--reach', near ? '76deg' : '38deg');
-      this.#host.style.setProperty('--interest', near ? '1.16' : '1');
+      this.#host.style.setProperty('--reach', `${38 + proximity * 26}deg`);
+      this.#host.style.setProperty('--interest', String(1 + proximity * 0.16));
     }
     if (button && target) {
       const host = this.#host.getBoundingClientRect();
@@ -644,33 +643,18 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     eyes.forEach((eye, i) => {
       const rect = rects[i];
       if (!target || !rect) {
-        for (const name of [
-          '--look-x',
-          '--look-y',
-          '--look-turn',
-          '--look-squash',
-        ]) {
-          eye.style.removeProperty(name);
-        }
+        eye.style.removeProperty('--look-x');
+        eye.style.removeProperty('--look-y');
         return;
       }
       const dx = target.x - (rect.left + rect.width / 2);
       const dy = target.y - (rect.top + rect.height / 2);
-      const distance = Math.hypot(dx, dy);
-      // The eyeball turns towards a point GAZE_DEPTH_PX in front of the screen
-      const slant = Math.hypot(distance, TodoMascotComponent.GAZE_DEPTH_PX);
-      const cos = TodoMascotComponent.GAZE_DEPTH_PX / slant;
-      // Only the direction comes from screen coordinates. Size the excursion
-      // in the same local units as the iris, independent of rotation and zoom.
-      eye.style.setProperty('--look-x', `${(dx / slant) * 7}cqw`);
-      eye.style.setProperty('--look-y', `${(dy / slant) * 6}cqw`);
-      // A turned iris is seen at an angle: narrower along the turn. Axis only,
-      // so -90..90deg is enough and avoids spinning through 180deg.
-      eye.style.setProperty(
-        '--look-turn',
-        `${dx ? (Math.atan(dy / dx) * 180) / Math.PI : 90}deg`,
-      );
-      eye.style.setProperty('--look-squash', `${0.72 + 0.28 * cos}`);
+      // Only a direction is shared with CSS. The iris never inherits a
+      // screen-space displacement, even while the face is moving or scaled.
+      const depth = rect.height * TodoMascotComponent.GAZE_DEPTH_IN_EYE_HEIGHTS;
+      const slant = Math.hypot(dx, dy, depth) || 1;
+      eye.style.setProperty('--look-x', String(dx / slant));
+      eye.style.setProperty('--look-y', String(dy / slant));
     });
   }
 

@@ -17,6 +17,9 @@
     .arm--left {
       transform: rotate(var(--reach, 38deg));
     }
+    .arm--right {
+      transform: rotate(calc(-1 * var(--reach, 38deg)));
+    }
     .rig {
       scale: var(--press, 1);
       transition: scale 160ms ease-out;

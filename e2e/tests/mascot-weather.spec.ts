@@ -76,7 +76,21 @@ test.describe('with location access', () => {
         el.style.transition = 'none';
       }, scale);
       const box = (await todos.addButton().boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, 1);
+      // Cross the vertical axis of both eyes just above the hat, then stop.
+      const center = box.x + box.width / 2;
+      for (const distance of [0.1, 0.45, 0.8]) {
+        const y = box.y - box.height * distance;
+        await page.mouse.move(center - box.width / 2, y);
+        await page.mouse.move(center + box.width / 2, y, { steps: 6 });
+        await page.mouse.move(center, y, { steps: 4 });
+        await expect.poll(async () => {
+          const eyes = await todos.pupilOffsets();
+          return eyes.length === 2 && eyes.every((eye) =>
+            eye.visible && Math.abs(eye.x) < 0.04 && eye.y < -0.02 && eye.y > -0.09,
+          );
+        }).toBe(true);
+      }
+      await page.mouse.move(center, 1);
       await expect.poll(async () => {
         const offsets = await todos.pupilOffsets();
         return offsets.length === 2 && offsets.every(({ y }) => y < -0.09 && y > -0.19);

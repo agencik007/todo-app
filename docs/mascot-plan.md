@@ -22,8 +22,8 @@ The eyes are what the mascot is about.
   the pupil and the pupil. Reflections stay put while the iris moves under them. Upper lid for
   blinking, lower lid for smiling eyes, both in the body's colour.
 - **Gaze.** `TodoMascotComponent` aims each eye on its own at the pointer, a touch or the focused
-  element, as if at a point 70 px in front of the screen: the eyes cross when the pointer is between
-  them, and a turned iris is drawn narrower along the turn. The upper lid follows the eye up and down.
+  element. Viewing distance scales with eye height. The round irises move by at most 23% of
+  their diameter horizontally and 17% vertically. The upper lid follows the eye up and down.
   The aim is written once per frame to `--look-*` custom properties on the eyes, without signals,
   so following the pointer never runs change detection.
 - **Looking around.** After 4 s without pointer, touch or focus, the eyes glance at random places,

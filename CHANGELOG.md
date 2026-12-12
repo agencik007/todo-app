@@ -4,6 +4,12 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.4.2 — 12 grudnia 2026
+
+**Oczy maskotki**
+
+- Tęczówki pozostają okrągłe, a po powiększeniu widoku spojrzenie nie przesuwa się za daleko w górę.
+
 ## 1.4.1 — 12 grudnia 2026
 
 **Spojrzenie maskotki**

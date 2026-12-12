@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.4.2",
+      "date": "2026-12-12",
+      "title": { "pl": "Oczy maskotki", "en": "Mascot eyes" },
+      "highlights": [
+        {
+          "pl": "Maskotka łagodniej śledzi kursor tuż nad głową.",
+          "en": "The mascot follows your pointer more gently just above its head."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Tęczówki pozostają okrągłe, a po powiększeniu widoku spojrzenie nie przesuwa się za daleko w górę.",
+          "en": "The irises stay round and the eyes no longer look too far up when you zoom in."
+        }
+      ]
+    },
+    {
       "version": "1.4.1",
       "date": "2026-12-12",
       "title": { "pl": "Spojrzenie maskotki", "en": "Mascot gaze" },
