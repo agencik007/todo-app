@@ -16,6 +16,8 @@ import { ChangelogService } from './core/services/changelog.service';
 import { ChristmasService } from './core/services/christmas.service';
 import { CommandPaletteService } from './core/services/command-palette.service';
 import { LoginAnimationService } from './core/services/login-animation.service';
+import { OAuthService } from './core/services/oauth.service';
+import { AuthStore } from './core/store/auth.store';
 import { TodoMascotPreviewComponent } from './features/todos/components/todo-mascot-preview/todo-mascot-preview';
 import { AuthNavComponent } from './layout/auth-nav/components/auth-nav/auth-nav';
 import { ChristmasSnowComponent } from './shared/components/christmas-snow/christmas-snow.component';
@@ -51,11 +53,13 @@ import { WhatsNewDialogComponent } from './shared/components/whats-new-dialog/wh
 export class App implements OnInit {
   readonly #appUpdate = inject(AppUpdateService);
   readonly #changelog = inject(ChangelogService);
+  readonly #loginAnimation = inject(LoginAnimationService);
+  readonly #oauth = inject(OAuthService);
+  readonly #authStore = inject(AuthStore);
 
   protected readonly isCommandPaletteOpen = inject(CommandPaletteService)
     .isOpen;
-  protected readonly isLoginAnimating = inject(LoginAnimationService)
-    .isAnimating;
+  protected readonly isLoginAnimating = this.#loginAnimation.isAnimating;
   protected readonly isHistoryOpen = this.#changelog.historyOpen;
   protected readonly isChristmasActive = inject(ChristmasService).active;
 
@@ -67,8 +71,11 @@ export class App implements OnInit {
   private readonly document = inject(DOCUMENT);
 
   constructor() {
-    // Reads the acknowledged version only in the browser, after hydration.
-    afterNextRender(() => this.#changelog.init());
+    // Browser storage is read only after hydration.
+    afterNextRender(() => {
+      this.#changelog.init();
+      this.#greetProviderSignIn();
+    });
   }
 
   ngOnInit(): void {
@@ -81,6 +88,16 @@ export class App implements OnInit {
       this.translate.currentLang || this.translate.defaultLang;
     if (currentLang) {
       this.document.documentElement.lang = currentLang;
+    }
+  }
+
+  /**
+   * Signing in with a provider reloads the app, so the animation the sign-in
+   * form starts itself is started here, once the session is restored.
+   */
+  #greetProviderSignIn(): void {
+    if (this.#oauth.consumeSignIn() && this.#authStore.isAuthenticated()) {
+      this.#loginAnimation.trigger();
     }
   }
 
