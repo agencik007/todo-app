@@ -3,7 +3,7 @@ import { Page } from '@playwright/test';
 import { newUser, TestUser } from '../fixtures/api';
 import { waitForEmailLink } from '../fixtures/mailhog';
 import { expect, test } from '../fixtures/test';
-import { LoginPage, UserMenu } from '../pages/auth.pages';
+import { loginAnimation, LoginPage, UserMenu, waitForHydration } from '../pages/auth.pages';
 import { FakeProviderPage } from '../pages/fake-provider.page';
 import { TodosPage } from '../pages/todos.page';
 import { WelcomePage } from '../pages/welcome.page';
@@ -42,6 +42,21 @@ test('a new person continues with GitHub, skips the welcome screen and is signed
   await expect(page).toHaveURL(/\/todos/);
   await expect(new TodosPage(page).greeting()).toBeVisible();
   await expect(page.getByRole('button', { name: email })).toBeVisible();
+});
+
+test('signing in with GitHub plays the sign-in animation, a reload does not', async ({ page }) => {
+  await continueWithGitHub(page, newUser().email);
+
+  await expect(loginAnimation(page)).toBeVisible();
+  await expect(loginAnimation(page)).toHaveCount(0);
+  // Used up: this is what keeps a later load from playing it again. The count after
+  // the reload alone could pass before the lazily loaded overlay had a chance to show.
+  expect(await page.evaluate(() => sessionStorage.getItem('oauth_sign_in'))).toBeNull();
+
+  await page.reload();
+  await waitForHydration(page);
+  await expect(new WelcomePage(page).heading).toBeVisible();
+  await expect(loginAnimation(page)).toHaveCount(0);
 });
 
 test('cancelling at the provider returns to the sign-in page with a message', async ({

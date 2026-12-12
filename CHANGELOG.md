@@ -4,6 +4,12 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.5.1 — 12 grudnia 2026
+
+**Animacja po logowaniu przez Google i GitHub**
+
+- Po zalogowaniu przez Google lub GitHub widać tę samą animację co po logowaniu hasłem.
+
 ## 1.5.0 — 12 grudnia 2026
 
 **Nowa ikona i powitanie**

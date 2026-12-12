@@ -43,6 +43,6 @@ export class ProviderButtonsComponent {
 
   protected onSignIn(provider: OAuthProvider): void {
     // A full navigation: the CSP's form-action 'self' rules out a form post
-    window.location.assign(this.#oauth.signInUrl(provider, this.returnUrl()));
+    this.#oauth.signIn(provider, this.returnUrl());
   }
 }

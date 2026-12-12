@@ -8,8 +8,13 @@ import { TestUser } from '../fixtures/api';
  * SSR markup before that is overwritten with the empty form model, and the app
  * only bootstraps after its initializers (e.g. the `/auth/refresh` call) finish.
  */
-async function waitForHydration(page: Page): Promise<void> {
+export async function waitForHydration(page: Page): Promise<void> {
   await page.waitForFunction(() => !document.querySelector('[ngh]'));
+}
+
+/** The overlay shown right after signing in. It is `aria-hidden`, hence the test id. */
+export function loginAnimation(page: Page): Locator {
+  return page.getByTestId('login-animation');
 }
 
 export class LoginPage {

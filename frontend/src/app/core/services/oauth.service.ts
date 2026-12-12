@@ -19,6 +19,9 @@ export function isOAuthProvider(value: unknown): value is OAuthProvider {
   );
 }
 
+/** Set while the browser is away signing in; the app that loads on the way back reads it. */
+const SIGN_IN_PENDING_KEY = 'oauth_sign_in';
+
 /**
  * The sign-in providers the server has keys for, and the browser side of
  * signing in or connecting one. With no provider configured `providers()`
@@ -64,13 +67,32 @@ export class OAuthService {
     return this.#pending;
   }
 
-  /** Address that starts signing in with a provider; the server redirects on. */
-  signInUrl(provider: OAuthProvider, returnUrl: string | null): string {
-    const query = new URLSearchParams({ lang: this.#language.currentLang() });
-    if (returnUrl !== null) {
-      query.set('returnUrl', returnUrl);
+  /** Leaves for the provider; the server redirects on, and back to the app. */
+  signIn(provider: OAuthProvider, returnUrl: string | null): void {
+    this.#setSignInPending(true);
+    // Back to this very page from the browser's cache: nothing was signed in.
+    window.addEventListener(
+      'pageshow',
+      (event) => {
+        if (event.persisted) this.#setSignInPending(false);
+      },
+      { once: true },
+    );
+    window.location.assign(this.#signInUrl(provider, returnUrl));
+  }
+
+  /**
+   * True once, on the first load after `signIn()`. A sign-in that failed or was
+   * abandoned answers true too, so the caller checks there is a session.
+   */
+  consumeSignIn(): boolean {
+    try {
+      const pending = sessionStorage.getItem(SIGN_IN_PENDING_KEY) !== null;
+      this.#setSignInPending(false);
+      return pending;
+    } catch {
+      return false;
     }
-    return `${this.#apiUrl}/auth/${provider}/login?${query.toString()}`;
   }
 
   /**
@@ -87,5 +109,26 @@ export class OAuthService {
         tap((response) => window.location.assign(response.authorizationUrl)),
         map(() => undefined),
       );
+  }
+
+  #signInUrl(provider: OAuthProvider, returnUrl: string | null): string {
+    const query = new URLSearchParams({ lang: this.#language.currentLang() });
+    if (returnUrl !== null) {
+      query.set('returnUrl', returnUrl);
+    }
+    return `${this.#apiUrl}/auth/${provider}/login?${query.toString()}`;
+  }
+
+  /** Storage can be blocked: signing in still works, only the animation is lost. */
+  #setSignInPending(pending: boolean): void {
+    try {
+      if (pending) {
+        sessionStorage.setItem(SIGN_IN_PENDING_KEY, '1');
+      } else {
+        sessionStorage.removeItem(SIGN_IN_PENDING_KEY);
+      }
+    } catch {
+      // Ignored on purpose.
+    }
   }
 }

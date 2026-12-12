@@ -1,6 +1,26 @@
 {
   "releases": [
     {
+      "version": "1.5.1",
+      "date": "2026-12-12",
+      "title": {
+        "pl": "Animacja po logowaniu przez Google i GitHub",
+        "en": "Animation after signing in with Google and GitHub"
+      },
+      "highlights": [
+        {
+          "pl": "Po zalogowaniu przez Google lub GitHub widać tę samą animację co po logowaniu hasłem.",
+          "en": "Signing in with Google or GitHub now shows the same animation as signing in with a password."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Po zalogowaniu przez Google lub GitHub widać tę samą animację co po logowaniu hasłem.",
+          "en": "Signing in with Google or GitHub now shows the same animation as signing in with a password."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-12-12",
       "title": {
