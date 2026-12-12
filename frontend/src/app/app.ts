@@ -20,6 +20,7 @@ import { TodoMascotPreviewComponent } from './features/todos/components/todo-mas
 import { AuthNavComponent } from './layout/auth-nav/components/auth-nav/auth-nav';
 import { ChristmasSnowComponent } from './shared/components/christmas-snow/christmas-snow.component';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette';
+import { DevToolboxComponent } from './shared/components/dev-toolbox/dev-toolbox';
 import { DynamicBackgroundComponent } from './shared/components/dynamic-background/dynamic-background.component';
 import { LoginAnimationComponent } from './shared/components/login-animation/login-animation';
 import { OfflineBannerComponent } from './shared/components/offline-banner/offline-banner.component';
@@ -42,6 +43,7 @@ import { WhatsNewDialogComponent } from './shared/components/whats-new-dialog/wh
     WhatsNewDialogComponent,
     LoginAnimationComponent,
     TodoMascotPreviewComponent,
+    DevToolboxComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -59,7 +61,7 @@ export class App implements OnInit {
 
   protected readonly appUpdateToastKey = AppUpdateService.TOAST_KEY;
   protected readonly title = 'Todo App';
-  /** Shows the mascot test bar (`ng serve` only). */
+  /** Shows the dev toolbox and the mascot test bar (`ng serve` only). */
   protected readonly isDevMode = isDevMode();
   private readonly translate = inject(TranslateService);
   private readonly document = inject(DOCUMENT);

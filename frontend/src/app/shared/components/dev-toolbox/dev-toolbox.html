@@ -1,0 +1,86 @@
+<div
+  role="toolbar"
+  class="toolbox"
+  [attr.aria-label]="'DEV_TOOLBOX.TITLE' | translate"
+>
+  <button
+    type="button"
+    tooltipPosition="top"
+    size="lg"
+    aria-controls="dev-toolbox-panel"
+    appIconButton
+    [variant]="isOpen() ? 'primary' : 'ghost'"
+    [pTooltip]="'DEV_TOOLBOX.TITLE' | translate"
+    [attr.aria-label]="'DEV_TOOLBOX.TITLE' | translate"
+    [attr.aria-expanded]="isOpen()"
+    (click)="onToggleOpen()"
+  >
+    <i class="pi pi-wrench"></i>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      id="dev-toolbox-panel"
+      class="toolbox__panel"
+    >
+      <section class="toolbox__section">
+        <h2 class="toolbox__heading">{{ 'DEV_TOOLBOX.TOASTS' | translate }}</h2>
+        <div class="toolbox__buttons">
+          @for (item of toasts; track item.severity) {
+            <p-button
+              size="small"
+              severity="secondary"
+              [text]="true"
+              [label]="item.label | translate"
+              (onClick)="onShowToast(item)"
+            />
+          }
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [label]="'DEV_TOOLBOX.TOAST_UPDATE' | translate"
+            (onClick)="onShowUpdateToast()"
+          />
+          <p-button
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'DEV_TOOLBOX.TOAST_CLEAR' | translate"
+            (onClick)="onClearToasts()"
+          />
+        </div>
+      </section>
+
+      <section class="toolbox__section">
+        <h2 class="toolbox__heading">{{ 'DEV_TOOLBOX.BANNERS' | translate }}</h2>
+        <div class="toolbox__buttons">
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="!isOffline()"
+            [outlined]="isOffline()"
+            [label]="
+              (isOffline() ? 'DEV_TOOLBOX.OFFLINE_OFF' : 'DEV_TOOLBOX.OFFLINE_ON') | translate
+            "
+            (onClick)="onToggleOffline()"
+          />
+        </div>
+      </section>
+
+      <section class="toolbox__section">
+        <h2 class="toolbox__heading">{{ 'DEV_TOOLBOX.ANIMATIONS' | translate }}</h2>
+        <div class="toolbox__buttons">
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [label]="'DEV_TOOLBOX.LOGIN_ANIMATION' | translate"
+            [disabled]="isLoginAnimating()"
+            (onClick)="onPlayLoginAnimation()"
+          />
+        </div>
+      </section>
+    </div>
+  }
+</div>

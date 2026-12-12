@@ -528,6 +528,22 @@
     "GO_TO_LIST": "Przejdź do listy zadań",
     "REDUCED_MOTION": "Włączone ograniczenie ruchu, więc nic się nie porusza."
   },
+  "DEV_TOOLBOX": {
+    "TITLE": "Przybornik dewelopera",
+    "TOASTS": "Toasty",
+    "TOAST_SUCCESS": "Sukces",
+    "TOAST_INFO": "Informacja",
+    "TOAST_WARN": "Ostrzeżenie",
+    "TOAST_ERROR": "Błąd",
+    "TOAST_DETAIL": "Przykładowa wiadomość, aby sprawdzić wygląd toasta.",
+    "TOAST_UPDATE": "Aktualizacja aplikacji",
+    "TOAST_CLEAR": "Wyczyść wszystkie",
+    "BANNERS": "Banery",
+    "OFFLINE_ON": "Przejdź offline",
+    "OFFLINE_OFF": "Wróć online",
+    "ANIMATIONS": "Animacje",
+    "LOGIN_ANIMATION": "Animacja logowania"
+  },
   "MASCOT_WEATHER": {
     "NOW": "Teraz {{temp}}°C (odczuwalna {{feelsLike}}°C), {{description}}.",
     "LOCATION": "Nie znam Twojej lokalizacji. Ustaw miasto w Ustawieniach, a podpowiem pogodę.",
