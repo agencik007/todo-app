@@ -380,9 +380,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       this.#gaze.request();
     };
     motion.addEventListener('change', onMotionChange);
-    // A trip or a jump is pinned to screen coordinates measured when it began.
-    // Resizing, zooming or switching device emulation makes them stale, so it
-    // lands back in its place (which the layout has already moved).
+    // A trip is pinned to screen coordinates measured when it began. Resizing,
+    // zooming or switching device emulation makes them stale, so it lands back
+    // in its place (which the layout has already moved). A jump follows its
+    // seat instead: the on-screen keyboard resizes the window mid-air.
     const onResize = (): void => {
       if (this.#flight.pinned) {
         this.#motion.land();
@@ -458,7 +459,8 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   }
   jumpIn(
     from: DOMRect | null,
-    to: DOMRect = this.#host.getBoundingClientRect(),
+    seat: () => DOMRect = () =>
+      (this.#host.parentElement ?? this.#host).getBoundingClientRect(),
   ): void {
     if (
       !this.enabled() ||
@@ -470,6 +472,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       return;
     }
     const finish = this.#motion.jump();
-    this.#flight.jump(from, to, finish);
+    this.#flight.jump(from, seat, finish);
   }
 }
