@@ -7,17 +7,15 @@
 //   --mascot-pupil                                        (hover, focus)
 //   --mascot-play, --mascot-hit                           (still and click-through
 //                                                          when disabled)
-// TodoMascotComponent aims each eye with --look-x, --look-y (iris shift),
-// --look-turn and --look-squash (a turned iris is seen at an angle).
-//
+// Each eye receives a unit direction. All limits are local to the moving layer.
 // Everything that moves is an HTML layer animating only transform and opacity.
 // Sizes inside the body are in cqw, so the face fits the 56 and the 52 px button.
 
 $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-$joy-duration: 700ms; // TodoMascotComponent.JOY_MS
-$trip-duration: 3600ms; // TodoMascotComponent.TRIP_MS
+$joy-duration: 700ms; // motionDuration.joy
+$trip-duration: 3600ms; // motionDuration.trip
 // Eye movements are quick jumps, not glides
-$saccade: 90ms ease-out;
+$saccade: 125ms cubic-bezier(0.23, 1, 0.32, 1);
 
 :host {
   position: absolute;
@@ -161,9 +159,12 @@ $saccade: 90ms ease-out;
       var(--p-sky-500) 55%,
       var(--p-sky-700) 100%
     );
-  transform: translate(var(--look-x, 0px), var(--look-y, 0px))
-    rotate(var(--look-turn, 0deg)) scaleX(var(--look-squash, 1))
-    rotate(calc(-1 * var(--look-turn, 0deg)));
+  // The iris is 27 units across in a 40 × 44 eye. Leave space above
+  // the pupil for the upper lid, including when tracking across the nose.
+  transform: translate(
+    clamp(-23%, calc(var(--look-x, 0) * 23%), 23%),
+    clamp(-17%, calc(var(--look-y, 0) * 17%), 17%)
+  );
   transition: transform $saccade;
 }
 
@@ -228,7 +229,7 @@ $saccade: 90ms ease-out;
     box-shadow: 0 0.8cqw 0
       color-mix(in srgb, var(--p-primary-900) 70%, transparent);
     transform: translateY(-84%);
-    translate: 0 calc(var(--look-y, 0px) * 0.45);
+    translate: 0 clamp(-7%, calc(var(--look-y, 0) * 7%), 7%);
     transition:
       transform 0.12s ease-out,
       translate $saccade;
@@ -273,11 +274,13 @@ $saccade: 90ms ease-out;
   }
 
   &--left {
+    --side: 1;
     left: -4px;
     transform: rotate(38deg);
   }
 
   &--right {
+    --side: -1;
     right: -4px;
     transform: rotate(-38deg);
   }
@@ -290,27 +293,17 @@ $saccade: 90ms ease-out;
 // block at the end
 @media (prefers-reduced-motion: no-preference) {
   :host([data-state='idle']:not(.is-plain)) {
-    .rig {
-      animation: mascot-antic-hop 14s ease-in-out infinite;
-    }
-
     .breath {
       animation: mascot-breathe 4s ease-in-out infinite;
-    }
-
-    .lid--upper {
-      animation: mascot-blink 6s linear infinite;
-    }
-
-    .arm--right {
-      animation: mascot-antic-wave 14s ease-in-out infinite;
-    }
-
-    .rig,
-    .breath,
-    .lid--upper,
-    .arm--right {
       animation-play-state: var(--mascot-play, running);
+    }
+  }
+  :host([data-state='antic']) {
+    .rig {
+      animation: mascot-antic-hop var(--scene-ms) ease-in-out;
+    }
+    .arm--right {
+      animation: mascot-antic-wave var(--scene-ms) ease-in-out;
     }
   }
 }
@@ -328,7 +321,7 @@ $saccade: 90ms ease-out;
 
 @media (prefers-reduced-motion: no-preference) {
   :host(.is-guide[data-state='idle']) .arm--left {
-    animation: mascot-poke 2.6s ease-in-out infinite;
+    animation: mascot-poke 2.6s ease-in-out 1;
     animation-play-state: var(--mascot-play, running);
   }
 }
@@ -382,7 +375,7 @@ $saccade: 90ms ease-out;
 }
 @media (prefers-reduced-motion: no-preference) {
   :host([data-state='urging']) .arm {
-    animation: mascot-poke 2.6s ease-in-out infinite;
+    animation: mascot-poke 2.6s ease-in-out 1;
   }
   :host([data-state='thinking']) .iris {
     animation: thinking-gaze 3s ease-in-out infinite alternate;
@@ -454,12 +447,8 @@ $saccade: 90ms ease-out;
     animation: mascot-jump $joy-duration ease-in-out;
   }
 
-  .arm--left {
-    animation: mascot-cheer-left $joy-duration $spring;
-  }
-
-  .arm--right {
-    animation: mascot-cheer-right $joy-duration $spring;
+  .arm {
+    animation: cheer $joy-duration ease-in-out;
   }
 }
 
@@ -527,7 +516,7 @@ $saccade: 90ms ease-out;
     animation: walk-hop 600ms ease-in-out infinite;
   }
   .arm {
-    animation: walk-arm 600ms ease-in-out infinite alternate;
+    animation: walk-arm 600ms 70ms ease-in-out infinite alternate;
   }
   .arm--right {
     animation-direction: alternate-reverse;
@@ -535,8 +524,14 @@ $saccade: 90ms ease-out;
 }
 
 @keyframes walk-hop {
-  50% {
-    transform: translateY(-4px);
+  12% {
+    transform: scale(1.035, 0.96);
+  }
+  48% {
+    transform: translateY(-5px) scale(0.98, 1.025);
+  }
+  84% {
+    transform: scale(1.04, 0.95);
   }
 }
 @keyframes walk-arm {
@@ -549,9 +544,19 @@ $saccade: 90ms ease-out;
 }
 
 :host([data-state='pirouette']) .spin {
-  animation: pirouette 3s ease-in-out;
+  animation: pirouette var(--scene-ms) ease-in-out;
 }
 @keyframes pirouette {
+  8% {
+    transform: rotate(-34deg) scale(1.09, 0.89);
+    animation-timing-function: cubic-bezier(0.55, 0.02, 0.22, 1);
+  }
+  89% {
+    transform: rotate(1816deg);
+  }
+  95% {
+    transform: rotate(1794deg);
+  }
   to {
     transform: rotate(5turn);
   }
@@ -562,7 +567,7 @@ $saccade: 90ms ease-out;
     animation: dizzy-sway 2s ease-in-out;
   }
   .iris {
-    animation: dizzy-eyes 500ms linear infinite;
+    animation: dizzy-eyes 480ms linear 3;
   }
   .arm--left {
     transform: rotate(12deg);
@@ -647,19 +652,24 @@ $saccade: 90ms ease-out;
   }
 }
 @keyframes dizzy-sway {
-  15%,
-  55% {
-    transform: rotate(-8deg);
+  12% {
+    transform: translateX(-4px) rotate(-13deg);
   }
-  35%,
-  70% {
-    transform: rotate(8deg);
+  31% {
+    transform: translateX(4px) rotate(11deg);
+  }
+  51% {
+    transform: translateX(-3px) rotate(-8deg);
+  }
+  67% {
+    transform: translateX(2px) rotate(5deg);
+  }
+  76%,
+  88% {
+    transform: rotate(-4deg);
   }
   82%,
   94% {
-    transform: rotate(-3deg);
-  }
-  88% {
     transform: rotate(3deg);
   }
 }
@@ -784,110 +794,75 @@ $saccade: 90ms ease-out;
 
 @keyframes mascot-breathe {
   50% {
-    transform: translateY(-1.5px);
+    transform: translateY(-1.5px) scale(0.99, 1.02);
   }
 }
 
-// A real blink: shuts in ~60 ms, opens in ~150 ms. One in the middle of the
-// loop, a double one at its end.
-@keyframes mascot-blink {
-  0%,
-  44%,
-  48.5%,
-  91%,
-  94.5%,
-  95.5%,
-  99%,
-  100% {
-    transform: translateY(-84%);
-  }
-
-  45%,
-  92%,
-  96.5% {
-    transform: translateY(0);
-  }
-}
-
-// The last 8% of 14 s: about a second of mischief
+// Anticipate, hop and settle.
 @keyframes mascot-antic-hop {
   0%,
-  90%,
   100% {
     transform: none;
   }
 
-  92% {
+  20% {
     transform: scale(1.05, 0.93);
   }
 
-  95% {
+  50% {
     transform: translateY(-8px) scale(0.97, 1.04);
   }
 
-  98% {
+  80% {
     transform: scale(1.03, 0.96);
   }
 }
 
 @keyframes mascot-antic-wave {
   0%,
-  90%,
   100% {
     transform: rotate(-38deg);
   }
 
-  92%,
-  96% {
+  20%,
+  60% {
     transform: rotate(-145deg);
   }
 
-  94%,
-  98% {
+  40%,
+  80% {
     transform: rotate(-110deg);
   }
 }
 
 @keyframes mascot-jump {
-  0%,
-  100% {
-    transform: none;
+  16% {
+    transform: scale(1.1, 0.86);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
   }
-
-  18% {
-    transform: scale(1.08, 0.9);
+  48% {
+    transform: translateY(-20px) scale(0.96, 1.055);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
   }
-
-  50% {
-    transform: translateY(-18px) scale(0.95, 1.06);
+  75% {
+    transform: scale(1.1, 0.88);
   }
-
-  80% {
-    transform: scale(1.06, 0.93);
+  89% {
+    transform: scale(0.97, 1.04);
   }
 }
-
-@keyframes mascot-cheer-left {
-  0%,
-  100% {
-    transform: rotate(38deg);
+@keyframes cheer {
+  15% {
+    transform: rotate(calc(var(--side) * 17deg));
   }
-
-  35%,
-  75% {
-    transform: rotate(150deg);
+  41% {
+    transform: rotate(calc(var(--side) * 160deg));
   }
-}
-
-@keyframes mascot-cheer-right {
-  0%,
-  100% {
-    transform: rotate(-38deg);
+  72% {
+    transform: rotate(calc(var(--side) * 134deg));
   }
-
-  35%,
-  75% {
-    transform: rotate(-150deg);
+  90% {
+    transform: rotate(calc(var(--side) * 24deg));
   }
 }
 

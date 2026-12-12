@@ -19,7 +19,7 @@
 
 $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-$sun-duration: 4000ms; // TodoMascotComponent.SUN_MS
+$sun-duration: 4000ms; // motionDuration.sun
 $storm-period: 6s;
 
 // The weather's states, calm only: one selector with :is(), so each rule is
@@ -359,9 +359,9 @@ $storm-period: 6s;
     }
   }
 
-  // Cold: it shivers
+  // Cold: brief shivers between long rests
   :host([data-weather='snow'][data-state='idle']) .spin {
-    animation: weather-shiver 160ms linear infinite alternate;
+    animation: weather-shiver 6s ease-in-out infinite;
   }
 
   // Storm: the umbrella tugs in the wind; each flash startles it
@@ -467,15 +467,24 @@ $storm-period: 6s;
 }
 
 @keyframes weather-shiver {
-  from {
-    translate: -0.5px 0;
+  0%,
+  70%,
+  94%,
+  100% {
+    transform: none;
   }
-
-  to {
-    translate: 0.5px 0;
+  73%,
+  79%,
+  85%,
+  91% {
+    transform: translateX(-1px) rotate(-1deg);
+  }
+  76%,
+  82%,
+  88% {
+    transform: translateX(1px) rotate(1deg);
   }
 }
-
 @keyframes weather-wind {
   to {
     rotate: -6deg;

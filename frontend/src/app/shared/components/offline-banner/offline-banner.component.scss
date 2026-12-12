@@ -1,9 +1,10 @@
+:host {
+  margin-left: var(--app-sidebar-width, 0px);
+  transition: margin-left var(--app-transition-slow);
+}
+
 .offline-banner {
-  // Above the desktop sidebar (fixed, z-index 2000), which would otherwise
-  // cover the start of the text; still in the flow, so it pushes the page
-  // down instead of covering it.
   position: relative;
-  z-index: 2001;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

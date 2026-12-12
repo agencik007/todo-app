@@ -22,6 +22,11 @@ import {
 import { MascotService } from '../../../../core/services/mascot.service';
 import { IconButtonDirective } from '../../../../shared/ui/icon-button/icon-button.directive';
 
+import {
+  MascotScene,
+  sceneDuration,
+} from '../../../../core/services/mascot-scenes';
+
 interface PreviewItem {
   action: MascotPreviewAction;
   label: string;
@@ -56,9 +61,14 @@ export class TodoMascotPreviewComponent {
   static readonly ITEMS: readonly PreviewItem[] = [
     { action: 'idle', label: 'MASCOT_PREVIEW.IDLE', moves: false },
     { action: 'blink', label: 'MASCOT_PREVIEW.BLINK', moves: true },
-    { action: 'antic', label: 'MASCOT_PREVIEW.ANTIC', moves: true },
+
     { action: 'wander', label: 'MASCOT_PREVIEW.WANDER', moves: true },
     { action: 'joy', label: 'MASCOT_PREVIEW.JOY', moves: false },
+    ...(Object.keys(sceneDuration) as MascotScene[]).map((action) => ({
+      action,
+      label: 'MASCOT_PREVIEW.' + action.toUpperCase(),
+      moves: true,
+    })),
     { action: 'trip', label: 'MASCOT_PREVIEW.TRIP', moves: true },
     { action: 'walk', label: 'MASCOT_PREVIEW.WALK', moves: true },
     { action: 'pirouette', label: 'MASCOT_PREVIEW.PIROUETTE', moves: true },
@@ -136,6 +146,7 @@ export class TodoMascotPreviewComponent {
   }
 
   onPlayWeather(scene: MascotWeatherPreview): void {
+    this.target()?.playPreview('idle', null);
     this.#mascotWeather.preview(scene);
   }
 

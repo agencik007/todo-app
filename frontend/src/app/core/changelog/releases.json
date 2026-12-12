@@ -1,6 +1,55 @@
 {
   "releases": [
     {
+      "version": "1.4.0",
+      "date": "2026-12-12",
+      "title": { "pl": "Maskotka ożywa", "en": "Your mascot comes to life" },
+      "highlights": [
+        {
+          "pl": "Maskotka reaguje na dodawanie i kończenie zadań, a po ostatnim zadaniu tańczy wśród konfetti.",
+          "en": "The mascot reacts when you add or complete tasks, and dances with confetti after your last one."
+        },
+        {
+          "pl": "Podczas przerwy maskotka czyta, żongluje albo lata balonikiem, a po dłuższej chwili zasypia.",
+          "en": "During breaks the mascot reads, juggles or takes a balloon ride, and falls asleep after a while."
+        },
+        {
+          "pl": "Oczy maskotki śledzą kursor, a gdy przytrzymujesz przycisk dodawania zadania, maskotka się ugina.",
+          "en": "The mascot’s eyes follow your pointer, and it crouches when you hold the add button."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Po ukończeniu zadania maskotka może podskoczyć, obrócić się albo odbić dwa razy. Kilka zadań ukończonych jedno po drugim nagradza brawami i tańcem.",
+          "en": "When you complete a task, the mascot can leap, twist or bounce twice. Finishing several in quick succession earns applause and a dance."
+        },
+        {
+          "pl": "Maskotka reaguje też na cofnięcie ukończenia zadania.",
+          "en": "The mascot also reacts when you reopen a task."
+        },
+        {
+          "pl": "Przy włączonej pogodzie maskotka łapie równowagę na wietrze, kołysze parasolką w deszczu i rozciera dłonie na mrozie.",
+          "en": "With weather turned on, the mascot steadies itself in the wind, swings its umbrella in the rain and rubs its hands in the cold."
+        },
+        {
+          "pl": "Wieczorem maskotka częściej mruga, ziewa i sięga po książkę.",
+          "en": "In the evening the mascot blinks, yawns and picks up a book more often."
+        },
+        {
+          "pl": "Przytrzymaj kursor nad maskotką, żeby zobaczyć, jak się peszy.",
+          "en": "Hover over the mascot for a moment to see it get shy."
+        },
+        {
+          "pl": "Podczas lotu balonikiem na miejscu maskotki zostaje plus, którym nadal dodasz zadanie.",
+          "en": "During the balloon ride a plus sign stays in the mascot’s place, so you can still add a task."
+        },
+        {
+          "pl": "Na komputerze komunikat o braku połączenia nie zasłania już bocznego panelu.",
+          "en": "On desktop the offline notice no longer covers the sidebar."
+        }
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2026-12-10",
       "title": {

@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
+import { MascotScene } from './mascot-scenes';
+
 const outings = ['trip', 'walk', 'pirouette'] as const;
 export type MascotOuting = (typeof outings)[number];
 
@@ -17,11 +19,56 @@ export class MascotService {
   readonly #enabled = signal(this.#loadEnabled());
   readonly enabled = this.#enabled.asReadonly();
 
-  #outingIndex = 0;
+  #recent: (MascotOuting | MascotScene)[] = [];
+  #welcomed = '';
+  #cheer = 0;
 
-  takeNextOuting(): MascotOuting {
-    const outing = outings[this.#outingIndex];
-    this.#outingIndex = (this.#outingIndex + 1) % outings.length;
+  // Persist the sequence across button and form instances.
+  nextCheer(): string {
+    const styles = ['twist', 'bounce', 'leap'];
+    const style = styles[this.#cheer];
+    this.#cheer = (this.#cheer + 1) % styles.length;
+    return style;
+  }
+
+  welcomeToday(): boolean {
+    const today = new Date().toDateString();
+    if (this.#welcomed === today) return false;
+    this.#welcomed = today;
+    try {
+      if (localStorage.getItem('mascot_welcome') === today) return false;
+      localStorage.setItem('mascot_welcome', today);
+    } catch {
+      /* Storage is optional. */
+    }
+    return true;
+  }
+
+  takeNextOuting(weather: MascotScene | null): MascotOuting | MascotScene {
+    const hour = new Date().getHours();
+    const pool: (MascotOuting | MascotScene)[] = [
+      ...outings,
+      ...outings,
+      'stretch',
+      'stretch',
+      'balance',
+      'sneak',
+      'peek',
+      'juggle',
+      'pushUp',
+      'magic',
+      'balloon',
+      'read',
+      'coffee',
+    ];
+    if (hour >= 5 && hour < 11) pool.push('coffee', 'stretch', 'coffee');
+    if (hour >= 15 && hour < 19) pool.push('juggle', 'balance', 'walk');
+    if (hour >= 19 || hour < 5) pool.push('yawn', 'read', 'read');
+    if (hour >= 21 || hour < 5) pool.push('yawn', 'yawn');
+    if (weather) pool.push(weather, weather, weather, weather);
+    const choices = pool.filter((x) => !this.#recent.includes(x));
+    const outing = choices[Math.floor(Math.random() * choices.length)];
+    this.#recent = [outing, ...this.#recent.slice(0, 2)];
     return outing;
   }
 

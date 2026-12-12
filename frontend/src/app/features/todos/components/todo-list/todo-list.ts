@@ -31,6 +31,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { LanguageService } from '../../../../core/services/language.service';
+import { TaskReactions } from '../../../../core/services/mascot-scenes';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
@@ -265,7 +266,10 @@ export class TodoListComponent implements OnInit {
   readonly editingTodo = this.#store.editingTodo;
   readonly formVisible = this.#store.formVisible;
   readonly saving = this.#store.saving;
-  readonly completedTick = this.#store.completedTick;
+  readonly hasOverdue = computed(() =>
+    this.rows().some((row) => row.due?.state === 'overdue'),
+  );
+  readonly #reactions = new TaskReactions();
   readonly mascotEnabled = this.#mascot.enabled;
   readonly completedTodos = this.#store.completedTodos;
   readonly pendingTodos = this.#store.pendingTodos;
@@ -321,6 +325,15 @@ export class TodoListComponent implements OnInit {
       }
     });
 
+    let seen = this.#store.feedback();
+    effect(() => {
+      const event = this.#store.feedback();
+      if (!event || event === seen) return;
+      const target = this.formVisible() ? this.formMascot() : this.fabMascot();
+      if (!target) return;
+      seen = event;
+      untracked(() => target.react(this.#reactions.next(event.kind)));
+    });
     // Load groups for a session, and again when an offline session turns
     // into a real one (from the offline snapshot first, then the server).
     effect(() => {

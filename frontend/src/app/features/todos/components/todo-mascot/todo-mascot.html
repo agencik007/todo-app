@@ -1,4 +1,18 @@
 @for (key of [run()]; track key) {
+  @if (state() === 'balloon') {
+    <span class="launch-pad"><i class="pi pi-plus"></i></span>
+    <span class="nova">
+      <span class="pulse"></span>
+      <span class="pulse echo"></span>
+      @for (i of rays; track i) {
+        <span
+          class="ray"
+          [style.--i]="i"
+          ><span></span
+        ></span>
+      }
+    </span>
+  }
   <span class="rig">
     <span class="hop">
       <span class="spin">
@@ -8,6 +22,55 @@
             <span class="arm arm--right"></span>
           }
 
+          @switch (state()) {
+            @case ('sleep')
+            @case ('night') {
+              <span class="dream">Z<span>z</span></span>
+              @if (night() && !hat()) {
+                <span class="nightcap"></span>
+              }
+            }
+            @case ('confused') {
+              <span class="question">?</span>
+            }
+            @case ('finale') {
+              @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track i) {
+                <span
+                  class="confetti"
+                  [style.--i]="i"
+                ></span>
+              }
+            }
+            @case ('juggle') {
+              @for (i of [0, 1, 2]; track i) {
+                <i
+                  class="pi pi-plus ball"
+                  [style.--i]="i"
+                ></i>
+              }
+            }
+            @case ('magic') {
+              <span class="spark">✦</span>
+            }
+            @case ('coffee') {
+              <span class="cup"><span></span></span>
+            }
+            @case ('read') {
+              <span class="book"></span>
+            }
+            @case ('balloon') {
+              <span class="tether"><span class="balloon"></span></span>
+            }
+            @case ('snowman') {
+              <span class="snowman"><span></span></span>
+            }
+            @case ('fan') {
+              <span class="fan"></span>
+            }
+            @case ('wind') {
+              <span class="gust"></span>
+            }
+          }
           @if (state() === 'dizzy') {
             <span class="stars">
               @for (star of [0, 1, 2]; track star) {
