@@ -32,6 +32,8 @@ export class GuidedTourService {
   static readonly READY_TIMEOUT_MS = 5000;
   /** How long an unchanged number of found steps counts as "page is ready". */
   static readonly SETTLE_MS = 1200;
+  /** How long the layout must stay still before the open tour re-measures. */
+  static readonly LAYOUT_SETTLE_MS = 150;
 
   readonly #platformId = inject(PLATFORM_ID);
   readonly #document = inject(DOCUMENT);
@@ -45,6 +47,12 @@ export class GuidedTourService {
   readonly isRunning = this.#running.asReadonly();
 
   #driver: Driver | null = null;
+  /** The steps of the open tour, as matched to the page when it started. */
+  #steps: ResolvedTourStep[] = [];
+  /** Stops watching the layout of the open tour. */
+  #unwatch: (() => void) | null = null;
+  /** Set while the tour is closed only to start again (not "finished"). */
+  #restarting = false;
   /** The user the tour was last started for automatically. */
   #autoStartedFor: number | null = null;
 
@@ -125,6 +133,7 @@ export class GuidedTourService {
       '(prefers-reduced-motion: reduce)',
     ).matches;
 
+    this.#steps = resolved;
     const steps: DriveStep[] = resolved.map(({ def, key, element }) => ({
       element,
       popover: {
@@ -159,14 +168,82 @@ export class GuidedTourService {
         aimArrow(popover, state.activeElement, window),
       onDestroyed: (_element, _step, { reason }) => {
         this.#driver = null;
+        this.#steps = [];
+        this.#unwatch?.();
+        this.#unwatch = null;
         this.#running.set(false);
-        if (markAsDone && reason !== 'replaced') {
+        if (markAsDone && reason !== 'replaced' && !this.#restarting) {
           void this.#markAsDone();
         }
       },
     });
     this.#driver.drive(firstIndex);
+    this.#watchLayout(window, markAsDone);
     return true;
+  }
+
+  /**
+   * The library measures once, a frame after a resize, but the layout can
+   * still be moving then (the sidebar's width transition, a breakpoint
+   * moving a button, the page zoom changing). Once it has been still for a
+   * moment, measure again; and when the elements the steps point at are no
+   * longer the ones on the page (a phone's search icon replacing the desktop
+   * button), start again from the same step.
+   */
+  #watchLayout(window: Window, markAsDone: boolean): void {
+    let timer: number | undefined;
+    const settle = (event?: Event): void => {
+      // The popover's own hover transitions are not layout changes.
+      if (
+        event?.target instanceof Element &&
+        event.target.closest('.driver-popover')
+      ) {
+        return;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => void this.#reconcile(window, markAsDone),
+        GuidedTourService.LAYOUT_SETTLE_MS,
+      );
+    };
+
+    window.addEventListener('resize', settle);
+    this.#document.addEventListener('transitionend', settle, true);
+    this.#unwatch = (): void => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', settle);
+      this.#document.removeEventListener('transitionend', settle, true);
+    };
+  }
+
+  async #reconcile(window: Window, markAsDone: boolean): Promise<void> {
+    const driver = this.#driver;
+    const index = driver?.getActiveIndex();
+    if (!driver || index === undefined || !this.#steps[index]) {
+      return;
+    }
+
+    const fresh = resolveTourSteps(this.#document, window);
+    const unchanged =
+      fresh.length === this.#steps.length &&
+      fresh.every(
+        (step, i) =>
+          step.key === this.#steps[i].key &&
+          step.element === this.#steps[i].element,
+      );
+    if (unchanged) {
+      driver.refresh();
+      return;
+    }
+
+    // The same step if it still exists, else the next one that does.
+    const order = TOUR_STEPS.map(({ key }) => key);
+    const from = order.indexOf(this.#steps[index].def.key);
+    const resume = fresh.find(({ def }) => order.indexOf(def.key) >= from);
+    this.#restarting = true;
+    driver.destroy();
+    this.#restarting = false;
+    await this.#run(markAsDone, 0, resume?.def.key);
   }
 
   /**
