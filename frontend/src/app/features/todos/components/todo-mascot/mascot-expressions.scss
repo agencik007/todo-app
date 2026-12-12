@@ -1,0 +1,445 @@
+// The outside rig carries weight. Hands trail the direction of the body.
+@media (prefers-reduced-motion: no-preference) {
+  .arm {
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .breath {
+    transform-origin: 50% 90%;
+  }
+  :host([data-state='idle']:not(.is-guide):not(.is-plain)) {
+    .spin {
+      transform: rotate(var(--lean, 0deg));
+      transition: transform 180ms ease-out;
+    }
+    .pupil {
+      scale: var(--mascot-pupil, var(--interest, 1));
+    }
+    .arm--left {
+      transform: rotate(var(--reach, 38deg));
+    }
+    .rig {
+      scale: var(--press, 1);
+      transition: scale 160ms ease-out;
+    }
+    .lid--upper {
+      transform: translateY(var(--press-lid, -84%));
+    }
+  }
+  :host([data-state='walk']) .spin {
+    animation: waddle 1.2s ease-in-out infinite;
+  }
+  :host([data-state='walk']) .iris {
+    animation: scan 3s ease-in-out infinite;
+  }
+  :host([data-state='dizzy']) .arm {
+    animation: flail 480ms ease-in-out alternate 4;
+  }
+  :host(.is-alt[data-state='joy']) .spin {
+    animation: twist 700ms ease-in-out;
+  }
+  :host([data-state='jump']) .arm {
+    animation: trail 820ms ease-in-out;
+  }
+  :host([data-state='jump']) .arm--right {
+    animation-direction: reverse;
+  }
+  :host([data-state='curious']) .rig {
+    animation: tilt var(--scene-ms) ease-in-out;
+  }
+  :host([data-state='bored']) {
+    .rig {
+      animation: slump var(--scene-ms) ease-in-out;
+    }
+    .iris {
+      animation: scan 3s ease-in-out;
+    }
+    .arm {
+      animation: fidget 0.45s ease-in-out alternate 7;
+    }
+  }
+  :host([data-state='yawn']),
+  :host([data-state='stretch']) {
+    .rig {
+      animation: stretch var(--scene-ms) ease-in-out;
+    }
+    .arm--left {
+      transform: rotate(155deg);
+    }
+    .arm--right {
+      transform: rotate(-155deg);
+    }
+  }
+  :host([data-state='yawn']) .lid--upper {
+    animation: squeeze var(--scene-ms) ease-in-out;
+  }
+  :host([data-state='sleep']),
+  :host([data-state='night']) {
+    .lid--upper {
+      transform: translateY(4%);
+      translate: none;
+      transition: transform 240ms ease-out;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 30% 16% 26%;
+        border-bottom: 1.6cqw solid var(--p-primary-800);
+        border-radius: 50%;
+      }
+    }
+    .rig {
+      animation: doze 3.8s ease-in-out infinite;
+    }
+    .arm {
+      transform: rotate(0deg);
+    }
+  }
+  :host([data-state='wake']),
+  :host([data-state='surprised']),
+  :host([data-state='thunder']) {
+    .rig {
+      animation: startle var(--scene-ms) ease-out;
+    }
+    .pupil {
+      scale: 1.4;
+    }
+    .arm--left {
+      transform: rotate(108deg);
+    }
+    .arm--right {
+      transform: rotate(-108deg);
+    }
+  }
+  :host([data-state='shy']),
+  :host([data-state='thunder']),
+  :host([data-state='wake']) {
+    .arm {
+      z-index: 2;
+      animation: cover var(--scene-ms) ease-in-out;
+    }
+    .arm--right {
+      --cover: 103deg;
+    }
+    .arm::after {
+      width: 15px;
+      height: 15px;
+      left: -4px;
+      bottom: -6px;
+    }
+    .lid--upper {
+      animation: squeeze var(--scene-ms) ease-in-out;
+    }
+  }
+  :host([data-state='shy']) .eye:last-child .lid--upper {
+    animation: peek-eye var(--scene-ms) ease-in-out;
+  }
+  :host([data-state='shy']) .arm--right {
+    animation-name: peek-hand;
+  }
+  :host([data-state='wake']) .spin {
+    animation: rub 0.18s 0.55s ease-in-out alternate 4;
+  }
+  :host([data-state='concerned']),
+  :host([data-state='bored']) {
+    .lid--upper {
+      transform: translateY(-56%);
+    }
+    .arm--right {
+      z-index: 2;
+      transform: rotate(44deg);
+    }
+  }
+  :host([data-state='concerned']) .rig {
+    animation: tilt var(--scene-ms) ease-in-out reverse;
+  }
+  :host([data-state='confused']) {
+    .rig {
+      animation: shake var(--scene-ms) ease-in-out;
+    }
+    .arm--left {
+      transform: rotate(138deg);
+    }
+    .eye:first-child .lid--upper {
+      transform: translateY(-45%);
+    }
+  }
+  :host([data-state='relieved']) {
+    .rig {
+      animation: sigh var(--scene-ms) ease-in-out;
+    }
+    .lid--upper {
+      animation: squeeze var(--scene-ms) ease-in-out;
+    }
+  }
+  :host([data-state='welcome']),
+  :host([data-state='nod']) {
+    .rig {
+      animation: nod var(--scene-ms) ease-in-out;
+    }
+    .arm--left {
+      animation: wave 360ms ease-in-out alternate 4;
+    }
+  }
+  :host([data-state='nod']) .arm--left {
+    transform: rotate(95deg);
+    animation: none;
+  }
+  :host([data-state='nod']) .arm--left::before {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: -6px;
+    width: 9px;
+    height: 5px;
+    border-radius: 4px;
+    background: var(--p-primary-400);
+  }
+  :host([data-state='motivated']),
+  :host([data-state='proud']) {
+    .rig {
+      animation: puff var(--scene-ms) ease-out;
+    }
+    .arm {
+      z-index: 1;
+    }
+    .arm--left {
+      transform: rotate(-28deg);
+    }
+    .arm--right {
+      transform: rotate(28deg);
+    }
+  }
+  :host([data-state='motivated']) .arm {
+    animation: flex-arm 460ms ease-in-out alternate 3;
+  }
+  :host([data-state='motivated']) .arm--right {
+    --flex: -138deg;
+  }
+  :host([data-state='clap']) .arm {
+    z-index: 2;
+    animation: clap 350ms ease-out 4;
+  }
+  :host([data-state='clap']) .arm--right {
+    --clap: 70deg;
+  }
+  :host([data-state='dance']),
+  :host([data-state='finale']) {
+    .rig {
+      animation: boogie 500ms ease-in-out infinite;
+    }
+    .arm--left {
+      animation: wave 250ms ease-in-out alternate infinite;
+    }
+    .arm--right {
+      animation: wave 250ms ease-in-out alternate-reverse infinite;
+      --wave: -1;
+    }
+  }
+  :host(
+      :is(
+        [data-state='proud'],
+        [data-state='clap'],
+        [data-state='welcome'],
+        [data-state='dance'],
+        [data-state='finale'],
+        [data-state='nod']
+      )
+    )
+    .lid--lower {
+    transform: translateY(60%);
+  }
+}
+
+@keyframes tilt {
+  30%,
+  65% {
+    transform: rotate(-13deg) translateX(-3px);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes slump {
+  25%,
+  85% {
+    transform: translateY(3px) rotate(6deg) scale(1.05, 0.9);
+  }
+}
+@keyframes scan {
+  20%,
+  45% {
+    transform: translateX(-6cqw);
+  }
+  70%,
+  85% {
+    transform: translateX(6cqw);
+  }
+}
+@keyframes fidget {
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes stretch {
+  15% {
+    transform: scale(1.07, 0.91);
+  }
+  40%,
+  68% {
+    transform: scale(0.91, 1.14) rotate(-6deg);
+  }
+  85% {
+    transform: scale(1.04, 0.97);
+  }
+}
+@keyframes squeeze {
+  30%,
+  72% {
+    transform: translateY(0);
+  }
+}
+@keyframes doze {
+  0%,
+  100% {
+    transform: rotate(7deg) scale(1.04, 0.92);
+  }
+  50% {
+    transform: rotate(5deg) scale(1, 0.98);
+  }
+}
+@keyframes startle {
+  9% {
+    transform: scale(1.05, 0.9);
+  }
+  23% {
+    transform: translateY(-11px) scale(0.93, 1.08);
+  }
+  38% {
+    transform: scale(1.11, 0.86);
+  }
+  52% {
+    transform: none;
+  }
+}
+@keyframes cover {
+  30%,
+  78% {
+    transform: rotate(var(--cover, -103deg));
+  }
+}
+@keyframes peek-hand {
+  30%,
+  50% {
+    transform: rotate(103deg);
+  }
+  65%,
+  84% {
+    transform: rotate(60deg);
+  }
+}
+@keyframes peek-eye {
+  28%,
+  55% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-62%);
+  }
+}
+@keyframes rub {
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes shake {
+  20%,
+  70% {
+    transform: rotate(-10deg);
+  }
+  45% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes sigh {
+  25% {
+    transform: scale(0.95, 1.09);
+  }
+  75% {
+    transform: scale(1.06, 0.9);
+  }
+}
+@keyframes nod {
+  25%,
+  65% {
+    transform: scale(1.05, 0.88) rotate(-4deg);
+  }
+  45% {
+    transform: scale(0.98, 1.03);
+  }
+}
+@keyframes wave {
+  from {
+    transform: rotate(calc(110deg * var(--wave, 1)));
+  }
+  to {
+    transform: rotate(calc(160deg * var(--wave, 1)));
+  }
+}
+@keyframes puff {
+  20%,
+  80% {
+    transform: scale(1.09, 1.05) translateY(-2px);
+  }
+}
+@keyframes flex-arm {
+  to {
+    transform: rotate(var(--flex, 138deg));
+  }
+}
+@keyframes clap {
+  35%,
+  60% {
+    transform: rotate(var(--clap, -70deg)) scaleY(1.48);
+  }
+}
+@keyframes boogie {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-8px) scale(0.94, 1.06);
+  }
+  50% {
+    transform: rotate(9deg) scale(1.09, 0.92);
+  }
+}
+@keyframes waddle {
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes twist {
+  43% {
+    transform: rotate(-16deg);
+  }
+  78% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes flail {
+  to {
+    transform: rotate(105deg);
+  }
+}
+@keyframes trail {
+  25% {
+    transform: rotate(54deg);
+  }
+  72% {
+    transform: rotate(142deg);
+  }
+}

@@ -1,11 +1,10 @@
 # Task mascot plan
 
-> **Status:** Idle, joy, gaze, three outings, dizzy landings and the task form poses are implemented.
+> **Status:** The interactive mascot, idle cycle, weather gestures, task reactions and development preview are implemented.
 > **Scope:** `frontend/`, `e2e/`, docs.
 
 The "Add task" floating button becomes a lively mascot: the button is its body, with two big,
-realistic eyes in the middle, a small "+" under them and two arms. No head, no legs. Later it should
-dance and remind about tasks.
+realistic eyes in the middle, a small "+" under them and two arms. No head, no legs.
 
 ```
    \ .--------. /   arms
@@ -39,7 +38,7 @@ The eyes are what the mascot is about.
   file is made in Rive's editor and can't be written as code. `TodoMascotComponent`'s inputs allow
   swapping the drawing later.
 - **Calm idle with occasional mischief**, since the mascot sits next to a list people read.
-- **One of three outings every 30 s**, a deliberate exception to the calm.
+- **Check for a scene every 30 s**, only after a break of at least 10 s and before yawning.
 - **Joy on completing a task.**
 - **A "Mascot" switch in the user menu settings** (on by default): motion that never stops next to
   content must be possible to turn off (WCAG 2.2.2). Off leaves the plain "+" button.
@@ -49,24 +48,24 @@ The eyes are what the mascot is about.
 | State           | Motion                                        | Timing                                     |
 | --------------- | --------------------------------------------- | ------------------------------------------ |
 | `idle` breathe  | body moves up and down slightly               | 4 s loop, `ease-in-out`                    |
-| `idle` blink    | upper lids close (~60 ms) and open (~150 ms)  | a single and a double blink in a 6 s loop  |
-| `idle` mischief | wave and a small hop                          | the last ~1.2 s of a 14 s loop, CSS only   |
+| `idle` blink    | upper lids close (~60 ms) and open (~150 ms)  | random single or double blink every 3–8 s  |
+| `idle` mischief | wave and a small hop                          | a wave, stretch or balance after short pauses   |
 | `joy`           | crouch and jump, arms up, smiling eyes at you | once, 700 ms; arms use the button's spring |
 
 ## Trip
 
-Outings start 30 seconds apart. The first is a 3.6-second somersault trip off the left
-edge and back from the right. The next is a 12-second upright walk along the same route.
-The third is a three-second pirouette with five clockwise turns in the plane of
-the screen. The face stays visible throughout. The somersault and pirouette
-end with two seconds of swaying, circling eyes and orbiting stars. The cycle survives
-opening and closing the form. A postponed outing keeps its turn.
+At each eligible check MascotService draws from a weighted pool, excluding the previous
+three choices. The somersault (3.6 s) and pirouette (3 s) end in two seconds of dizziness.
+The walk takes 12 s. Shorter scenes include reading, coffee, balancing, sneaking,
+hiding, push-ups, stretching, juggling, a balloon and a magic trick. Morning increases
+the chance of coffee or stretching, evening of yawning. With weather enabled the
+current conditions can add a fan, umbrella, shivering, wind, thunder or building a snowman.
 
 - The list column clips its content, so for the trip the drawing is a `popover` in the browser's top
   layer, pinned over the button; the distances are measured when it starts.
 - The flying drawing lets clicks through; the empty button stays where it was and still works.
 - No trip with `prefers-reduced-motion`, with a dialog open, in a hidden tab, or when the button is
-  disabled. A task completed during a trip is celebrated once the outing and any dizziness finish.
+  disabled. Task feedback interrupts an outing. During a form jump the latest reaction waits for landing.
 
 ## On the task form
 
@@ -89,7 +88,7 @@ form instead and back onto the button when it closes (save, Escape or ×).
   down. The perch never takes clicks.
 - **Guide.** There (`guide` input = the title field) its eyes follow the caret, reading along as the
   title is typed, and its left arm, stretched out, points at the start of the field and pokes it
-  twice every 2.6 s. It ignores the pointer, doesn't look around and never travels.
+  twice on entry. It ignores the pointer, doesn't look around and never travels.
 - Off in the settings: no perch. With `prefers-reduced-motion`: no jump, it is simply there and
   points, with its eyes straight ahead.
 
@@ -103,8 +102,18 @@ With reduced motion the bubble, eyes and hands hold their poses.
 Only `transform` and `opacity` move. The button (the hit area) stays still; its content jumps. With
 `prefers-reduced-motion` nothing moves, the eyes included, and joy only fades in the smiling eyes.
 
-`TodoStore.completedTick` grows when a task is completed (checkbox, `x` shortcut, command palette,
-also while offline), without waiting for the server.
+TodoStore.feedback records a successful or locally queued change once. Creation gets a nod,
+undo gets surprise, and a rejected save gets confusion. Within 15 seconds completions
+progress from joy to motivation, applause, pride and dancing. Overdue tasks get relief.
+Finishing the last open task across all groups takes priority and triggers confetti.
+
+## Attention and rest
+
+The first visit of the local day gets a wave. Hovering for a few seconds prompts a shy peek.
+Circling the button quickly makes the character dizzy. After 15 seconds of inactivity the
+mascot looks curious (concerned if a visible task is overdue), then bored at 45 seconds,
+yawns at 90 and sleeps at 120. At night it wears a sleeping cap unless the Christmas hat
+is on. Moving, pressing a key or scrolling wakes it up. Hidden tabs cancel scenes.
 
 ## Dev preview
 
@@ -115,9 +124,6 @@ on its own. Mascots register with `MascotPreviewService` in dev mode only. A new
 there. The expanded bar counts down the remaining seconds of timed animations
 and shows when the scheduler will next check whether a button outing can start.
 
-## Later stages
-
-- `remind`: a speech bubble and a wave when tasks are due today or overdue (`dueStatus` in
-  `todos/utils/due-date.util.ts`), rate-limited and dismissible.
-- `dance`: after completing the last open task.
-- `sleep`: in the evening or offline.
+The development bar derives its extra buttons from sceneDuration in core/services/mascot-scenes.ts.
+Add both translations under MASCOT_PREVIEW. Sleep persists until another scene is chosen
+or normal interaction resumes after closing the bar.

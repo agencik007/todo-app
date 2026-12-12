@@ -1,6 +1,31 @@
 {
   "releases": [
     {
+      "version": "1.4.0",
+      "date": "2026-12-12",
+      "title": { "pl": "Maskotka ożywa", "en": "Your mascot comes to life" },
+      "highlights": [
+        {
+          "pl": "Maskotka zasypia podczas przerwy i budzi się, gdy wracasz.",
+          "en": "The mascot falls asleep during breaks and wakes up when you return."
+        },
+        {
+          "pl": "Ukończ ostatnie zadanie, żeby zobaczyć taniec z konfetti.",
+          "en": "Finish your last task to see a dance with confetti."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Maskotka reaguje na dodawanie i kończenie zadań, a także na cofnięcie ukończenia.",
+          "en": "The mascot reacts when you add, complete or reopen a task."
+        },
+        {
+          "pl": "Podczas przerw maskotka czyta, żongluje i reaguje na pogodę. Przytrzymaj nad nią kursor, żeby zobaczyć, jak się peszy.",
+          "en": "During breaks the mascot reads, juggles and reacts to the weather. Hover for a moment to see it get shy."
+        }
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2026-12-10",
       "title": {

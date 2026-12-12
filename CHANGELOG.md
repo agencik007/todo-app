@@ -4,6 +4,13 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.4.0 — 12 grudnia 2026
+
+**Maskotka ożywa**
+
+- Maskotka reaguje na dodawanie i kończenie zadań, a także na cofnięcie ukończenia.
+- Podczas przerw maskotka czyta, żongluje i reaguje na pogodę. Przytrzymaj nad nią kursor, żeby zobaczyć, jak się peszy.
+
 ## 1.3.0 — 10 grudnia 2026
 
 **Co nowego w Todo**

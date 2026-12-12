@@ -1,9 +1,11 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
 
+import { MascotScene } from './mascot-scenes';
+
 export type MascotPreviewAction =
+  | MascotScene
   | 'idle'
   | 'blink'
-  | 'antic'
   | 'wander'
   | 'joy'
   | 'trip'

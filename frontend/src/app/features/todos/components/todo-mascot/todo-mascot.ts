@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
   OnInit,
   afterNextRender,
   booleanAttribute,
@@ -21,18 +20,24 @@ import {
   MascotPreviewService,
   MascotPreviewTarget,
 } from '../../../../core/services/mascot-preview.service';
+import {
+  MascotReaction,
+  MascotScene,
+  sceneDuration,
+} from '../../../../core/services/mascot-scenes';
 import { MascotWeatherService } from '../../../../core/services/mascot-weather.service';
 import {
   MascotOuting,
   MascotService,
 } from '../../../../core/services/mascot.service';
+import { MascotIdle } from './mascot-idle';
 
 /**
  * `away`: hidden until `jumpIn()`; `jump`: flying there; `sun`: the sunny
  * weather scene (shades, and wiping the brow when it is hot).
  */
 export type MascotState =
-  'idle' | 'joy' | MascotOuting | 'dizzy' | 'away' | 'jump' | 'sun';
+  'idle' | MascotReaction | MascotOuting | 'dizzy' | 'away' | 'jump' | 'sun';
 
 /** A point on the screen in client coordinates. */
 interface Point {
@@ -59,10 +64,18 @@ interface Point {
   selector: 'app-todo-mascot',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './todo-mascot.html',
-  styleUrls: ['./todo-mascot.scss', './mascot-weather.scss'],
+  styleUrls: [
+    './todo-mascot.scss',
+    './mascot-weather.scss',
+    './mascot-expressions.scss',
+    './mascot-props.scss',
+  ],
   host: {
     'aria-hidden': 'true',
     '[attr.data-state]': 'state()',
+    '[class.is-night]': 'night()',
+    '[class.is-alt]': 'variant()',
+    '[style.--scene-ms]': 'duration()',
     '[class.is-plain]': '!enabled()',
     '[class.is-guide]': '!!guide()',
     '[class.has-hat]': 'hat()',
@@ -74,7 +87,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   readonly #destroyRef = inject(DestroyRef);
   readonly #christmas = inject(ChristmasService);
   readonly #host: HTMLElement = inject(ElementRef).nativeElement;
-  readonly #injector = inject(Injector);
   readonly #mascot = inject(MascotService);
   readonly #preview = inject(MascotPreviewService);
   readonly #weather = inject(MascotWeatherService);
@@ -107,8 +119,9 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   /** The guide points this far into the field, where its text starts. */
   static readonly POINT_INTO_FIELD_PX = 28;
 
-  /** Every change after creation makes the mascot celebrate. */
-  readonly celebrationTick = input(0);
+  readonly overdue = input(false);
+  readonly night = signal(false);
+  readonly variant = signal(false);
   /** False: only the plain "+" button, without the character. */
   readonly enabled = input(true);
   /**
@@ -139,16 +152,18 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
   );
   /** Keys the drawing, so a new celebration restarts its animations. */
   readonly run = signal(0);
+  readonly duration = computed(() => {
+    const state = this.state();
+    return state in sceneDuration
+      ? (sceneDuration[state as MascotScene] || 4000) + 'ms'
+      : null;
+  });
 
-  /**
-   * The value found on creation: the button is rendered anew after the dialog
-   * closes and must not celebrate the same task again.
-   */
-  #seenTick: number | null = null;
+  readonly #idle = new MascotIdle();
+  #pending: MascotReaction | null = null;
+  #blinks: Animation[] = [];
   /** The latest sun scene seen on creation, so it doesn't replay. */
   #seenSunId: number | null = this.#weather.sun()?.id ?? null;
-  /** A task was completed during a trip or a jump: celebrate once it lands. */
-  #owesJoy = false;
   /** Ends the current joy or trip. */
   #timer: ReturnType<typeof setTimeout> | null = null;
   #tripTimer: ReturnType<typeof setTimeout> | null = null;
@@ -166,14 +181,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   constructor() {
     effect(() => {
-      const tick = this.celebrationTick();
-      const changed = this.#seenTick !== null && tick !== this.#seenTick;
-      this.#seenTick = tick;
-      if (changed && untracked(this.enabled)) {
-        untracked(() => this.#onTaskCompleted());
-      }
-    });
-    effect(() => {
       const sun = this.#weather.sun();
       if (sun && sun.id !== this.#seenSunId) {
         this.#seenSunId = sun.id;
@@ -183,7 +190,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     effect(() => {
       if (!this.enabled()) {
         untracked(() => {
-          this.#owesJoy = false;
+          this.#pending = null;
           this.#stop();
         });
       }
@@ -212,6 +219,11 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     afterNextRender(() => {
       this.#scheduleTrip();
       this.#watchGaze();
+      if (!this.guide()) {
+        this.#idle.activity();
+        const ticker = setInterval(() => this.#idleTick(), 1000);
+        this.#destroyRef.onDestroy(() => clearInterval(ticker));
+      }
       if (isDevMode()) {
         this.#destroyRef.onDestroy(this.#preview.register(this));
       }
@@ -220,6 +232,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       this.#clearTimer();
       this.#clearTripTimer();
       this.#clearWanderTimer();
+      this.#cancelBlink();
       this.#cancelFlight();
       cancelAnimationFrame(this.#gazeFrame);
     });
@@ -231,15 +244,79 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     }
   }
 
-  #onTaskCompleted(): void {
-    if (this.state() !== 'idle' && this.state() !== 'joy') {
-      this.#owesJoy = true;
-    } else {
+  react(reaction: MascotReaction): void {
+    if (!this.enabled() || document.hidden) return;
+    if (this.state() === 'jump' || this.state() === 'away') {
+      this.#pending = reaction;
+      return;
+    }
+    if (this.#reducedMotion()) {
+      if (!['confused', 'surprised'].includes(reaction)) this.#celebrate();
+      return;
+    }
+    this.#play(reaction);
+  }
+
+  #play(scene: MascotReaction): void {
+    this.#stop();
+    if (scene === 'joy') {
       this.#celebrate();
+      return;
+    }
+    this.#motion.set(scene);
+    const hour = new Date().getHours();
+    this.night.set(
+      scene === 'night' || (scene === 'sleep' && (hour >= 21 || hour < 6)),
+    );
+    const duration = sceneDuration[scene];
+    if (duration) this.#timeAnimation(() => this.#land(), duration);
+  }
+
+  #idleTick(): void {
+    if (this.#preview.isOpen() || !this.#canPlayScene()) return;
+    if (this.#mascot.welcomeToday()) {
+      this.#play('welcome');
+      return;
+    }
+    const scene = this.#idle.next(this.overdue());
+    if (scene === 'blink') this.#blink();
+    else if (scene) this.#play(scene);
+  }
+
+  #cancelBlink(): void {
+    for (const blink of this.#blinks) blink.cancel();
+    this.#blinks = [];
+  }
+  #blink(): void {
+    this.#cancelBlink();
+    const twice = Math.random() < 0.27;
+    for (const lid of this.#host.querySelectorAll('.lid--upper')) {
+      this.#blinks.push(
+        lid.animate(
+          [
+            { transform: 'translateY(-84%)' },
+            { offset: 0.18, transform: 'translateY(0)' },
+            { offset: 0.68, transform: 'translateY(-84%)' },
+            { transform: 'translateY(-84%)' },
+          ],
+          { duration: 320, iterations: twice ? 2 : 1 },
+        ),
+      );
+    }
+  }
+
+  #activity(): void {
+    this.#idle.activity();
+    if (!this.#preview.isOpen() && this.enabled() && !this.#reducedMotion()) {
+      if (this.state() === 'sleep' || this.state() === 'yawn')
+        this.#play('wake');
+      else if (this.state() === 'bored' || this.state() === 'curious')
+        this.#stop();
     }
   }
 
   #celebrate(): void {
+    this.variant.set(!this.variant());
     this.#clearTimer();
     this.run.update((n) => n + 1);
     this.#motion.set('joy');
@@ -256,7 +333,10 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     this.nextTripCheckAt.set(this.arriving() ? null : Date.now() + delay);
     this.#tripTimer = setTimeout(() => {
       if (this.#canTravel()) {
-        this.#startTrip(this.#mascot.takeNextOuting());
+        const choice = this.#mascot.takeNextOuting(this.#weather.gesture());
+        if (choice === 'trip' || choice === 'pirouette' || choice === 'walk')
+          this.#startTrip(choice);
+        else this.#play(choice);
       }
       this.#scheduleTrip();
     }, delay);
@@ -266,6 +346,7 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     return (
       this.#canPlayScene() &&
       !this.#preview.isOpen() &&
+      this.#idle.canTravel &&
       typeof this.#host.showPopover === 'function'
     );
   }
@@ -376,24 +457,25 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
 
   #land(): void {
     this.#stop();
-    this.#payJoy();
+    this.#resumeReaction();
     this.#requestGaze();
   }
 
-  #payJoy(): void {
-    if (this.#owesJoy) {
-      this.#owesJoy = false;
-      this.#celebrate();
-    }
+  #resumeReaction(): void {
+    const pending = this.#pending;
+    this.#pending = null;
+    if (pending) this.react(pending);
   }
 
   /** Back in place, standing still. */
   #stop(): void {
+    this.#cancelBlink();
     this.#clearTimer();
     this.#cancelFlight();
     // Removing the attribute also closes the popover
     this.#host.removeAttribute('popover');
     this.sweating.set(false);
+    this.night.set(false);
     this.#motion.set('idle');
   }
 
@@ -411,8 +493,36 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
    * following the pointer must not run change detection.
    */
   #watchGaze(): void {
-    const onPointer = (event: PointerEvent): void =>
+    const activity = (): void => this.#activity();
+    const onPointer = (event: PointerEvent): void => {
+      activity();
+      if (
+        !this.guide() &&
+        this.enabled() &&
+        !this.#reducedMotion() &&
+        !this.#preview.isOpen() &&
+        event.pointerType === 'mouse' &&
+        this.#idle.pointer(event, this.#host.getBoundingClientRect()) &&
+        this.#canPlayScene()
+      )
+        this.#startDizzy();
       this.#lookAt({ x: event.clientX, y: event.clientY });
+    };
+    const visibility = (): void => {
+      this.#idle.leave();
+      if (document.hidden) {
+        this.#pending = null;
+        this.#stop();
+      } else activity();
+    };
+    document.addEventListener('keydown', activity);
+    document.addEventListener('scroll', activity, true);
+    document.addEventListener('visibilitychange', visibility);
+    this.#destroyRef.onDestroy(() => {
+      document.removeEventListener('keydown', activity);
+      document.removeEventListener('scroll', activity, true);
+      document.removeEventListener('visibilitychange', visibility);
+    });
     const onFocus = (event: FocusEvent): void => {
       if (event.target instanceof Element) {
         const rect = event.target.getBoundingClientRect();
@@ -425,13 +535,17 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     // A lifted finger "leaves" too; the eyes keep looking where it touched
     const onLeave = (event: PointerEvent): void => {
       if (event.pointerType === 'mouse') {
+        this.#idle.leave();
         this.#lookAt(null);
       }
     };
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     this.#reducedMotionQuery = motion;
     const onMotionChange = (): void => {
-      if (motion.matches && this.#host.hasAttribute('popover')) {
+      if (motion.matches) {
+        this.#idle.leave();
+        this.#cancelBlink();
+        this.#pending = null;
         this.#land();
       }
       this.#requestGaze();
@@ -495,6 +609,25 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       : field
         ? this.#caretPoint(field)
         : this.#gazeTarget;
+    const rects =
+      !target ||
+      flying ||
+      (!button && this.#reducedMotion()) ||
+      this.#isDisabled()
+        ? []
+        : eyes.map((eye) => eye.getBoundingClientRect());
+    if (!field && this.state() === 'idle' && this.enabled()) {
+      const rect = this.#host.getBoundingClientRect();
+      const dx = target ? target.x - rect.left - rect.width / 2 : 0;
+      const dy = target ? target.y - rect.top - rect.height / 2 : 0;
+      const near = target && !this.#reducedMotion() && Math.hypot(dx, dy) < 120;
+      this.#host.style.setProperty(
+        '--lean',
+        near ? Math.sign(dx) * Math.min(7, Math.abs(dx) / 10) + 'deg' : '0deg',
+      );
+      this.#host.style.setProperty('--reach', near ? '76deg' : '38deg');
+      this.#host.style.setProperty('--interest', near ? '1.16' : '1');
+    }
     if (button && target) {
       const host = this.#host.getBoundingClientRect();
       for (const [side, x] of [
@@ -505,12 +638,6 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         this.#host.style.setProperty(`--urge-${side}`, `${angle}rad`);
       }
     }
-    const still =
-      !target ||
-      flying ||
-      (!button && this.#reducedMotion()) ||
-      this.#isDisabled();
-    const rects = still ? [] : eyes.map((eye) => eye.getBoundingClientRect());
     const pointTurn = field && !flying ? this.#pointTurn(field) : null;
 
     if (pointTurn !== null) {
@@ -654,10 +781,15 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
       return;
     }
     this.#stop();
-    this.#owesJoy = false;
+    this.#pending = null;
     // The next outing comes a full interval after the previewed one
     this.#scheduleTrip();
 
+    if (action in sceneDuration) {
+      this.run.update((n) => n + 1);
+      if (!this.#reducedMotion()) this.#play(action as MascotScene);
+      return;
+    }
     switch (action) {
       case 'joy':
         this.#celebrate();
@@ -691,39 +823,13 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
         this.#scheduleWander();
         break;
       case 'idle':
-        this.#restartIdle();
+        this.run.update((n) => n + 1);
+        this.#requestGaze();
         break;
       case 'blink':
-        this.#restartIdle(['mascot-blink'], 0.43);
-        break;
-      case 'antic':
-        this.#restartIdle(['mascot-antic-hop', 'mascot-antic-wave'], 0.89);
+        this.#blink();
         break;
     }
-  }
-
-  /**
-   * Draws it anew, so the idle loops start over, and skips the loops in
-   * `names` ahead to `at` (a share of their length).
-   */
-  #restartIdle(names: readonly string[] = [], at = 0): void {
-    this.run.update((n) => n + 1);
-    afterNextRender(
-      () => {
-        this.#requestGaze();
-        for (const animation of this.#host.getAnimations({ subtree: true })) {
-          // Angular prefixes keyframe names with the component's id
-          if (
-            animation instanceof CSSAnimation &&
-            names.some((name) => animation.animationName.endsWith(name))
-          ) {
-            const duration = animation.effect?.getComputedTiming().duration;
-            animation.currentTime = at * Number(duration);
-          }
-        }
-      },
-      { injector: this.#injector },
-    );
   }
 
   /**
@@ -757,15 +863,22 @@ export class TodoMascotComponent implements OnInit, MascotPreviewTarget {
     const dy = start.y + start.height / 2 - (to.y + to.height / 2);
     const arc = TodoMascotComponent.JUMP_ARC_PX;
     // A ballistic arc: even speed sideways, a parabola up and down
-    const path: Keyframe[] = [];
+    const path: Keyframe[] = [
+      { offset: 0, transform: `translate(${dx}px,${dy}px)` },
+      { offset: 0.08, transform: `translate(${dx}px,${dy}px) scale(1.09,.88)` },
+    ];
     for (let i = 0; i <= 12; i++) {
       const t = i / 12;
       const x = dx * (1 - t);
       const y = dy * (1 - t) - arc * 4 * t * (1 - t);
-      path.push({ offset: t * 0.8, transform: `translate(${x}px, ${y}px)` });
+      path.push({
+        offset: 0.1 + t * 0.7,
+        transform: `translate(${x}px, ${y}px) scale(${1 - 0.07 * Math.cos(t * Math.PI)},${1 + 0.08 * Math.cos(t * Math.PI)})`,
+      });
     }
     path.push(
-      { offset: 0.9, transform: 'scale(1.12, 0.86)' },
+      { offset: 0.87, transform: 'scale(1.12, 0.86)' },
+      { offset: 0.95, transform: 'scale(.98,1.03)' },
       { offset: 1, transform: 'none' },
     );
     // Rolls the way it flies

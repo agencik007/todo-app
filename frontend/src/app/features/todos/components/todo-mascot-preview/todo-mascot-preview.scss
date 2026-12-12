@@ -13,6 +13,9 @@
 }
 
 .preview-bar__states {
+  max-height: min(60dvh, 26rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,6 +26,9 @@
 
 .preview-bar__status {
   display: flex;
+  position: sticky;
+  bottom: 0;
+  background: var(--p-content-background);
   flex-basis: 100%;
   flex-wrap: wrap;
   gap: var(--app-space-2);

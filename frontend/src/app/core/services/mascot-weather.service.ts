@@ -96,6 +96,17 @@ export class MascotWeatherService {
     }
   });
 
+  readonly gesture = computed(() => {
+    const current = this.#sample() ?? this.#weather.weather();
+    if (!this.enabled() || !current) return null;
+    if (this.ambient() === 'storm') return 'thunder';
+    if (this.ambient() === 'snow') return 'snowman';
+    if (this.ambient() === 'rain') return 'umbrella';
+    if (current.windSpeed >= 40) return 'wind';
+    if (current.apparentTemperature <= 0) return 'frost';
+    if (current.apparentTemperature >= 28) return 'fan';
+    return null;
+  });
   #users = 0;
   #nextId = 0;
   #reportTimer: ReturnType<typeof setTimeout> | null = null;

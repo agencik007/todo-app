@@ -575,8 +575,8 @@
       >
         <app-todo-mascot
           #fabMascot
+          [overdue]="hasOverdue()"
           [enabled]="mascotEnabled()"
-          [celebrationTick]="completedTick()"
         />
       </button>
     }

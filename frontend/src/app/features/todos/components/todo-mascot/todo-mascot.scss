@@ -17,7 +17,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $joy-duration: 700ms; // TodoMascotComponent.JOY_MS
 $trip-duration: 3600ms; // TodoMascotComponent.TRIP_MS
 // Eye movements are quick jumps, not glides
-$saccade: 90ms ease-out;
+$saccade: 125ms cubic-bezier(0.23, 1, 0.32, 1);
 
 :host {
   position: absolute;
@@ -290,27 +290,17 @@ $saccade: 90ms ease-out;
 // block at the end
 @media (prefers-reduced-motion: no-preference) {
   :host([data-state='idle']:not(.is-plain)) {
-    .rig {
-      animation: mascot-antic-hop 14s ease-in-out infinite;
-    }
-
     .breath {
       animation: mascot-breathe 4s ease-in-out infinite;
-    }
-
-    .lid--upper {
-      animation: mascot-blink 6s linear infinite;
-    }
-
-    .arm--right {
-      animation: mascot-antic-wave 14s ease-in-out infinite;
-    }
-
-    .rig,
-    .breath,
-    .lid--upper,
-    .arm--right {
       animation-play-state: var(--mascot-play, running);
+    }
+  }
+  :host([data-state='antic']) {
+    .rig {
+      animation: mascot-antic-hop var(--scene-ms) ease-in-out;
+    }
+    .arm--right {
+      animation: mascot-antic-wave var(--scene-ms) ease-in-out;
     }
   }
 }
@@ -328,7 +318,7 @@ $saccade: 90ms ease-out;
 
 @media (prefers-reduced-motion: no-preference) {
   :host(.is-guide[data-state='idle']) .arm--left {
-    animation: mascot-poke 2.6s ease-in-out infinite;
+    animation: mascot-poke 2.6s ease-in-out 1;
     animation-play-state: var(--mascot-play, running);
   }
 }
@@ -382,7 +372,7 @@ $saccade: 90ms ease-out;
 }
 @media (prefers-reduced-motion: no-preference) {
   :host([data-state='urging']) .arm {
-    animation: mascot-poke 2.6s ease-in-out infinite;
+    animation: mascot-poke 2.6s ease-in-out 1;
   }
   :host([data-state='thinking']) .iris {
     animation: thinking-gaze 3s ease-in-out infinite alternate;
@@ -552,6 +542,15 @@ $saccade: 90ms ease-out;
   animation: pirouette 3s ease-in-out;
 }
 @keyframes pirouette {
+  8% {
+    transform: rotate(-25deg) scale(1.05, 0.94);
+  }
+  89% {
+    transform: rotate(1816deg);
+  }
+  95% {
+    transform: rotate(1794deg);
+  }
   to {
     transform: rotate(5turn);
   }
@@ -647,6 +646,12 @@ $saccade: 90ms ease-out;
   }
 }
 @keyframes dizzy-sway {
+  76% {
+    transform: translateX(-3px) rotate(-7deg);
+  }
+  91% {
+    transform: translateX(2px) rotate(5deg);
+  }
   15%,
   55% {
     transform: rotate(-8deg);
@@ -784,66 +789,43 @@ $saccade: 90ms ease-out;
 
 @keyframes mascot-breathe {
   50% {
-    transform: translateY(-1.5px);
+    transform: translateY(-1.5px) scale(0.99, 1.02);
   }
 }
 
-// A real blink: shuts in ~60 ms, opens in ~150 ms. One in the middle of the
-// loop, a double one at its end.
-@keyframes mascot-blink {
-  0%,
-  44%,
-  48.5%,
-  91%,
-  94.5%,
-  95.5%,
-  99%,
-  100% {
-    transform: translateY(-84%);
-  }
-
-  45%,
-  92%,
-  96.5% {
-    transform: translateY(0);
-  }
-}
-
-// The last 8% of 14 s: about a second of mischief
+// Anticipate, hop and settle.
 @keyframes mascot-antic-hop {
   0%,
-  90%,
   100% {
     transform: none;
   }
 
-  92% {
+  20% {
     transform: scale(1.05, 0.93);
   }
 
-  95% {
+  50% {
     transform: translateY(-8px) scale(0.97, 1.04);
   }
 
-  98% {
+  80% {
     transform: scale(1.03, 0.96);
   }
 }
 
 @keyframes mascot-antic-wave {
   0%,
-  90%,
   100% {
     transform: rotate(-38deg);
   }
 
-  92%,
-  96% {
+  20%,
+  60% {
     transform: rotate(-145deg);
   }
 
-  94%,
-  98% {
+  40%,
+  80% {
     transform: rotate(-110deg);
   }
 }

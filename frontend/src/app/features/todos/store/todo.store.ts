@@ -14,6 +14,7 @@ import { MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
 import { SILENT_NOTIFICATIONS } from '../../../core/interceptors/notification.interceptor';
 import { AppBadgeService } from '../../../core/services/app-badge.service';
+import { TaskFeedback } from '../../../core/services/mascot-scenes';
 import { NetworkStatusService } from '../../../core/services/network-status.service';
 import {
   OfflineDataService,
@@ -24,6 +25,7 @@ import { extractApiMessageCode } from '../../../core/utils/api-error.util';
 import { isServerUnreachable } from '../../../core/utils/network-error.util';
 import { GroupStore } from '../../groups/store/group.store';
 import { TodoService } from '../services/todo.service';
+import { dueStatus } from '../utils/due-date.util';
 import {
   applyPendingChanges,
   nextTempTodoId,
@@ -93,7 +95,7 @@ export class TodoStore {
   private readonly _editingTodoId = signal<number | null>(null);
   private readonly _formVisible = signal(false);
   private readonly _saving = signal(false);
-  private readonly _completedTick = signal(0);
+  readonly #feedback = signal<{ kind: TaskFeedback } | null>(null);
 
   // Public readonly signals
   readonly todos = this._todos;
@@ -110,8 +112,7 @@ export class TodoStore {
   readonly formVisible = this._formVisible.asReadonly();
   /** The form's create/update request is in flight; hideForm() ends it. */
   readonly saving = this._saving.asReadonly();
-  /** Grows each time the user completes a task; the mascot celebrates it. */
-  readonly completedTick = this._completedTick.asReadonly();
+  readonly feedback = this.#feedback.asReadonly();
 
   // Reactive filtering based on GroupStore selection
   readonly filteredTodos = computed(() => {
@@ -198,6 +199,7 @@ export class TodoStore {
     const todo = this.#newTodo(todoData);
     if (this.#mustQueue()) {
       this.#queue({ kind: 'create', todo });
+      this.#feedback.set({ kind: 'created' });
       this.hideForm();
       return;
     }
@@ -208,10 +210,12 @@ export class TodoStore {
       .subscribe({
         next: (newTodo) => {
           this._serverTodos.update((todos) => [...todos, newTodo]);
+          this.#feedback.set({ kind: 'created' });
           this.hideForm();
         },
         error: (err) => {
           if (!isServerUnreachable(err)) {
+            this.#feedback.set({ kind: 'failed' });
             console.error('Create todo failed:', err);
             this._saving.set(false);
             return;
@@ -219,6 +223,7 @@ export class TodoStore {
           // The connection dropped: queue it. The same clientId makes the
           // retry return this todo if the first request did get through.
           this.#queue({ kind: 'create', todo, attempted: true });
+          this.#feedback.set({ kind: 'created' });
           this.hideForm();
         },
       });
@@ -251,15 +256,27 @@ export class TodoStore {
 
   toggleTodo(todo: Todo): void {
     const completed = !todo.completed;
-    // Right away, without waiting for the server (the toggle may be queued).
-    if (completed) {
-      this._completedTick.update((tick) => tick + 1);
-    }
+
     // The time of the click: a queued toggle reaches the server much later.
-    this.#update(todo.id, {
-      completed,
-      completedAt: completed ? new Date().toISOString() : null,
-    });
+    this.#update(
+      todo.id,
+      {
+        completed,
+        completedAt: completed ? new Date().toISOString() : null,
+      },
+      () => {
+        const last = !this._todos().some((item) => !item.completed);
+        this.#feedback.set({
+          kind: !completed
+            ? 'undone'
+            : last
+              ? 'last'
+              : dueStatus(todo, new Date()) === 'overdue'
+                ? 'overdue'
+                : 'completed',
+        });
+      },
+    );
   }
 
   #update(id: number, changes: TodoUpdate, done?: () => void): void {
@@ -278,6 +295,7 @@ export class TodoStore {
       },
       error: (err) => {
         if (!isServerUnreachable(err)) {
+          this.#feedback.set({ kind: 'failed' });
           console.error('Update todo failed:', err);
           this._saving.set(false);
           return;

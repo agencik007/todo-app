@@ -691,6 +691,12 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      --press: 1.07 0.88;
+      --press-lid: -46%;
+    }
+  }
   &:active {
     transform: scale(0.97);
   }
