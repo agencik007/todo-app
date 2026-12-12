@@ -132,6 +132,14 @@
   }
 }
 
+// Phones: one drifting layer. Blending the second, three screens wide, over it
+// on every frame costs a phone's GPU the frames the rest of the page needs.
+@media (max-width: 768px), (pointer: coarse) {
+  .aurora-theme .aurora::after {
+    content: none;
+  }
+}
+
 /* Modern Theme Styles */
 .modern-theme {
   // A disc of `--size` blurred by `--blur`, drawn as a gradient: the box grows
