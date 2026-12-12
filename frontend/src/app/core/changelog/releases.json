@@ -1,6 +1,34 @@
 {
   "releases": [
     {
+      "version": "1.5.2",
+      "date": "2026-12-12",
+      "title": {
+        "pl": "Płynniejsza aplikacja na telefonie",
+        "en": "A smoother app on your phone"
+      },
+      "highlights": [
+        {
+          "pl": "Maskotka ląduje na formularzu zadania bez przeskoku.",
+          "en": "The mascot lands on the task form without a jump."
+        },
+        {
+          "pl": "Animacje na telefonie są płynniejsze: tło „aurora” jest na nim prostsze.",
+          "en": "Animations run more smoothly on phones, where the aurora background is now simpler."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Maskotka ląduje na formularzu zadania bez przeskoku.",
+          "en": "The mascot lands on the task form without a jump."
+        },
+        {
+          "pl": "Animacje na telefonie są płynniejsze: tło „aurora” jest na nim prostsze.",
+          "en": "Animations run more smoothly on phones, where the aurora background is now simpler."
+        }
+      ]
+    },
+    {
       "version": "1.5.1",
       "date": "2026-12-12",
       "title": {
