@@ -147,3 +147,31 @@ test.describe('replaying the guided tour', () => {
     await expect(tour.popover).toBeHidden();
   });
 });
+
+test.describe('guided tour while the window changes', () => {
+  test.use({ toured: false });
+
+  test('goes on pointing at the right element after a resize crosses a breakpoint', async ({
+    page,
+    loggedIn,
+  }) => {
+    void loggedIn;
+    await page.goto('/todos');
+
+    const tour = new TourPage(page);
+    await expect(tour.popover).toBeVisible();
+    // The desktop search button is the step's element until the window narrows.
+    while ((await tour.title.innerText()).trim() !== 'Search from anywhere') {
+      await tour.next.click();
+      await expect(tour.progress).not.toHaveText(/^$/);
+    }
+
+    await page.setViewportSize({ width: 400, height: 800 });
+
+    // The phone swaps the button for an icon: the tour must follow it, on the same step.
+    await expect.poll(() => tour.arrowMissBy()).toBeLessThanOrEqual(2);
+    await expect(tour.title).toHaveText('Search from anywhere');
+    await expect(page.locator('.driver-active-element')).toBeVisible();
+    await expect(page.locator('.driver-active-element')).toHaveAttribute('data-tour', 'search');
+  });
+});
