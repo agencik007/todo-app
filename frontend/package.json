@@ -34,6 +34,7 @@
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@primeuix/themes": "^3.1.1",
+    "driver.js": "^1.14.0",
     "express": "^5.3.0",
     "flag-icons": "^7.6.0",
     "primeicons": "^7.0.0",

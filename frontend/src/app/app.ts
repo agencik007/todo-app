@@ -3,18 +3,23 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
   isDevMode,
   OnInit,
+  untracked,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
+import { filter, map } from 'rxjs';
 import { AppUpdateService } from './core/services/app-update.service';
 import { ChangelogService } from './core/services/changelog.service';
 import { ChristmasService } from './core/services/christmas.service';
 import { CommandPaletteService } from './core/services/command-palette.service';
+import { GuidedTourService } from './core/services/guided-tour.service';
 import { LoginAnimationService } from './core/services/login-animation.service';
 import { OAuthService } from './core/services/oauth.service';
 import { AuthStore } from './core/store/auth.store';
@@ -56,6 +61,17 @@ export class App implements OnInit {
   readonly #loginAnimation = inject(LoginAnimationService);
   readonly #oauth = inject(OAuthService);
   readonly #authStore = inject(AuthStore);
+  readonly #guidedTour = inject(GuidedTourService);
+  readonly #router = inject(Router);
+
+  /** The current route, so the tour starts on the task list only. */
+  readonly #url = toSignal(
+    this.#router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.#router.url },
+  );
 
   protected readonly isCommandPaletteOpen = inject(CommandPaletteService)
     .isOpen;
@@ -75,6 +91,16 @@ export class App implements OnInit {
     afterNextRender(() => {
       this.#changelog.init();
       this.#greetProviderSignIn();
+    });
+
+    // A new user's first visit to the task list (right after /welcome) starts
+    // the tour. The service decides whether it is still needed.
+    effect(() => {
+      const onTaskList = this.#url().startsWith('/todos');
+      const needsTour = this.#authStore.currentUser()?.tourCompleted === false;
+      if (onTaskList && needsTour) {
+        untracked(() => void this.#guidedTour.startIfNeeded());
+      }
     });
   }
 

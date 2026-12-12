@@ -15,6 +15,7 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AppBadgeService } from '../../../../core/services/app-badge.service';
 import { ChangelogService } from '../../../../core/services/changelog.service';
 import { ChristmasService } from '../../../../core/services/christmas.service';
+import { GuidedTourService } from '../../../../core/services/guided-tour.service';
 import { MascotWeatherService } from '../../../../core/services/mascot-weather.service';
 import { MascotService } from '../../../../core/services/mascot.service';
 import { PushNotificationsService } from '../../../../core/services/push-notifications.service';
@@ -51,6 +52,7 @@ export class SettingsDialogComponent {
   readonly #authStore = inject(AuthStore);
   readonly #appBadge = inject(AppBadgeService);
   readonly #changelog = inject(ChangelogService);
+  readonly #guidedTour = inject(GuidedTourService);
   readonly #christmas = inject(ChristmasService);
   readonly #mascot = inject(MascotService);
   readonly #mascotWeather = inject(MascotWeatherService);
@@ -107,6 +109,11 @@ export class SettingsDialogComponent {
   // 14. Event handlers (use 'on' prefix)
   onMascotChange(enabled: boolean): void {
     this.#mascot.setEnabled(enabled);
+  }
+
+  onTour(): void {
+    this.visible.set(false);
+    void this.#guidedTour.start();
   }
 
   onWhatsNew(): void {

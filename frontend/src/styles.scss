@@ -15,6 +15,8 @@
 @use 'app/shared/global-styling/tooltips';
 @use 'app/shared/global-styling/group-colors';
 @use 'app/shared/global-styling/window-controls-overlay';
+@use 'driver.js/dist/driver.css';
+@use 'app/shared/global-styling/guided-tour';
 
 // Force hide hamburger on non-mobile screens
 @media (min-width: 768px) {

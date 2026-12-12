@@ -12,6 +12,7 @@ import { TodoStore } from '../../features/todos/store/todo.store';
 import { BASE_COMMANDS_CONFIG } from '../../shared/components/command-palette/commands';
 import { AuthStore } from '../store/auth.store';
 import { ColorPalette, ColorService } from './color.service';
+import { GuidedTourService } from './guided-tour.service';
 import { LanguageService } from './language.service';
 import { ThemeMode, ThemeService } from './theme.service';
 
@@ -52,6 +53,7 @@ export class CommandPaletteService {
   readonly #todoStore = inject(TodoStore);
   readonly #groupStore = inject(GroupStore);
   readonly #router = inject(Router);
+  readonly #guidedTour = inject(GuidedTourService);
 
   // State signals
   readonly isOpen = signal(false);
@@ -116,6 +118,9 @@ export class CommandPaletteService {
       case 'group-add-static':
         this.addGroup();
         break;
+      case 'tour-start':
+        this.startTour();
+        break;
     }
   }
 
@@ -129,6 +134,7 @@ export class CommandPaletteService {
     if (id === 'logout') return isAuthenticated;
     if (id === 'todo-add') return isAuthenticated;
     if (id === 'group-add-static') return isAuthenticated;
+    if (id === 'tour-start') return isAuthenticated;
 
     return true;
   }
@@ -337,6 +343,11 @@ export class CommandPaletteService {
   private addTodo(): void {
     this.#todoStore.showCreateForm();
     this.close();
+  }
+
+  private startTour(): void {
+    this.close();
+    void this.#guidedTour.start();
   }
 
   private addGroup(): void {
