@@ -44,24 +44,27 @@ export class GuidedTourService {
   readonly isRunning = this.#running.asReadonly();
 
   #driver: Driver | null = null;
-  #autoStarted = false;
+  /** The user the tour was last started for automatically. */
+  #autoStartedFor: number | null = null;
 
   /**
    * Starts the tour for a user who has not finished it yet. Only an explicit
    * `false` counts: a user cached by an older frontend has no flag and must
    * not get a tour. Needs the server to remember that it was seen. Starts at
-   * most once per page load, so a failed save can't bring it back on the
-   * next navigation.
+   * most once per user and page load, so a failed save can't bring it back
+   * on the next navigation.
    */
   async startIfNeeded(): Promise<void> {
+    const user = this.#authStore.currentUser();
     if (
-      this.#autoStarted ||
-      this.#authStore.currentUser()?.tourCompleted !== false ||
+      !user ||
+      user.tourCompleted !== false ||
+      user.id === this.#autoStartedFor ||
       !this.#authStore.canWrite()
     ) {
       return;
     }
-    this.#autoStarted = true;
+    this.#autoStartedFor = user.id;
     await this.#run(true, GuidedTourService.READY_TIMEOUT_MS);
   }
 

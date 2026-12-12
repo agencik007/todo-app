@@ -98,7 +98,9 @@ export class App implements OnInit {
     effect(() => {
       const onTaskList = this.#url().startsWith('/todos');
       const needsTour = this.#authStore.currentUser()?.tourCompleted === false;
-      if (onTaskList && needsTour) {
+      // Read here too, so going back online starts a tour that had to wait.
+      const canWrite = this.#authStore.canWrite();
+      if (onTaskList && needsTour && canWrite) {
         untracked(() => void this.#guidedTour.startIfNeeded());
       }
     });
