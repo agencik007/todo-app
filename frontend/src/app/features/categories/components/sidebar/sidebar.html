@@ -59,6 +59,7 @@
   <nav
     role="menu"
     class="sidebar-nav"
+    cdkScrollable
   >
     <!-- All Tasks Button -->
     <button
@@ -84,11 +85,34 @@
     >
       <!-- Section Header -->
       <div class="section-header">
-        @if (isCollapsed() && categories().length === 0 && !screenSize.isMobile()) {
+        @if (!isNarrow()) {
+          <span class="section-label">{{ 'CATEGORIES.SIDEBAR.CATEGORIES' | translate }}</span>
+        }
+        <div class="section-actions">
+          <!-- Clear selection button -->
+          @if (!isNarrow() && hasSelection()) {
+            <button
+              type="button"
+              tooltipPosition="top"
+              size="sm"
+              appIconButton
+              [pTooltip]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
+              [attr.aria-label]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
+              (click)="clearSelection($event)"
+            >
+              <i
+                class="pi pi-times"
+                aria-hidden="true"
+              ></i>
+            </button>
+          }
+          <!-- Add category button -->
           <button
+            variant="primary"
             type="button"
-            tooltipPosition="right"
-            class="section-toggle"
+            size="sm"
+            appIconButton
+            [tooltipPosition]="isNarrow() ? 'right' : 'top'"
             [pTooltip]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
             [disabled]="!canWrite()"
             [attr.aria-label]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
@@ -100,127 +124,99 @@
               aria-hidden="true"
             ></i>
           </button>
-        } @else {
-          <button
-            type="button"
-            tooltipPosition="right"
-            class="section-toggle"
-            aria-controls="categories-list"
-            [pTooltip]="isCollapsed() ? ('CATEGORIES.SIDEBAR.CATEGORIES' | translate) : null"
-            [attr.aria-expanded]="categoriesExpanded()"
-            (click)="toggleCategories($event)"
-          >
-            <i
-              aria-hidden="true"
-              [class]="
-                isCollapsed()
-                  ? 'pi pi-folder'
-                  : categoriesExpanded()
-                    ? 'pi pi-chevron-down'
-                    : 'pi pi-chevron-right'
-              "
-              [class.expand-icon]="!isCollapsed()"
-            ></i>
-            <!-- Expansion indicator for collapsed mode -->
-            @if (isCollapsed() && categoriesExpanded()) {
-              <span class="expansion-dot"></span>
-            }
-            @if (isCollapsed() && !categoriesExpanded() && hasSelection()) {
-              <span class="selection-indicator"></span>
-            }
-            @if (!isCollapsed() || screenSize.isMobile()) {
-              <span class="section-label">{{ 'CATEGORIES.SIDEBAR.CATEGORIES' | translate }}</span>
-            }
-          </button>
-
-          @if (!isCollapsed() || screenSize.isMobile()) {
-            <div class="section-actions">
-              <!-- Clear selection button -->
-              @if (hasSelection()) {
-                <button
-                  type="button"
-                  tooltipPosition="top"
-                  size="sm"
-                  appIconButton
-                  [pTooltip]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
-                  [attr.aria-label]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
-                  (click)="clearSelection($event)"
-                >
-                  <i
-                    class="pi pi-times"
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              }
-              <!-- Add category button -->
-              <button
-                variant="primary"
-                type="button"
-                tooltipPosition="top"
-                size="sm"
-                appIconButton
-                [pTooltip]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
-                [disabled]="!canWrite()"
-                [attr.aria-label]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
-                (click)="showAddDialog($event)"
-                data-tour="add-category"
-              >
-                <i
-                  class="pi pi-plus"
-                  aria-hidden="true"
-                ></i>
-              </button>
-            </div>
-          }
-        }
+        </div>
       </div>
 
       <!-- Categories List -->
-      @if (categoriesExpanded()) {
-        <ul
-          role="menu"
-          id="categories-list"
-          class="categories-list"
-          [attr.aria-label]="'CATEGORIES.SIDEBAR.LIST_LABEL' | translate"
-        >
-          @for (category of categories(); track category.id) {
-            <li
-              role="none"
-              class="category-item-wrapper"
-            >
-              @if (!isCollapsed() || screenSize.isMobile()) {
-                <div
-                  class="category-item"
-                  [class.selected]="isCategorySelected(category.id)"
+      <ul
+        role="menu"
+        id="categories-list"
+        class="categories-list"
+        cdkDropList
+        [attr.aria-label]="'CATEGORIES.SIDEBAR.LIST_LABEL' | translate"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        @for (category of categories(); track category.id) {
+          <li
+            role="none"
+            class="category-item-wrapper"
+            cdkDragLockAxis="y"
+            cdkDragBoundary=".categories-list"
+            cdkDrag
+            [cdkDragDisabled]="!canReorder() || isNarrow()"
+            [cdkDragData]="category"
+          >
+            @if (!isNarrow()) {
+              <div
+                class="category-item"
+                [class.selected]="isCategorySelected(category.id)"
+              >
+                <!-- Drag handle; the arrow keys move the category too -->
+                <button
+                  type="button"
+                  class="category-handle"
+                  cdkDragHandle
+                  [id]="'category-handle-' + category.id"
+                  [disabled]="!canReorder()"
+                  [attr.aria-label]="
+                    'CATEGORIES.SIDEBAR.DRAG_HANDLE' | translate: { name: category.name }
+                  "
+                  (keydown.arrowUp)="onMoveKey($event, category.id, -1)"
+                  (keydown.arrowDown)="onMoveKey($event, category.id, 1)"
                 >
-                  <!-- Checkbox -->
-                  <p-checkbox
-                    class="category-checkbox"
-                    [ngModel]="isCategorySelected(category.id)"
-                    [inputId]="'category-' + category.id"
-                    [binary]="true"
-                    (onChange)="toggleCategorySelection($event, category.id)"
-                  />
+                  <i
+                    class="pi pi-bars"
+                    aria-hidden="true"
+                  ></i>
+                </button>
 
-                  <!-- Category info -->
-                  <label
-                    class="category-label"
-                    [for]="'category-' + category.id"
+                <!-- Checkbox -->
+                <p-checkbox
+                  class="category-checkbox"
+                  [ngModel]="isCategorySelected(category.id)"
+                  [inputId]="'category-' + category.id"
+                  [binary]="true"
+                  (onChange)="toggleCategorySelection($event, category.id)"
+                />
+
+                <!-- Category info -->
+                <label
+                  class="category-label"
+                  [for]="'category-' + category.id"
+                >
+                  <span
+                    class="category-dot"
+                    aria-hidden="true"
+                    [style.background-color]="category.color | categoryColorHex"
+                  ></span>
+                  <span class="category-name">{{ category.name }}</span>
+                </label>
+
+                <div class="category-actions">
+                  <!-- New task button -->
+                  <button
+                    type="button"
+                    tooltipPosition="top"
+                    size="sm"
+                    appIconButton
+                    [pTooltip]="'CATEGORIES.SIDEBAR.ADD_TASK' | translate: { name: category.name }"
+                    [disabled]="!hasSession()"
+                    [attr.aria-label]="
+                      'CATEGORIES.SIDEBAR.ADD_TASK' | translate: { name: category.name }
+                    "
+                    (click)="onAddTask(category.id)"
                   >
-                    <span
-                      class="category-dot"
+                    <i
+                      class="pi pi-plus"
                       aria-hidden="true"
-                      [style.background-color]="category.color | categoryColorHex"
-                    ></span>
-                    <span class="category-name">{{ category.name }}</span>
-                  </label>
+                    ></i>
+                  </button>
 
                   <!-- Edit button -->
                   <button
                     type="button"
                     tooltipPosition="top"
                     size="sm"
-                    reveal
                     appIconButton
                     [pTooltip]="'CATEGORIES.SIDEBAR.EDIT_CATEGORY' | translate"
                     [disabled]="!canWrite()"
@@ -239,7 +235,6 @@
                     type="button"
                     tooltipPosition="top"
                     size="sm"
-                    reveal
                     appIconButton
                     [pTooltip]="'CATEGORIES.SIDEBAR.DELETE_CATEGORY' | translate"
                     [disabled]="!canWrite()"
@@ -252,48 +247,48 @@
                     ></i>
                   </button>
                 </div>
-              } @else {
-                <!-- Collapsed Mode Mini-Icon -->
-                <button
-                  type="button"
-                  tooltipPosition="right"
-                  class="category-mini-icon"
-                  [style.border-color]="category.color | categoryColorHex"
-                  [pTooltip]="category.name"
-                  [class.selected]="isCategorySelected(category.id)"
-                  [attr.aria-label]="category.name"
-                  (click)="toggleCategorySelection({ originalEvent: $event }, category.id)"
-                >
-                  <span class="category-initial">{{ category.name[0] | uppercase }}</span>
-                </button>
-              }
-            </li>
-          } @empty {
-            @if (!loading() && (!isCollapsed() || screenSize.isMobile())) {
-              <li
-                role="presentation"
-                class="empty-hint"
+              </div>
+            } @else {
+              <!-- Collapsed Mode Mini-Icon -->
+              <button
+                type="button"
+                tooltipPosition="right"
+                class="category-mini-icon"
+                [style.border-color]="category.color | categoryColorHex"
+                [pTooltip]="category.name"
+                [class.selected]="isCategorySelected(category.id)"
+                [attr.aria-label]="category.name"
+                (click)="toggleCategorySelection({ originalEvent: $event }, category.id)"
               >
-                {{ 'CATEGORIES.SIDEBAR.EMPTY_HINT' | translate }}
-              </li>
+                <span class="category-initial">{{ category.name[0] | uppercase }}</span>
+              </button>
             }
-          }
-
-          @if (loading()) {
+          </li>
+        } @empty {
+          @if (!loading() && !isNarrow()) {
             <li
               role="presentation"
-              class="loading-state"
-              aria-busy="true"
+              class="empty-hint"
             >
-              <i
-                class="pi pi-spin pi-spinner"
-                aria-hidden="true"
-              ></i>
-              <span class="sr-only">{{ 'CATEGORIES.SIDEBAR.LOADING' | translate }}</span>
+              {{ 'CATEGORIES.SIDEBAR.EMPTY_HINT' | translate }}
             </li>
           }
-        </ul>
-      }
+        }
+
+        @if (loading()) {
+          <li
+            role="presentation"
+            class="loading-state"
+            aria-busy="true"
+          >
+            <i
+              class="pi pi-spin pi-spinner"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{{ 'CATEGORIES.SIDEBAR.LOADING' | translate }}</span>
+          </li>
+        }
+      </ul>
     </div>
   </nav>
 

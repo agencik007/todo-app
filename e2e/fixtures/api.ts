@@ -108,6 +108,20 @@ export async function categoriesViaApi(request: APIRequestContext, user: TestUse
   return response.json();
 }
 
+/** Creates a category through the API; it goes to the bottom of the list. */
+export async function createCategoryViaApi(
+  request: APIRequestContext,
+  user: TestUser,
+  name: string,
+): Promise<void> {
+  const token = await loginViaApi(request, user);
+  const response = await request.post(`${urls.api}/categories`, {
+    data: { name },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
+
 /** Creates a todo through the API (optionally dated and/or completed) for `user`. */
 export async function createTodoViaApi(
   request: APIRequestContext,

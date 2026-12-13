@@ -1,9 +1,14 @@
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { UpperCasePipe } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
+  Injector,
+  output,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -36,6 +41,7 @@ import { CategoryFormComponent } from '../category-form/category-form.component'
     CheckboxModule,
     ConfirmDialogModule,
     DialogModule,
+    DragDropModule,
     TranslatePipe,
     TooltipModule,
     IconButtonDirective,
@@ -49,6 +55,9 @@ export class SidebarComponent {
   readonly #categoryStore = inject(CategoryStore);
   readonly #confirmationService = inject(ConfirmationService);
   readonly #translate = inject(TranslateService);
+  readonly #authStore = inject(AuthStore);
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #injector = inject(Injector);
   protected readonly sidebarService = inject(SidebarService);
   protected readonly screenSize = inject(ScreenSizeService);
 
@@ -57,11 +66,22 @@ export class SidebarComponent {
   readonly hasSelection = this.#categoryStore.hasSelection;
   readonly loading = this.#categoryStore.loading;
   /** False offline: changes need the server. */
-  readonly canWrite = inject(AuthStore).canWrite;
+  readonly canWrite = this.#authStore.canWrite;
+  /** Adding a task works offline too. */
+  readonly hasSession = this.#authStore.hasSession;
+
+  /** The "+" on a category: add a task in it. */
+  readonly addTask = output<number>();
 
   isDialogVisible = this.#categoryStore.dialogVisible;
   isCollapsed = signal(false);
-  categoriesExpanded = signal(true);
+  /** Folded to icons; on a phone the panel is always shown in full. */
+  readonly isNarrow = computed(
+    () => this.isCollapsed() && !this.screenSize.isMobile(),
+  );
+  readonly canReorder = computed(
+    () => this.canWrite() && !this.loading() && this.categories().length > 1,
+  );
 
   // For edit mode
   editingCategory = this.#categoryStore.editingCategory;
@@ -95,6 +115,35 @@ export class SidebarComponent {
     } else {
       this.#categoryStore.createCategory(data as CategoryCreate);
     }
+  }
+
+  // ==================== Order and new tasks ====================
+
+  onDrop(event: CdkDragDrop<unknown, unknown, Category>): void {
+    if (!this.canReorder()) return;
+    this.#categoryStore.reorderCategory(event.item.data.id, event.currentIndex);
+  }
+
+  /** Arrow keys on a drag handle. */
+  onMoveKey(event: Event, id: number, step: -1 | 1): void {
+    event.preventDefault();
+    const from = this.categories().findIndex((c) => c.id === id);
+    this.#categoryStore.reorderCategory(id, from + step);
+    // Moving the row in the DOM drops the focus.
+    afterNextRender(
+      () =>
+        this.#host.nativeElement
+          .querySelector<HTMLElement>(`#category-handle-${id}`)
+          ?.focus(),
+      { injector: this.#injector },
+    );
+  }
+
+  onAddTask(categoryId: number): void {
+    if (this.screenSize.isMobile()) {
+      this.sidebarService.closeMobile();
+    }
+    this.addTask.emit(categoryId);
   }
 
   // ==================== Delete methods ====================
@@ -145,10 +194,5 @@ export class SidebarComponent {
     } else {
       this.isCollapsed.update((v) => !v);
     }
-  }
-
-  toggleCategories(event: Event): void {
-    event.stopPropagation();
-    this.categoriesExpanded.update((v) => !v);
   }
 }

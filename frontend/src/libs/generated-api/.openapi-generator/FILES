@@ -18,6 +18,7 @@ model/category.ts
 model/categoryCatalogItem.ts
 model/categoryColor.ts
 model/categoryCreate.ts
+model/categoryReorder.ts
 model/categorySuggestion.ts
 model/categorySuggestionRequest.ts
 model/categoryUpdate.ts

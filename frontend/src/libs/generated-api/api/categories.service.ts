@@ -23,6 +23,8 @@ import { CategoryCatalogItem } from '../model/categoryCatalogItem';
 // @ts-ignore
 import { CategoryCreate } from '../model/categoryCreate';
 // @ts-ignore
+import { CategoryReorder } from '../model/categoryReorder';
+// @ts-ignore
 import { CategoryUpdate } from '../model/categoryUpdate';
 // @ts-ignore
 import { HTTPValidationError } from '../model/hTTPValidationError';
@@ -175,7 +177,7 @@ export class CategoriesService extends BaseService {
 
     /**
      * Get Categories
-     * Get all categories for the current user.  Args:     db: Database session.     current_user: Current authenticated user.  Returns:     List[Category]: List of categories owned by the user.
+     * Get all categories for the current user.  Args:     db: Database session.     current_user: Current authenticated user.  Returns:     List[Category]: The user\&#39;s categories, in their order.
      * @endpoint get /categories
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -335,6 +337,80 @@ export class CategoriesService extends BaseService {
         return this.httpClient.request<Category>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Reorder Category
+     * Move a category to another position and renumber the user\&#39;s list.  Args:     categoryId: ID of the category to move.     reorder_data: The new position; past the end means last.     db: Database session.     current_user: Current authenticated user.  Returns:     List[Category]: All the user\&#39;s categories in their new order.  Raises:     HTTPException: If category not found or user is not the owner.
+     * @endpoint patch /categories/{categoryId}/reorder
+     * @param categoryId 
+     * @param categoryReorder 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public reorderCategoryCategoriesCategoryIdReorderPatch(categoryId: number, categoryReorder: CategoryReorder, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Category>>;
+    public reorderCategoryCategoriesCategoryIdReorderPatch(categoryId: number, categoryReorder: CategoryReorder, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Category>>>;
+    public reorderCategoryCategoriesCategoryIdReorderPatch(categoryId: number, categoryReorder: CategoryReorder, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Category>>>;
+    public reorderCategoryCategoriesCategoryIdReorderPatch(categoryId: number, categoryReorder: CategoryReorder, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (categoryId === null || categoryId === undefined) {
+            throw new Error('Required parameter categoryId was null or undefined when calling reorderCategoryCategoriesCategoryIdReorderPatch.');
+        }
+        if (categoryReorder === null || categoryReorder === undefined) {
+            throw new Error('Required parameter categoryReorder was null or undefined when calling reorderCategoryCategoriesCategoryIdReorderPatch.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (OAuth2PasswordBearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('OAuth2PasswordBearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/categories/${this.configuration.encodeParam({name: "categoryId", value: categoryId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/reorder`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<Category>>('patch', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: categoryReorder,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

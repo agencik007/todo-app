@@ -33,6 +33,24 @@ class TestOnboarding:
         assert {g["name"] for g in categories} == {"Dom", "Zdrowie"}
         assert {g["color"] for g in categories} == {"blue", "red"}
 
+    def test_onboarding_appends_after_existing_categories_in_catalog_order(
+        self, authenticated_client: TestClient, test_db, test_user
+    ):
+        test_user.language = "pl"
+        test_db.commit()
+        authenticated_client.post("/categories", json={"name": "Moja"})
+
+        authenticated_client.post(
+            "/users/me/onboarding", json={"categoryKeys": ["HOME", "HEALTH"]}
+        )
+
+        categories = authenticated_client.get("/categories").json()
+        assert [(c["name"], c["index"]) for c in categories] == [
+            ("Moja", 0),
+            ("Dom", 1),
+            ("Zdrowie", 2),
+        ]
+
     def test_onboarding_skip_with_empty_list(self, authenticated_client: TestClient):
         response = authenticated_client.post(
             "/users/me/onboarding", json={"categoryKeys": []}

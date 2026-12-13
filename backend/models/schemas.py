@@ -57,12 +57,19 @@ class CategoryUpdate(CamelBaseModel):
     color: CategoryColor | None = None
 
 
+class CategoryReorder(CamelBaseModel):
+    """Schema for moving a category in the user's list."""
+
+    index: int = Field(ge=0, description="New position, counted from 0")
+
+
 class Category(CategoryBase):
     """Schema for category API responses."""
 
     # model_config = ConfigDict(from_attributes=True)  # Inherited from CamelBaseModel
 
     id: int
+    index: int
     user_id: int
     created_at: datetime
     updated_at: datetime

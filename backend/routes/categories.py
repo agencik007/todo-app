@@ -12,7 +12,13 @@ from config.category_catalog import CATEGORY_CATALOG
 from config.database import get_db
 from models.category import Category as CategoryModel
 from models.category import CategoryColor
-from models.schemas import Category, CategoryCatalogItem, CategoryCreate, CategoryUpdate
+from models.schemas import (
+    Category,
+    CategoryCatalogItem,
+    CategoryCreate,
+    CategoryReorder,
+    CategoryUpdate,
+)
 from models.user import User
 from services.embedder import Embedder, embed_many, embed_one, get_loaded_embedder
 
@@ -21,6 +27,25 @@ router = APIRouter(tags=["categories"])
 
 # Maximum number of categories per user
 MAX_CATEGORIES_PER_USER = 50
+
+
+def _next_index(db: Session, user_id: int) -> int:
+    """Position after the user's last category."""
+    highest = (
+        db.query(func.max(CategoryModel.index))
+        .filter(CategoryModel.user_id == user_id)
+        .scalar()
+    )
+    return 0 if highest is None else highest + 1
+
+
+def _categories_in_order(db: Session, user_id: int) -> list[CategoryModel]:
+    return (
+        db.query(CategoryModel)
+        .filter(CategoryModel.user_id == user_id)
+        .order_by(CategoryModel.index, CategoryModel.id)
+        .all()
+    )
 
 
 def create_categories_for_user(
@@ -51,13 +76,21 @@ def create_categories_for_user(
         )
     }
     created: list[CategoryModel] = []
+    first_index = _next_index(db, user.id)
 
     for name, color in entries:
         if len(existing) >= MAX_CATEGORIES_PER_USER:
             break
         if name.lower() in existing:
             continue
-        created.append(CategoryModel(name=name, color=color, user_id=user.id))
+        created.append(
+            CategoryModel(
+                name=name,
+                color=color,
+                user_id=user.id,
+                index=first_index + len(created),
+            )
+        )
         existing.add(name.lower())
 
     # One model call for all the names instead of one per category.
@@ -83,15 +116,9 @@ def get_categories(
         current_user: Current authenticated user.
 
     Returns:
-        List[Category]: List of categories owned by the user.
+        List[Category]: The user's categories, in their order.
     """
-    categories = (
-        db.query(CategoryModel)
-        .filter(CategoryModel.user_id == current_user.id)
-        .order_by(CategoryModel.created_at.desc())
-        .all()
-    )
-    return categories
+    return _categories_in_order(db, current_user.id)
 
 
 @router.get("/catalog", response_model=list[CategoryCatalogItem])
@@ -197,6 +224,7 @@ def create_category(
     category_data = category.model_dump()
     category_data["user_id"] = current_user.id
     category_data["embedding"] = embed_one(embedder, category.name)
+    category_data["index"] = _next_index(db, current_user.id)
 
     db_category = CategoryModel(**category_data)
     db.add(db_category)
@@ -257,6 +285,48 @@ def update_category(
     db.commit()
     db.refresh(category)
     return category
+
+
+@router.patch("/{categoryId}/reorder", response_model=list[Category])
+def reorder_category(
+    categoryId: int,
+    reorder_data: CategoryReorder,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_verified_user),
+) -> list[Category]:
+    """
+    Move a category to another position and renumber the user's list.
+
+    Args:
+        categoryId: ID of the category to move.
+        reorder_data: The new position; past the end means last.
+        db: Database session.
+        current_user: Current authenticated user.
+
+    Returns:
+        List[Category]: All the user's categories in their new order.
+
+    Raises:
+        HTTPException: If category not found or user is not the owner.
+    """
+    categories = _categories_in_order(db, current_user.id)
+    moved = next((c for c in categories if c.id == categoryId), None)
+
+    # Someone else's category is not in the list, so it is a 404 like a
+    # missing one and IDs can't be enumerated.
+    if moved is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=api_error(ApiMessages.CATEGORY_NOT_FOUND),
+        )
+
+    categories.remove(moved)
+    categories.insert(reorder_data.index, moved)
+    for position, category in enumerate(categories):
+        category.index = position
+    db.commit()
+
+    return _categories_in_order(db, current_user.id)
 
 
 @router.delete("/{categoryId}")

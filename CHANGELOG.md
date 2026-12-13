@@ -4,6 +4,15 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.8.0 — 13 grudnia 2026
+
+**Kategorie po Twojemu**
+
+- Kategorie można przesuwać w górę i w dół: myszą, palcem albo strzałkami na uchwycie.
+- Nowe kategorie pojawiają się na końcu listy.
+- Nowe zadanie można dodać prosto z kategorii przyciskiem „+”.
+- Lista kategorii jest zawsze rozwinięta; cały panel nadal można zwinąć.
+
 ## 1.7.0 — 13 grudnia 2026
 
 **Grupy to teraz kategorie**

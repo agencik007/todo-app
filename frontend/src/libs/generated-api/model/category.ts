@@ -20,6 +20,7 @@ export interface Category {
     name: string;
     color?: CategoryColor;
     id: number;
+    index: number;
     userId: number;
     createdAt: string;
     updatedAt: string;

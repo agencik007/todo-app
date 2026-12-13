@@ -3,6 +3,7 @@ export * from './category';
 export * from './categoryCatalogItem';
 export * from './categoryColor';
 export * from './categoryCreate';
+export * from './categoryReorder';
 export * from './categorySuggestion';
 export * from './categorySuggestionRequest';
 export * from './categoryUpdate';

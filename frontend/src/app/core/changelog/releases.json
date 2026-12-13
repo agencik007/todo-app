@@ -1,6 +1,42 @@
 {
   "releases": [
     {
+      "version": "1.8.0",
+      "date": "2026-12-13",
+      "title": {
+        "pl": "Kategorie po Twojemu",
+        "en": "Categories your way"
+      },
+      "highlights": [
+        {
+          "pl": "Ustaw kategorie w swojej kolejności – przeciągnij je za uchwyt.",
+          "en": "Put your categories in your own order – drag them by the handle."
+        },
+        {
+          "pl": "„+” przy kategorii dodaje zadanie od razu w niej.",
+          "en": "The “+” next to a category adds a task straight into it."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Kategorie można przesuwać w górę i w dół: myszą, palcem albo strzałkami na uchwycie.",
+          "en": "Categories can be moved up and down: with the mouse, a finger or the arrow keys on the handle."
+        },
+        {
+          "pl": "Nowe kategorie pojawiają się na końcu listy.",
+          "en": "New categories appear at the end of the list."
+        },
+        {
+          "pl": "Nowe zadanie można dodać prosto z kategorii przyciskiem „+”.",
+          "en": "A new task can be added straight from a category with its “+” button."
+        },
+        {
+          "pl": "Lista kategorii jest zawsze rozwinięta; cały panel nadal można zwinąć.",
+          "en": "The category list is always open; you can still fold the whole panel."
+        }
+      ]
+    },
+    {
       "version": "1.7.0",
       "date": "2026-12-13",
       "title": {
