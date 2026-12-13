@@ -88,6 +88,13 @@ export const BASE_COMMANDS_CONFIG = [
     category: 'account' as CommandCategory,
   },
 
+  {
+    id: 'tour-start',
+    labelKey: 'COMMAND_PALETTE.COMMANDS.TOUR_START',
+    icon: 'pi pi-compass',
+    category: 'account' as CommandCategory,
+  },
+
   // Todo Commands
   {
     id: 'todo-add',

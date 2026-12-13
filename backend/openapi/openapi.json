@@ -1066,6 +1066,33 @@
         ]
       }
     },
+    "/users/me/tour": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Complete Tour",
+        "description": "Mark the guided tour as finished (or skipped).\n\nIdempotent: finishing it again (e.g. in a second tab) keeps the first\ntimestamp and is not an error.\n\nArgs:\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    UserResponse: The user, with tourCompleted set.",
+        "operationId": "complete_tour_users_me_tour_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/users/me/connections": {
       "get": {
         "tags": [
@@ -2770,6 +2797,11 @@
           "onboardingCompleted": {
             "type": "boolean",
             "title": "Onboardingcompleted",
+            "default": false
+          },
+          "tourCompleted": {
+            "type": "boolean",
+            "title": "Tourcompleted",
             "default": false
           },
           "hasPassword": {

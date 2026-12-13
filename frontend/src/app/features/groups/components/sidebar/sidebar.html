@@ -78,7 +78,10 @@
       }
     </button>
     <!-- Groups Section -->
-    <div class="nav-section">
+    <div
+      class="nav-section"
+      data-tour="groups"
+    >
       <!-- Section Header -->
       <div class="section-header">
         @if (isCollapsed() && groups().length === 0 && !screenSize.isMobile()) {
@@ -90,6 +93,7 @@
             [disabled]="!canWrite()"
             [attr.aria-label]="'GROUPS.SIDEBAR.ADD_GROUP' | translate"
             (click)="showAddDialog($event)"
+            data-tour="add-group"
           >
             <i
               class="pi pi-plus"
@@ -159,6 +163,7 @@
                 [disabled]="!canWrite()"
                 [attr.aria-label]="'GROUPS.SIDEBAR.ADD_GROUP' | translate"
                 (click)="showAddDialog($event)"
+                data-tour="add-group"
               >
                 <i
                   class="pi pi-plus"

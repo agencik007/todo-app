@@ -1,0 +1,201 @@
+// Guided tour (driver.js). The library's base CSS is loaded first in
+// styles.scss; everything here is scoped to `.app-tour` (the popoverClass set
+// by GuidedTourService) or to the overlay, and uses theme tokens only, so the
+// tour follows light/dark and the user's colour palette.
+
+// The page is not dimmed and the element gets no frame: the arrow already
+// shows where a step points. The overlay stays only to catch clicks (an
+// unpainted path would let them through, a transparent one does not).
+.driver-overlay path {
+  fill: transparent !important;
+}
+
+.driver-popover.app-tour {
+  --app-tour-bg: var(--p-content-background);
+
+  // Above the sidebar (2000), banners (2001) and PrimeNG overlays.
+  z-index: 1000000000;
+  box-sizing: border-box;
+  min-width: min(18rem, calc(100vw - 2 * var(--app-space-4)));
+  max-width: min(22rem, calc(100vw - 2 * var(--app-space-4)));
+  padding: var(--app-space-4);
+  font-family: var(--p-font-family);
+  color: var(--p-text-color);
+  background: var(--app-tour-bg);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-overlay);
+
+  .driver-popover-title {
+    // Room for the close button.
+    padding-right: var(--app-space-5);
+    font-size: var(--app-text-base);
+    font-weight: var(--app-font-semibold);
+    line-height: 1.4;
+    color: var(--p-text-color);
+  }
+
+  .driver-popover-description {
+    font-size: var(--app-text-sm);
+    line-height: 1.6;
+    color: var(--p-text-muted-color);
+  }
+
+  .driver-popover-title:not([style*='none']) + .driver-popover-description {
+    margin-top: var(--app-space-2);
+  }
+
+  .driver-popover-footer {
+    flex-wrap: wrap;
+    gap: var(--app-space-2) var(--app-space-3);
+    margin-top: var(--app-space-4);
+  }
+
+  .driver-popover-progress-text {
+    white-space: nowrap;
+    font-size: var(--app-text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--p-text-muted-color);
+  }
+
+  .driver-popover-navigation-btns {
+    align-items: center;
+    gap: var(--app-space-2);
+
+    button + button {
+      margin-inline-start: 0;
+    }
+  }
+
+  // Buttons look like the PrimeNG ones: filled primary for "next", outlined
+  // for "back", plain text for "skip".
+  .driver-popover-footer-btn {
+    white-space: nowrap;
+    padding: var(--app-space-2) var(--app-space-3);
+    font-family: inherit;
+    font-size: var(--app-text-sm);
+    font-weight: var(--app-font-medium);
+    line-height: 1.2;
+    color: var(--p-text-color);
+    background: transparent;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--app-radius-md);
+    transition:
+      background-color var(--app-transition-fast),
+      border-color var(--app-transition-fast),
+      color var(--app-transition-fast);
+
+    &:hover {
+      background: var(--p-content-hover-background);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--app-focus-ring);
+      border-color: var(--p-primary-color);
+    }
+  }
+
+  .driver-popover-next-btn {
+    color: var(--p-primary-contrast-color);
+    background: var(--p-primary-color);
+    border-color: var(--p-primary-color);
+
+    &:hover {
+      background: var(--p-primary-hover-color);
+      border-color: var(--p-primary-hover-color);
+    }
+  }
+
+  .app-tour-skip {
+    color: var(--p-text-muted-color);
+    border-color: transparent;
+
+    &:hover {
+      color: var(--p-text-color);
+    }
+  }
+
+  .driver-popover-close-btn {
+    top: var(--app-space-2);
+    right: var(--app-space-2);
+    width: 2rem;
+    height: 2rem;
+    line-height: 2rem;
+    font-size: var(--app-text-lg);
+    color: var(--p-text-muted-color);
+    border-radius: var(--app-radius-md);
+    transition:
+      background-color var(--app-transition-fast),
+      color var(--app-transition-fast);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--p-text-color);
+      background: var(--p-content-hover-background);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--app-focus-ring);
+    }
+  }
+
+  // The arrow: a square turned 45°, filled like the popover and outlined like
+  // its border, so it reads as one shape with it. It is twice the library's
+  // default; `aimArrow` slides it along the edge to the element's centre, and
+  // the library's side class says which edge it sits on. Each side below draws
+  // only the two outer edges of the diamond and centres it on the border.
+  --app-tour-arrow: 16px;
+
+  .driver-popover-arrow {
+    box-sizing: border-box;
+    width: var(--app-tour-arrow);
+    height: var(--app-tour-arrow);
+    background: var(--app-tour-bg);
+    border: 0 solid var(--p-content-border-color);
+    transform: rotate(45deg);
+  }
+
+  // Popover above the element: the arrow hangs from its bottom edge.
+  .driver-popover-arrow-side-top {
+    top: calc(100% + 1px - var(--app-tour-arrow) / 2);
+    border-width: 0 1px 1px 0;
+  }
+
+  // Popover below the element: the arrow rises from its top edge.
+  .driver-popover-arrow-side-bottom {
+    top: calc(-1px - var(--app-tour-arrow) / 2);
+    border-width: 1px 0 0 1px;
+  }
+
+  // Popover left of the element: the arrow sits on its right edge.
+  .driver-popover-arrow-side-left {
+    left: calc(100% + 1px - var(--app-tour-arrow) / 2);
+    border-width: 1px 1px 0 0;
+  }
+
+  // Popover right of the element: the arrow sits on its left edge.
+  .driver-popover-arrow-side-right {
+    left: calc(-1px - var(--app-tour-arrow) / 2);
+    border-width: 0 0 1px 1px;
+  }
+}
+
+// Dev toolbox: outlines every element the tour can point at.
+.dev-tour-anchors [data-tour] {
+  outline: 2px dashed var(--p-red-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-fade .driver-overlay,
+  .driver-fade .driver-popover.app-tour {
+    animation: none;
+  }
+
+  .driver-popover.app-tour .driver-popover-footer-btn,
+  .driver-popover.app-tour .driver-popover-close-btn {
+    transition: none;
+  }
+}

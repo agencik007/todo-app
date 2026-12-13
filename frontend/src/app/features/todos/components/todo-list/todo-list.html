@@ -17,7 +17,10 @@
       </header>
 
       <!-- Sticky Command Bar -->
-      <div class="command-bar">
+      <div
+        class="command-bar"
+        data-tour="filters"
+      >
         <!-- Status filter pills -->
         <div
           role="group"
@@ -572,6 +575,7 @@
         [class.fab--mascot]="mascotEnabled()"
         [attr.aria-label]="'TODOS.ADD_BUTTON' | translate"
         (click)="showCreateForm()"
+        data-tour="add-task"
       >
         <app-todo-mascot
           #fabMascot

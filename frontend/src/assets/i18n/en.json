@@ -314,6 +314,49 @@
       "ERROR_NO_PERM_DELETE": "You do not have permission to delete this task"
     }
   },
+  "TOUR": {
+    "NEXT": "Next",
+    "BACK": "Back",
+    "DONE": "Done",
+    "SKIP": "Skip",
+    "CLOSE": "Close tour",
+    "REPLAY": "Take the tour",
+    "REPLAY_HINT": "A quick look at the main controls",
+    "STEPS": {
+      "WELCOME": {
+        "TITLE": "Welcome to your task list",
+        "DESCRIPTION": "A 30-second look at where everything is. You can skip it any time."
+      },
+      "GROUPS": {
+        "TITLE": "Groups",
+        "DESCRIPTION": "Groups keep your tasks sorted. Select one or several to see only their tasks, or choose All tasks to see everything."
+      },
+      "GROUPS_MENU": {
+        "TITLE": "Groups",
+        "DESCRIPTION": "Open the menu to see your groups. They keep your tasks sorted: select one or several to see only their tasks."
+      },
+      "ADD_GROUP": {
+        "TITLE": "Add a group",
+        "DESCRIPTION": "Create your own group and give it a colour to keep related tasks together."
+      },
+      "ADD_TASK": {
+        "TITLE": "Add a task",
+        "DESCRIPTION": "Use this button to add a task. A due date and a group are optional."
+      },
+      "FILTERS": {
+        "TITLE": "Filter and search",
+        "DESCRIPTION": "Switch between To do and Completed, or type to search the list. Press / to jump straight to the search."
+      },
+      "SEARCH": {
+        "TITLE": "Search from anywhere",
+        "DESCRIPTION": "Press Ctrl + K, or tap the search icon, to find tasks and run actions from any screen."
+      },
+      "USER_MENU": {
+        "TITLE": "Your account",
+        "DESCRIPTION": "Settings live here: language, theme, colours and notifications. You can take this tour again from Settings."
+      }
+    }
+  },
   "COMMAND_PALETTE": {
     "SEARCH": "Search",
     "SEARCH_PLACEHOLDER": "Search commands or tasks",
@@ -346,6 +389,7 @@
       "AVATAR_CHANGE": "Change Avatar",
       "AVATAR_DELETE": "Delete Avatar",
       "LOGOUT": "Logout",
+      "TOUR_START": "Take the tour",
       "TODO_ADD": "Add Task",
       "TASK_EDIT_DESC": "Edit",
       "TASK_DELETE_DESC": "Delete",
@@ -542,7 +586,12 @@
     "OFFLINE_ON": "Go offline",
     "OFFLINE_OFF": "Back online",
     "ANIMATIONS": "Animations",
-    "LOGIN_ANIMATION": "Login animation"
+    "LOGIN_ANIMATION": "Login animation",
+    "TOUR": "Guided tour",
+    "TOUR_START": "Start tour",
+    "TOUR_ANCHORS_ON": "Show anchors",
+    "TOUR_ANCHORS_OFF": "Hide anchors",
+    "TOUR_STEP_UNAVAILABLE": "That step has no element on this screen."
   },
   "MASCOT_WEATHER": {
     "NOW": "Right now: {{temp}}°C (feels like {{feelsLike}}°C), {{description}}.",

@@ -6,6 +6,7 @@ import { expect, test } from '../fixtures/test';
 import { loginAnimation, LoginPage, UserMenu, waitForHydration } from '../pages/auth.pages';
 import { FakeProviderPage } from '../pages/fake-provider.page';
 import { TodosPage } from '../pages/todos.page';
+import { TourPage } from '../pages/tour.page';
 import { WelcomePage } from '../pages/welcome.page';
 
 const RESET_PASSWORD_PATH = /\/reset-password\/[\w-]+/;
@@ -26,6 +27,7 @@ async function signUpWithGitHub(page: Page, email: string): Promise<void> {
   await new WelcomePage(page).skip.click();
   await expect(page).toHaveURL(/\/todos/);
   await expect(new TodosPage(page).greeting()).toBeVisible();
+  await new TourPage(page).skipWhenItStarts();
 }
 
 test('a new person continues with GitHub, skips the welcome screen and is signed in', async ({

@@ -191,6 +191,18 @@ Every user-facing text (templates, `aria-label`s, tooltips, toasts) comes from t
 
 ---
 
+## Guided tour
+
+A new account gets a short tour on the task list right after `/welcome`. `GuidedTourService` (`core/services/guided-tour.service.ts`) is the only place that imports `driver.js` (always through `import('driver.js')`, so it stays out of the main bundle).
+
+- **When it starts:** `App` watches the route and the user; the service starts it once per page load for `currentUser().tourCompleted === false` while `canWrite()` (a user without the flag, e.g. an offline snapshot from an older frontend, gets none). Finishing, "Skip", `Esc` and the close button call `POST /users/me/tour` and then `AuthStore.setUser`; a failed save is silent. Replay (`start()`, from the settings dialog and the `tour-start` palette command) never writes.
+- **Steps:** `core/services/guided-tour.steps.ts` lists them. To add one: put `data-tour="…"` on the element, add it to `TOUR_STEPS` and add `TOUR.STEPS.<KEY>.TITLE|DESCRIPTION` to both i18n files. A step whose anchors are all hidden or off screen is dropped at start (the phone's sidebar); `keyByAnchor` gives an anchor its own wording (the menu button).
+- **Look:** `shared/global-styling/_guided-tour.scss`, scoped to the `app-tour` popover class and the overlay, tokens only. The library's own CSS is imported before it in `styles.scss`. The arrow is a bordered diamond (`--app-tour-arrow`), and `aimArrow` (`guided-tour.arrow.ts`, called from `onPopoverPositioned`) slides it to the centre of the highlighted element instead of the library's centre of the overlap; popovers are centred on their element unless a step sets `align`. The page is not dimmed and the element has no frame (the overlay is transparent and only catches clicks): the arrow alone shows where a step points.
+- **Dev toolbox:** in `ng serve` the toolbox's "Guided tour" section starts the tour at any step (`GuidedTourService.start({ stepKey })`) and outlines every `data-tour` element, to check where each step points.
+- Tests: see the guided tour notes in [`e2e/AGENTS.md`](../e2e/AGENTS.md) (the overlay blocks clicks, so fixture users have it done).
+
+---
+
 ## Release notes and app version
 
 `core/changelog/releases.json` is the single source of the app version and of the "What's new" texts; the rules for adding a release live in step 6 of the root [`AGENTS.md`](../AGENTS.md#workflow--before-you-finish-a-task). How it works:

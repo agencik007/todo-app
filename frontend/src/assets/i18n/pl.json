@@ -314,6 +314,49 @@
       "ERROR_NO_PERM_DELETE": "Nie masz uprawnień do usunięcia tego zadania"
     }
   },
+  "TOUR": {
+    "NEXT": "Dalej",
+    "BACK": "Wstecz",
+    "DONE": "Gotowe",
+    "SKIP": "Pomiń",
+    "CLOSE": "Zamknij przewodnik",
+    "REPLAY": "Zobacz przewodnik",
+    "REPLAY_HINT": "Krótkie omówienie głównych elementów",
+    "STEPS": {
+      "WELCOME": {
+        "TITLE": "Witaj na swojej liście zadań",
+        "DESCRIPTION": "30 sekund o tym, co gdzie jest. Możesz to pominąć w każdej chwili."
+      },
+      "GROUPS": {
+        "TITLE": "Grupy",
+        "DESCRIPTION": "Grupy porządkują Twoje zadania. Zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania, albo wybierz Wszystkie zadania."
+      },
+      "GROUPS_MENU": {
+        "TITLE": "Grupy",
+        "DESCRIPTION": "Otwórz menu, aby zobaczyć swoje grupy. Porządkują zadania: zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania."
+      },
+      "ADD_GROUP": {
+        "TITLE": "Dodaj grupę",
+        "DESCRIPTION": "Utwórz własną grupę i nadaj jej kolor, aby trzymać powiązane zadania razem."
+      },
+      "ADD_TASK": {
+        "TITLE": "Dodaj zadanie",
+        "DESCRIPTION": "Tym przyciskiem dodasz zadanie. Termin i grupa są opcjonalne."
+      },
+      "FILTERS": {
+        "TITLE": "Filtry i wyszukiwanie",
+        "DESCRIPTION": "Przełączaj się między Do zrobienia i Ukończone albo wpisz tekst, aby przeszukać listę. Naciśnij /, aby od razu przejść do wyszukiwania."
+      },
+      "SEARCH": {
+        "TITLE": "Szukaj z każdego miejsca",
+        "DESCRIPTION": "Naciśnij Ctrl + K lub ikonę lupy, aby znaleźć zadania i uruchomić akcje na dowolnym ekranie."
+      },
+      "USER_MENU": {
+        "TITLE": "Twoje konto",
+        "DESCRIPTION": "Tu są ustawienia: język, motyw, kolory i powiadomienia. Przewodnik możesz obejrzeć ponownie w Ustawieniach."
+      }
+    }
+  },
   "COMMAND_PALETTE": {
     "SEARCH": "Szukaj",
     "SEARCH_PLACEHOLDER": "Szukaj poleceń lub zadań",
@@ -346,6 +389,7 @@
       "AVATAR_CHANGE": "Zmień Awatar",
       "AVATAR_DELETE": "Usuń Awatar",
       "LOGOUT": "Wyloguj",
+      "TOUR_START": "Zobacz przewodnik",
       "TODO_ADD": "Dodaj Zadanie",
       "TASK_EDIT_DESC": "Edytuj",
       "TASK_DELETE_DESC": "Usuń",
@@ -542,7 +586,12 @@
     "OFFLINE_ON": "Przejdź offline",
     "OFFLINE_OFF": "Wróć online",
     "ANIMATIONS": "Animacje",
-    "LOGIN_ANIMATION": "Animacja logowania"
+    "LOGIN_ANIMATION": "Animacja logowania",
+    "TOUR": "Przewodnik",
+    "TOUR_START": "Uruchom przewodnik",
+    "TOUR_ANCHORS_ON": "Pokaż kotwice",
+    "TOUR_ANCHORS_OFF": "Ukryj kotwice",
+    "TOUR_STEP_UNAVAILABLE": "Ten krok nie ma elementu na tym ekranie."
   },
   "MASCOT_WEATHER": {
     "NOW": "Teraz {{temp}}°C (odczuwalna {{feelsLike}}°C), {{description}}.",

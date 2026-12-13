@@ -11,6 +11,8 @@ import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { AppUpdateService } from '../../../core/services/app-update.service';
+import { GuidedTourService } from '../../../core/services/guided-tour.service';
+import { TOUR_STEPS } from '../../../core/services/guided-tour.steps';
 import { LoginAnimationService } from '../../../core/services/login-animation.service';
 import { NetworkStatusService } from '../../../core/services/network-status.service';
 import { IconButtonDirective } from '../../ui/icon-button/icon-button.directive';
@@ -27,7 +29,7 @@ interface ToastItem {
 
 /**
  * Dev-only toolbox for UI states that are awkward to reach by hand: toasts, the
- * offline banner and the login animation, folded into one button.
+ * offline banner, the login animation and the guided tour, folded into one button.
  * `App` renders it only in dev mode, next to the mascot preview.
  */
 @Component({
@@ -42,6 +44,7 @@ export class DevToolboxComponent {
   readonly #translate = inject(TranslateService);
   readonly #networkStatus = inject(NetworkStatusService);
   readonly #loginAnimation = inject(LoginAnimationService);
+  readonly #guidedTour = inject(GuidedTourService);
   readonly #document = inject(DOCUMENT);
 
   static readonly TOASTS: readonly ToastItem[] = [
@@ -72,6 +75,12 @@ export class DevToolboxComponent {
   ];
 
   readonly toasts = DevToolboxComponent.TOASTS;
+  /** The tour's steps, to open it at any of them. */
+  readonly tourSteps = TOUR_STEPS.map(({ key }) => ({
+    key,
+    label: `TOUR.STEPS.${key}.TITLE`,
+  }));
+  readonly areAnchorsShown = signal(false);
   readonly isOpen = signal(false);
   readonly isOffline = computed(() => !this.#networkStatus.online());
   readonly isLoginAnimating = this.#loginAnimation.isAnimating;
@@ -119,5 +128,27 @@ export class DevToolboxComponent {
 
   onPlayLoginAnimation(): void {
     this.#loginAnimation.trigger();
+  }
+
+  /** Replays the tour (from the first step, or from `stepKey`). */
+  async onStartTour(stepKey?: string): Promise<void> {
+    this.isOpen.set(false);
+    const started = await this.#guidedTour.start({ stepKey });
+    if (!started) {
+      this.#messageService.add({
+        severity: 'info',
+        summary: this.#translate.instant('DEV_TOOLBOX.TOUR_STEP_UNAVAILABLE'),
+        life: 3000,
+      });
+    }
+  }
+
+  /** Outlines every `data-tour` element, to see what the tour can point at. */
+  onToggleAnchors(): void {
+    this.areAnchorsShown.update((shown) => !shown);
+    this.#document.documentElement.classList.toggle(
+      'dev-tour-anchors',
+      this.areAnchorsShown(),
+    );
   }
 }

@@ -7,6 +7,7 @@
           type="button"
           class="hamburger-btn mr-3"
           (click)="onToggleSidebar()"
+          data-tour="menu-button"
         >
           <i class="pi pi-bars"></i>
         </button>
@@ -19,6 +20,7 @@
             type="button"
             class="search-trigger-btn flex align-items-center gap-2 px-3 py-2 cursor-pointer transition-all transition-duration-200"
             (click)="onOpenCommandPalette()"
+            data-tour="search"
           >
             <i class="pi pi-search text-secondary"></i>
             <span class="text-secondary font-semibold">{{
@@ -43,6 +45,7 @@
           class="search-trigger-btn-mobile mr-2"
           [attr.aria-label]="'COMMAND_PALETTE.SEARCH' | translate"
           (click)="onOpenCommandPalette()"
+          data-tour="search"
         >
           <i class="pi pi-search"></i>
         </button>
