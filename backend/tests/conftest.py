@@ -13,7 +13,7 @@ from sqlalchemy.orm import sessionmaker
 
 from config.database import Base, get_db
 from config.oauth import OAuthProvider
-from models.group import Group
+from models.category import Category
 from models.oauth_account import OAuthAccount
 from models.todo import Todo
 from models.user import User
@@ -33,7 +33,7 @@ def cleanup_db(db):
     try:
         # Delete items in reverse dependency order
         db.query(Todo).delete()
-        db.query(Group).delete()
+        db.query(Category).delete()
         db.query(User).delete()
         db.commit()
     except Exception:
@@ -347,15 +347,15 @@ def sample_todo(test_db, test_user):
 
 
 @pytest.fixture(scope="function")
-def sample_group(test_db, test_user):
+def sample_category(test_db, test_user):
     """
-    Create a sample group for testing.
+    Create a sample category for testing.
     """
-    group = Group(name="Test Group", color="blue", user_id=test_user.id)
-    test_db.add(group)
+    category = Category(name="Test Category", color="blue", user_id=test_user.id)
+    test_db.add(category)
     test_db.commit()
-    test_db.refresh(group)
-    return group
+    test_db.refresh(category)
+    return category
 
 
 @pytest.fixture(scope="function")

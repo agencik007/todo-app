@@ -19,7 +19,8 @@ from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError, Url
 
 from config.oauth import OAuthProvider
-from models.group import GroupColor
+from models.category import CategoryColor
+from models.legacy_groups import AlsoSendsGroupKeys, accepts
 from services.push_endpoints import is_allowed_push_endpoint
 
 
@@ -34,30 +35,30 @@ class CamelBaseModel(BaseModel):
 
 
 # =============================================================================
-# Group Schemas
+# Category Schemas
 # =============================================================================
 
 
-class GroupBase(CamelBaseModel):
-    """Base schema for groups."""
+class CategoryBase(CamelBaseModel):
+    """Base schema for categories."""
 
-    name: str = Field(..., min_length=1, max_length=50, description="Group name")
-    color: GroupColor = GroupColor.BLUE
-
-
-class GroupCreate(GroupBase):
-    """Schema for creating a new group."""
+    name: str = Field(..., min_length=1, max_length=50, description="Category name")
+    color: CategoryColor = CategoryColor.BLUE
 
 
-class GroupUpdate(CamelBaseModel):
-    """Schema for updating a group."""
+class CategoryCreate(CategoryBase):
+    """Schema for creating a new category."""
+
+
+class CategoryUpdate(CamelBaseModel):
+    """Schema for updating a category."""
 
     name: str | None = Field(None, min_length=1, max_length=50)
-    color: GroupColor | None = None
+    color: CategoryColor | None = None
 
 
-class Group(GroupBase):
-    """Schema for group API responses."""
+class Category(CategoryBase):
+    """Schema for category API responses."""
 
     # model_config = ConfigDict(from_attributes=True)  # Inherited from CamelBaseModel
 
@@ -67,12 +68,12 @@ class Group(GroupBase):
     updated_at: datetime
 
 
-class GroupCatalogItem(CamelBaseModel):
-    """Schema for a starter group catalogue entry, localised for the user."""
+class CategoryCatalogItem(CamelBaseModel):
+    """Schema for a starter category catalogue entry, localised for the user."""
 
     key: str
     icon: str
-    color: GroupColor
+    color: CategoryColor
     name: str
     preselected: bool
 
@@ -89,7 +90,10 @@ class TodoBase(CamelBaseModel):
     description: str | None = None
     completed: bool = False
     index: int = 0
-    group_id: int | None = None
+    # LEGACY-GROUPS: "groupId" from a frontend released before the rename
+    category_id: int | None = Field(
+        None, validation_alias=accepts("categoryId", "category_id", "groupId")
+    )
     due_date: date | None = None
     due_time: time | None = None
     reminder_offset_minutes: int | None = None
@@ -141,7 +145,10 @@ class TodoUpdate(CamelBaseModel):
         default=None, description=COMPLETED_AT_DESCRIPTION
     )
     index: int | None = None
-    group_id: int | None = None
+    # LEGACY-GROUPS: "groupId" from a frontend released before the rename
+    category_id: int | None = Field(
+        None, validation_alias=accepts("categoryId", "category_id", "groupId")
+    )
     due_date: date | None = None
     due_time: time | None = None
     reminder_offset_minutes: int | None = None
@@ -149,7 +156,7 @@ class TodoUpdate(CamelBaseModel):
     _normalize_due_time = field_validator("due_time")(normalize_due_time)
 
 
-class Todo(TodoBase):
+class Todo(AlsoSendsGroupKeys, TodoBase):
     """Schema for todo API responses (includes id and timestamps)."""
 
     # model_config = ConfigDict(from_attributes=True)
@@ -162,35 +169,35 @@ class Todo(TodoBase):
     remind_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
-    group: Group | None = None
+    category: Category | None = None
 
 
-class GroupSuggestionRequest(CamelBaseModel):
-    """Text of a todo being written, to suggest a group for."""
+class CategorySuggestionRequest(CamelBaseModel):
+    """Text of a todo being written, to suggest a category for."""
 
     title: str = Field(min_length=1, max_length=200)
     description: str | None = Field(None, max_length=1000)
 
 
-class SuggestedNewGroup(CamelBaseModel):
-    """A catalogue group the user doesn't have yet, named in their language."""
+class SuggestedNewCategory(CamelBaseModel):
+    """A catalogue category the user doesn't have yet, named in their language."""
 
     key: str
     name: str
-    color: GroupColor
+    color: CategoryColor
 
 
-class GroupSuggestion(CamelBaseModel):
+class CategorySuggestion(AlsoSendsGroupKeys, CamelBaseModel):
     """
-    Suggested group for a new todo.
+    Suggested category for a new todo.
 
-    Either group_id (one of the user's groups) or new_group (a catalogue group
+    Either category_id (one of the user's categories) or new_category (a catalogue category
     to create) is set, or neither ("no suggestion", confidence "low"). reason is
-    the title of the most similar past todo, or None when the group name matched.
+    the title of the most similar past todo, or None when the category name matched.
     """
 
-    group_id: int | None = None
-    new_group: SuggestedNewGroup | None = None
+    category_id: int | None = None
+    new_category: SuggestedNewCategory | None = None
     confidence: Literal["high", "medium", "low"]
     reason: str | None = None
 
@@ -247,21 +254,26 @@ class UserResponse(UserBase):
 
 
 class OnboardingRequest(CamelBaseModel):
-    """Schema for finishing the first-login onboarding with starter groups."""
+    """Schema for finishing the first-login onboarding with starter categories."""
 
-    group_keys: list[str] = Field(default_factory=list, max_length=15)
+    category_keys: list[str] = Field(
+        default_factory=list,
+        max_length=15,
+        # LEGACY-GROUPS: "groupKeys" from a frontend released before the rename
+        validation_alias=accepts("categoryKeys", "category_keys", "groupKeys"),
+    )
 
-    @field_validator("group_keys")
+    @field_validator("category_keys")
     @classmethod
     def check_known_keys(cls, v: list[str]) -> list[str]:
-        from config.group_catalog import get_catalog_entry
+        from config.category_catalog import get_catalog_entry
 
         for key in v:
             if get_catalog_entry(key) is None:
                 # PydanticCustomError keeps the error context JSON-serializable,
                 # which the 422 handler in main.py relies on.
                 raise PydanticCustomError(
-                    "unknown_group_key", "Unknown group key: {key}", {"key": key}
+                    "unknown_category_key", "Unknown category key: {key}", {"key": key}
                 )
         return v
 

@@ -8,8 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { GroupCatalogItem, UserResponse } from '@api';
-import { GroupsService } from '@api/api/groups.service';
+import { CategoryCatalogItem, UserResponse } from '@api';
+import { CategoriesService } from '@api/api/categories.service';
 import { UsersService } from '@api/api/users.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -17,11 +17,11 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { AuthStore } from '../../../../core/store/auth.store';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { AuthService } from '../../../auth/services/auth.service';
-import { getGroupColorConfig } from '../../../groups/config/group-colors.config';
-import { GroupStore } from '../../../groups/store/group.store';
+import { getCategoryColorConfig } from '../../../categories/config/category-colors.config';
+import { CategoryStore } from '../../../categories/store/category.store';
 
 /**
- * First sign-in: the user picks starter groups from the catalogue (or skips).
+ * First sign-in: the user picks starter categories from the catalogue (or skips).
  * Either way onboarding is completed and the user goes to the todo list.
  */
 @Component({
@@ -37,14 +37,14 @@ import { GroupStore } from '../../../groups/store/group.store';
   styleUrl: './welcome.scss',
 })
 export class WelcomeComponent implements OnInit {
-  readonly #groupsService = inject(GroupsService);
+  readonly #categoriesService = inject(CategoriesService);
   readonly #usersService = inject(UsersService);
   readonly #authService = inject(AuthService);
   readonly #authStore = inject(AuthStore);
-  readonly #groupStore = inject(GroupStore);
+  readonly #categoryStore = inject(CategoryStore);
   readonly #router = inject(Router);
 
-  readonly catalog = signal<GroupCatalogItem[]>([]);
+  readonly catalog = signal<CategoryCatalogItem[]>([]);
   readonly selected = signal<Set<string>>(new Set());
   readonly submitting = signal(false);
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
@@ -52,7 +52,7 @@ export class WelcomeComponent implements OnInit {
   readonly canWrite = this.#authStore.canWrite;
 
   ngOnInit(): void {
-    this.#groupsService.getGroupCatalogGroupsCatalogGet().subscribe({
+    this.#categoriesService.getCategoryCatalogCategoriesCatalogGet().subscribe({
       next: (items) => {
         this.catalog.set(items);
         this.selected.set(
@@ -66,14 +66,14 @@ export class WelcomeComponent implements OnInit {
     });
   }
 
-  #complete(groupKeys: string[]): void {
+  #complete(categoryKeys: string[]): void {
     if (this.submitting()) {
       return;
     }
     this.submitting.set(true);
 
     this.#usersService
-      .completeOnboardingUsersMeOnboardingPost({ groupKeys })
+      .completeOnboardingUsersMeOnboardingPost({ categoryKeys })
       .subscribe({
         next: (user) => void this.#finish(user),
         error: (err: unknown) => {
@@ -92,12 +92,12 @@ export class WelcomeComponent implements OnInit {
 
   async #finish(user: UserResponse): Promise<void> {
     await this.#authStore.setUser(user);
-    this.#groupStore.loadGroups();
+    this.#categoryStore.loadCategories();
     await this.#router.navigateByUrl('/todos');
   }
 
-  colorClass(item: GroupCatalogItem): string {
-    return getGroupColorConfig(item.color).cssClass;
+  colorClass(item: CategoryCatalogItem): string {
+    return getCategoryColorConfig(item.color).cssClass;
   }
 
   toggle(key: string): void {

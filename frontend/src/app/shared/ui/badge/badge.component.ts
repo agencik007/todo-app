@@ -9,7 +9,7 @@ import {
 
 export type BadgeSize = 'sm' | 'md' | 'lg';
 
-/** Nazwy kolorów odpowiadające klasom .group-color-* z _group-colors.scss. */
+/** Nazwy kolorów odpowiadające klasom .category-color-* z _category-colors.scss. */
 const BADGE_COLORS = [
   'blue',
   'green',
@@ -25,7 +25,7 @@ const BADGE_COLORS = [
 
 /**
  * Kolorowa etykieta z kropką (dawny app-group-badge, teraz bez zależności
- * od domeny grup — przyjmuje label/color zamiast obiektu Group).
+ * od domeny kategorii — przyjmuje label/color zamiast obiektu Category).
  */
 @Component({
   selector: 'app-badge',
@@ -48,7 +48,7 @@ const BADGE_COLORS = [
 })
 export class BadgeComponent {
   readonly label = input.required<string>();
-  /** Nazwa koloru grupowego (blue/green/red/...); nieznane/brak → blue. */
+  /** Nazwa koloru kategorii (blue/green/red/...); nieznane/brak → blue. */
   readonly color = input<string | undefined>('blue');
   readonly size = input<BadgeSize>('md');
   readonly clickable = input(false, { transform: booleanAttribute });
@@ -58,7 +58,7 @@ export class BadgeComponent {
   protected readonly colorClass = computed(() => {
     const color = this.color() ?? 'blue';
     const known = (BADGE_COLORS as readonly string[]).includes(color);
-    return `group-color-${known ? color : 'blue'}`;
+    return `category-color-${known ? color : 'blue'}`;
   });
 
   protected onClick(): void {

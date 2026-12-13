@@ -21,7 +21,7 @@ test('a new user registers, verifies the email, logs in and logs out', async ({
   await expect(page).toHaveURL(/\/login\?verified=success/);
 
   await new LoginPage(page).login(user);
-  // A brand-new account starts with the starter group picker.
+  // A brand-new account starts with the starter category picker.
   await expect(page).toHaveURL(/\/welcome/);
   await new WelcomePage(page).skip.click();
   await expect(page).toHaveURL(/\/todos/);

@@ -92,7 +92,7 @@ def get_embedder() -> Embedder | None:
 def get_loaded_embedder() -> Embedder | None:
     """FastAPI dependency for writes: the embedder if already loaded, else None.
 
-    Never loads the model and never waits for the lock, so a todo or group
+    Never loads the model and never waits for the lock, so a todo or category
     write is not held up by a model load in progress. A row saved without a
     vector is filled by the lazy backfill on the next suggestion. Safe
     without the lock: `_embedder` and `_loaded` are each rebound in one step,

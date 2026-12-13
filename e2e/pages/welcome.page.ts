@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-/** The first-login starter group picker at `/welcome`. */
+/** The first-login starter category picker at `/welcome`. */
 export class WelcomePage {
   readonly root: Locator;
   readonly heading: Locator;

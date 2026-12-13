@@ -25,7 +25,7 @@ export async function registerUser(request: APIRequestContext, user: TestUser): 
 
 /**
  * Registers `user` and verifies the email through the link MailHog captured.
- * The first-login onboarding is completed with no starter groups unless
+ * The first-login onboarding is completed with no starter categories unless
  * `onboarded` is false; the app then sends the user to `/welcome`. The guided
  * tour is marked as done unless `toured` is false, so its overlay never
  * covers the page the test is about.
@@ -65,16 +65,16 @@ export async function loginViaApi(request: APIRequestContext, user: TestUser): P
   return (await response.json()).accessToken;
 }
 
-/** Finishes the first-login onboarding, creating the catalogue groups with these keys. */
+/** Finishes the first-login onboarding, creating the catalogue categories with these keys. */
 export async function completeOnboardingViaApi(
   request: APIRequestContext,
   user: TestUser,
-  groupKeys: string[] = [],
+  categoryKeys: string[] = [],
   knownToken?: string,
 ): Promise<void> {
   const token = knownToken ?? (await loginViaApi(request, user));
   const response = await request.post(`${urls.api}/users/me/onboarding`, {
-    data: { groupKeys },
+    data: { categoryKeys },
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
@@ -93,15 +93,15 @@ export async function completeTourViaApi(
   expect(response.ok(), await response.text()).toBeTruthy();
 }
 
-export interface ApiGroup {
+export interface ApiCategory {
   id: number;
   name: string;
 }
 
-/** The user's groups, read through the API. */
-export async function groupsViaApi(request: APIRequestContext, user: TestUser): Promise<ApiGroup[]> {
+/** The user's categories, read through the API. */
+export async function categoriesViaApi(request: APIRequestContext, user: TestUser): Promise<ApiCategory[]> {
   const token = await loginViaApi(request, user);
-  const response = await request.get(`${urls.api}/groups`, {
+  const response = await request.get(`${urls.api}/categories`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(response.ok(), await response.text()).toBeTruthy();

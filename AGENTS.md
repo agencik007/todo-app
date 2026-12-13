@@ -90,7 +90,7 @@ Optional body explaining why the change was made.
 ```
 
 - **Types:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`, `ci`, `build`.
-- **Scope** (optional, exactly one): `backend`, `frontend`, `auth`, `todos`, `groups`, `ds`, `docker`, `e2e`, `ci`, `security`, `readme`, `agents`. Pick the narrowest one that fits; omit it when the change spans the whole repo.
+- **Scope** (optional, exactly one): `backend`, `frontend`, `auth`, `todos`, `categories`, `ds`, `docker`, `e2e`, `ci`, `security`, `readme`, `agents`. Pick the narrowest one that fits; omit it when the change spans the whole repo.
 - **Subject:** English, imperative mood ("add", not "added"/"adds"), lowercase first letter, no trailing period, at most 72 characters including the prefix.
 - **Body** (optional): separated from the subject by a blank line, wrapped at 72 characters, explains _why_ rather than restating the diff.
 - **Breaking changes:** add `!` after the scope (`feat(auth)!: ...`) and a `BREAKING CHANGE:` footer describing the migration.
@@ -99,7 +99,7 @@ Optional body explaining why the change was made.
 Good:
 
 ```
-fix(security): return 404 instead of 403 for other users' todos/groups
+fix(security): return 404 instead of 403 for other users' todos/categories
 test(e2e): add Playwright end-to-end tests and run them in CI
 chore: drop dead Tailwind/PostCSS config
 ```
@@ -124,7 +124,7 @@ Smooth out login avatar final fade phase      # no type
 backend/
   AGENTS.md      # backend rules (FastAPI, tests, migrations)
   config/        # api_messages.py, database, auth, password validation, rate_limit.py (shared slowapi limiter factory)
-  models/        # SQLAlchemy models (user, todo, group, refresh_token, push_subscription, oauth_account) + schemas.py (Pydantic)
+  models/        # SQLAlchemy models (user, todo, category, refresh_token, push_subscription, oauth_account) + schemas.py (Pydantic)
   routes/        # FastAPI endpoints
   services/      # business logic
   templates/email/ # Jinja2 email templates (rules in backend/AGENTS.md)
@@ -140,7 +140,7 @@ frontend/
   scripts/       # generate-icons.mjs (`npm run generate-icons`) + icons/icon-maskable.svg master; changelog.mjs (`npm run check-releases` / `generate-changelog`)
 frontend/src/app/
   core/          # guards, interceptors, services, tokens, store/ (AuthStore), changelog/ (releases.json: release notes + app version)
-  features/      # auth/, groups/, todos/ (components/; groups and todos also have store/), legal/ (privacy policy)
+  features/      # auth/, categories/, todos/ (components/; categories and todos also have store/), legal/ (privacy policy)
   shared/        # ui/ (design system primitives), components, global-styling, pipes, utils
   layout/
 docs/            # design notes and implementation plans (pwa-plan.md = PWA roadmap)

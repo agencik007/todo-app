@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { GroupStore } from '../../features/groups/store/group.store';
+import { CategoryStore } from '../../features/categories/store/category.store';
 import { TodoStore } from '../../features/todos/store/todo.store';
 import { AuthStore } from '../store/auth.store';
 import { ColorService } from './color.service';
@@ -15,10 +15,10 @@ class MockAuthStore {
   userAvatar = signal(null);
 }
 
-class MockGroupStore {
-  groups = signal([]);
-  selectedGroupIds = signal([]);
-  createGroup = jasmine.createSpy('createGroup');
+class MockCategoryStore {
+  categories = signal([]);
+  selectedCategoryIds = signal([]);
+  createCategory = jasmine.createSpy('createCategory');
 }
 
 class MockTodoStore {
@@ -27,13 +27,13 @@ class MockTodoStore {
 
 describe('CommandPaletteService', () => {
   let service: CommandPaletteService;
-  let groupStore: MockGroupStore;
+  let categoryStore: MockCategoryStore;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         CommandPaletteService,
-        { provide: GroupStore, useClass: MockGroupStore },
+        { provide: CategoryStore, useClass: MockCategoryStore },
         { provide: AuthStore, useClass: MockAuthStore },
         { provide: TodoStore, useClass: MockTodoStore },
         {
@@ -56,23 +56,25 @@ describe('CommandPaletteService', () => {
     });
 
     service = TestBed.inject(CommandPaletteService);
-    groupStore = TestBed.inject(GroupStore) as unknown as MockGroupStore;
+    categoryStore = TestBed.inject(
+      CategoryStore,
+    ) as unknown as MockCategoryStore;
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should call createGroup with correct casing', () => {
-    const query = 'My Group';
+  it('should call createCategory with correct casing', () => {
+    const query = 'My Category';
     const commands = service.getTaskCommands(query);
-    const addCommand = commands.find((c) => c.id === 'group-add-dynamic');
+    const addCommand = commands.find((c) => c.id === 'category-add-dynamic');
 
     expect(addCommand).toBeDefined();
     if (addCommand) {
       addCommand.action();
-      expect(groupStore.createGroup).toHaveBeenCalledWith({
-        name: 'My Group',
+      expect(categoryStore.createCategory).toHaveBeenCalledWith({
+        name: 'My Category',
       });
     }
   });

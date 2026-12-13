@@ -1,0 +1,341 @@
+<!-- Mobile overlay -->
+@if (sidebarService.isMobileVisible()) {
+  <div
+    role="presentation"
+    class="sidebar-overlay"
+    (click)="sidebarService.closeMobile()"
+  ></div>
+}
+
+<div
+  class="sidebar-placeholder"
+  [class.collapsed]="isCollapsed()"
+></div>
+
+<aside
+  role="navigation"
+  class="sidebar"
+  [class.mobile-visible]="sidebarService.isMobileVisible()"
+  [class.collapsed]="isCollapsed()"
+  [attr.aria-label]="'CATEGORIES.SIDEBAR.NAV_LABEL' | translate"
+>
+  <!-- Header -->
+  <header class="sidebar-header">
+    @if (!isCollapsed() || screenSize.isMobile()) {
+      <div class="brand">
+        <app-logo class="brand-todo-icon" />
+        <span class="brand-text">{{ 'CATEGORIES.SIDEBAR.APP_TITLE' | translate }}</span>
+      </div>
+      <button
+        type="button"
+        tooltipPosition="right"
+        size="lg"
+        appIconButton
+        [pTooltip]="'CATEGORIES.SIDEBAR.COLLAPSE' | translate"
+        [attr.aria-label]="'CATEGORIES.SIDEBAR.COLLAPSE' | translate"
+        (click)="toggleCollapse()"
+      >
+        <i
+          class="pi pi-chevron-left"
+          aria-hidden="true"
+        ></i>
+      </button>
+    } @else {
+      <button
+        type="button"
+        tooltipPosition="right"
+        size="xl"
+        appIconButton
+        [pTooltip]="'CATEGORIES.SIDEBAR.EXPAND' | translate"
+        [attr.aria-label]="'CATEGORIES.SIDEBAR.EXPAND' | translate"
+        (click)="toggleCollapse()"
+      >
+        <app-logo class="brand-todo-icon" />
+      </button>
+    }
+  </header>
+
+  <!-- Navigation -->
+  <nav
+    role="menu"
+    class="sidebar-nav"
+  >
+    <!-- All Tasks Button -->
+    <button
+      type="button"
+      tooltipPosition="right"
+      class="nav-item"
+      [pTooltip]="isCollapsed() ? ('CATEGORIES.SIDEBAR.ALL_TASKS' | translate) : null"
+      [class.active]="!hasSelection()"
+      (click)="clearSelection($event)"
+    >
+      <i
+        class="pi pi-inbox"
+        aria-hidden="true"
+      ></i>
+      @if (!isCollapsed() || screenSize.isMobile()) {
+        <span class="nav-label">{{ 'CATEGORIES.SIDEBAR.ALL_TASKS' | translate }}</span>
+      }
+    </button>
+    <!-- Categories Section -->
+    <div
+      class="nav-section"
+      data-tour="categories"
+    >
+      <!-- Section Header -->
+      <div class="section-header">
+        @if (isCollapsed() && categories().length === 0 && !screenSize.isMobile()) {
+          <button
+            type="button"
+            tooltipPosition="right"
+            class="section-toggle"
+            [pTooltip]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
+            [disabled]="!canWrite()"
+            [attr.aria-label]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
+            (click)="showAddDialog($event)"
+            data-tour="add-category"
+          >
+            <i
+              class="pi pi-plus"
+              aria-hidden="true"
+            ></i>
+          </button>
+        } @else {
+          <button
+            type="button"
+            tooltipPosition="right"
+            class="section-toggle"
+            aria-controls="categories-list"
+            [pTooltip]="isCollapsed() ? ('CATEGORIES.SIDEBAR.CATEGORIES' | translate) : null"
+            [attr.aria-expanded]="categoriesExpanded()"
+            (click)="toggleCategories($event)"
+          >
+            <i
+              aria-hidden="true"
+              [class]="
+                isCollapsed()
+                  ? 'pi pi-folder'
+                  : categoriesExpanded()
+                    ? 'pi pi-chevron-down'
+                    : 'pi pi-chevron-right'
+              "
+              [class.expand-icon]="!isCollapsed()"
+            ></i>
+            <!-- Expansion indicator for collapsed mode -->
+            @if (isCollapsed() && categoriesExpanded()) {
+              <span class="expansion-dot"></span>
+            }
+            @if (isCollapsed() && !categoriesExpanded() && hasSelection()) {
+              <span class="selection-indicator"></span>
+            }
+            @if (!isCollapsed() || screenSize.isMobile()) {
+              <span class="section-label">{{ 'CATEGORIES.SIDEBAR.CATEGORIES' | translate }}</span>
+            }
+          </button>
+
+          @if (!isCollapsed() || screenSize.isMobile()) {
+            <div class="section-actions">
+              <!-- Clear selection button -->
+              @if (hasSelection()) {
+                <button
+                  type="button"
+                  tooltipPosition="top"
+                  size="sm"
+                  appIconButton
+                  [pTooltip]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
+                  [attr.aria-label]="'CATEGORIES.SIDEBAR.CLEAR_SELECTION' | translate"
+                  (click)="clearSelection($event)"
+                >
+                  <i
+                    class="pi pi-times"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              }
+              <!-- Add category button -->
+              <button
+                variant="primary"
+                type="button"
+                tooltipPosition="top"
+                size="sm"
+                appIconButton
+                [pTooltip]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
+                [disabled]="!canWrite()"
+                [attr.aria-label]="'CATEGORIES.SIDEBAR.ADD_CATEGORY' | translate"
+                (click)="showAddDialog($event)"
+                data-tour="add-category"
+              >
+                <i
+                  class="pi pi-plus"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Categories List -->
+      @if (categoriesExpanded()) {
+        <ul
+          role="menu"
+          id="categories-list"
+          class="categories-list"
+          [attr.aria-label]="'CATEGORIES.SIDEBAR.LIST_LABEL' | translate"
+        >
+          @for (category of categories(); track category.id) {
+            <li
+              role="none"
+              class="category-item-wrapper"
+            >
+              @if (!isCollapsed() || screenSize.isMobile()) {
+                <div
+                  class="category-item"
+                  [class.selected]="isCategorySelected(category.id)"
+                >
+                  <!-- Checkbox -->
+                  <p-checkbox
+                    class="category-checkbox"
+                    [ngModel]="isCategorySelected(category.id)"
+                    [inputId]="'category-' + category.id"
+                    [binary]="true"
+                    (onChange)="toggleCategorySelection($event, category.id)"
+                  />
+
+                  <!-- Category info -->
+                  <label
+                    class="category-label"
+                    [for]="'category-' + category.id"
+                  >
+                    <span
+                      class="category-dot"
+                      aria-hidden="true"
+                      [style.background-color]="category.color | categoryColorHex"
+                    ></span>
+                    <span class="category-name">{{ category.name }}</span>
+                  </label>
+
+                  <!-- Edit button -->
+                  <button
+                    type="button"
+                    tooltipPosition="top"
+                    size="sm"
+                    reveal
+                    appIconButton
+                    [pTooltip]="'CATEGORIES.SIDEBAR.EDIT_CATEGORY' | translate"
+                    [disabled]="!canWrite()"
+                    [attr.aria-label]="'CATEGORIES.SIDEBAR.EDIT_CATEGORY' | translate"
+                    (click)="showEditDialog($event, category)"
+                  >
+                    <i
+                      class="pi pi-pencil"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+
+                  <!-- Delete button -->
+                  <button
+                    variant="danger"
+                    type="button"
+                    tooltipPosition="top"
+                    size="sm"
+                    reveal
+                    appIconButton
+                    [pTooltip]="'CATEGORIES.SIDEBAR.DELETE_CATEGORY' | translate"
+                    [disabled]="!canWrite()"
+                    [attr.aria-label]="'CATEGORIES.SIDEBAR.DELETE_CATEGORY' | translate"
+                    (click)="confirmDeleteCategory($event, category)"
+                  >
+                    <i
+                      class="pi pi-trash"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+              } @else {
+                <!-- Collapsed Mode Mini-Icon -->
+                <button
+                  type="button"
+                  tooltipPosition="right"
+                  class="category-mini-icon"
+                  [style.border-color]="category.color | categoryColorHex"
+                  [pTooltip]="category.name"
+                  [class.selected]="isCategorySelected(category.id)"
+                  [attr.aria-label]="category.name"
+                  (click)="toggleCategorySelection({ originalEvent: $event }, category.id)"
+                >
+                  <span class="category-initial">{{ category.name[0] | uppercase }}</span>
+                </button>
+              }
+            </li>
+          } @empty {
+            @if (!loading() && (!isCollapsed() || screenSize.isMobile())) {
+              <li
+                role="presentation"
+                class="empty-hint"
+              >
+                {{ 'CATEGORIES.SIDEBAR.EMPTY_HINT' | translate }}
+              </li>
+            }
+          }
+
+          @if (loading()) {
+            <li
+              role="presentation"
+              class="loading-state"
+              aria-busy="true"
+            >
+              <i
+                class="pi pi-spin pi-spinner"
+                aria-hidden="true"
+              ></i>
+              <span class="sr-only">{{ 'CATEGORIES.SIDEBAR.LOADING' | translate }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </nav>
+
+  <!-- Footer (reserved) -->
+  <footer class="sidebar-footer"></footer>
+</aside>
+
+<!-- Category Dialog (Add/Edit) -->
+<p-dialog
+  styleClass="premium-dialog"
+  [visible]="isDialogVisible()"
+  [style]="{ width: '400px', maxWidth: '95vw' }"
+  [resizable]="false"
+  [modal]="true"
+  [draggable]="false"
+  [closeAriaLabel]="'COMMON.CLOSE' | translate"
+  (visibleChange)="!$event && hideDialog()"
+>
+  <ng-template #header>
+    <span class="p-dialog-title">{{ dialogTitle() | translate }}</span>
+    <div class="dialog-header-actions">
+      <p-button
+        type="button"
+        size="small"
+        icon="pi pi-check"
+        [loading]="gf.isSubmitting()"
+        [label]="
+          (editingCategory() ? 'CATEGORIES.FORM.UPDATE' : 'CATEGORIES.FORM.CREATE') | translate
+        "
+        [disabled]="!gf.categoryModel().name.trim() || gf.isSubmitting()"
+        (onClick)="gf.onSubmit()"
+      />
+    </div>
+  </ng-template>
+
+  <app-category-form
+    #gf
+    [category]="editingCategory()"
+    (saveCategory)="onSaveCategory($event)"
+    (formCancel)="hideDialog()"
+  />
+</p-dialog>
+
+<!-- Delete Confirmation Dialog -->
+<p-confirm-dialog />

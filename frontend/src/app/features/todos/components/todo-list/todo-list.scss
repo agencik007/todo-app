@@ -292,9 +292,9 @@
 }
 
 /* ============================================================
-   Group chips row
+   Category chips row
    ============================================================ */
-.group-chips-row {
+.category-chips-row {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -304,7 +304,7 @@
   border-top: 1px dashed var(--p-content-border-color);
 }
 
-.group-chips-label {
+.category-chips-label {
   font-size: var(--app-text-xs);
   font-weight: var(--app-font-semibold);
   text-transform: uppercase;

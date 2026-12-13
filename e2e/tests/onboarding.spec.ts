@@ -1,9 +1,9 @@
 import { expect, test } from '../fixtures/test';
-import { sidebarGroups } from '../pages/todos.page';
+import { sidebarCategories } from '../pages/todos.page';
 import { WelcomePage } from '../pages/welcome.page';
 
 test.describe('a brand-new account', () => {
-  // Polish, so the starter groups get the names the assertions use.
+  // Polish, so the starter categories get the names the assertions use.
   test.use({ language: 'pl', onboarded: false });
 
   test.beforeEach(async ({ loggedIn }) => {
@@ -23,7 +23,7 @@ test.describe('a brand-new account', () => {
     await expect(welcome.submit).toHaveText(/Zaczynamy \(4\)/);
   });
 
-  test('submitting creates groups and lands on todos', async ({ page }) => {
+  test('submitting creates categories and lands on todos', async ({ page }) => {
     const welcome = new WelcomePage(page);
     await welcome.goto();
 
@@ -34,12 +34,12 @@ test.describe('a brand-new account', () => {
     await welcome.submit.click();
 
     await expect(page).toHaveURL(/\/todos$/);
-    await expect(sidebarGroups(page)).toHaveText(['Dom', 'Praca', 'Zakupy', 'Zdrowie'], {
+    await expect(sidebarCategories(page)).toHaveText(['Dom', 'Praca', 'Zakupy', 'Zdrowie'], {
       useInnerText: true,
     });
   });
 
-  test('skip lands on todos with no groups', async ({ page }) => {
+  test('skip lands on todos with no categories', async ({ page }) => {
     const welcome = new WelcomePage(page);
     await welcome.goto();
     await expect(welcome.selectedTiles).toHaveCount(4);
@@ -48,7 +48,7 @@ test.describe('a brand-new account', () => {
 
     await expect(page).toHaveURL(/\/todos$/);
     await expect(page.getByRole('heading', { name: /^Witaj/ })).toBeVisible();
-    await expect(sidebarGroups(page)).toHaveCount(0);
+    await expect(sidebarCategories(page)).toHaveCount(0);
 
     // Finished for good: /welcome now sends the user back to the list.
     await welcome.goto();

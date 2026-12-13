@@ -28,7 +28,7 @@ from config.database import Base, engine
 from config.rate_limit import create_limiter
 from routes import (
     auth_router,
-    groups_router,
+    categories_router,
     oauth_router,
     push_router,
     todo_router,
@@ -186,12 +186,12 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     """
     errors = exc.errors()
 
-    # Check if any error message contains an AUTH_, TODO_, USER_, GROUP_ or PUSH_ code
+    # Check if any error message contains an AUTH_, TODO_, USER_, CATEGORY_ or PUSH_ code
     for error in errors:
         msg = error.get("msg", "")
         # Regex to find our API message codes in the Pydantic error message
         # (e.g. "Value error, AUTH_PASSWORD_TOO_COMMON")
-        match = re.search(r"(AUTH_|TODO_|USER_|GROUP_|PUSH_)\w+", msg)
+        match = re.search(r"(AUTH_|TODO_|USER_|CATEGORY_|PUSH_)\w+", msg)
         if match:
             message_code = match.group(0)
             return JSONResponse(
@@ -263,7 +263,9 @@ app.include_router(auth_router)
 app.include_router(oauth_router)
 app.include_router(todo_router)
 app.include_router(users_router)
-app.include_router(groups_router)
+app.include_router(categories_router, prefix="/categories")
+# LEGACY-GROUPS: the old path, for a frontend released before the rename
+app.include_router(categories_router, prefix="/groups", include_in_schema=False)
 app.include_router(push_router)
 
 

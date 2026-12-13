@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Todo App",
   "short_name": "Todo",
-  "description": "Personal todo lists with groups.",
+  "description": "Personal todo lists with categories.",
   "start_url": "/todos?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -65,7 +65,7 @@
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Tasks and groups on a computer"
+      "label": "Tasks and categories on a computer"
     },
     {
       "src": "screenshots/todos-narrow.webp",

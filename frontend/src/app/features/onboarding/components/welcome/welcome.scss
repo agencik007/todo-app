@@ -67,7 +67,7 @@
     box-shadow var(--app-transition-fast);
 
   &:hover {
-    border-color: color-mix(in srgb, var(--group-color) 50%, transparent);
+    border-color: color-mix(in srgb, var(--category-color) 50%, transparent);
   }
 
   &:focus-visible {
@@ -76,10 +76,10 @@
   }
 
   &.selected {
-    border-color: var(--group-color);
+    border-color: var(--category-color);
     background: color-mix(
       in srgb,
-      var(--group-color) 14%,
+      var(--category-color) 14%,
       var(--p-content-background)
     );
   }
@@ -103,7 +103,7 @@
   top: var(--app-space-2);
   right: var(--app-space-2);
   font-size: var(--app-text-xs);
-  color: var(--group-color);
+  color: var(--category-color);
   opacity: 0;
   transition: opacity var(--app-transition-fast);
 

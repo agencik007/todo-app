@@ -20,7 +20,7 @@ async function continueWithGitHub(page: Page, email: string): Promise<void> {
   await new FakeProviderPage(page).approve(email);
 }
 
-/** Signs a brand-new person up with GitHub and gets past the starter group picker. */
+/** Signs a brand-new person up with GitHub and gets past the starter category picker. */
 async function signUpWithGitHub(page: Page, email: string): Promise<void> {
   await continueWithGitHub(page, email);
   await expect(page).toHaveURL(/\/welcome/);

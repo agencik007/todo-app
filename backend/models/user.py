@@ -58,7 +58,9 @@ class User(Base):
 
     # Relationships
     todos = relationship("Todo", back_populates="owner", cascade="all, delete-orphan")
-    groups = relationship("Group", back_populates="owner", cascade="all, delete-orphan")
+    categories = relationship(
+        "Category", back_populates="owner", cascade="all, delete-orphan"
+    )
     refresh_tokens = relationship(
         "RefreshToken", back_populates="owner", cascade="all, delete-orphan"
     )

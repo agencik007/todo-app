@@ -10,9 +10,9 @@
 
 
 /**
- * Schema for finishing the first-login onboarding with starter groups.
+ * Schema for finishing the first-login onboarding with starter categories.
  */
 export interface OnboardingRequest { 
-    groupKeys?: Array<string>;
+    categoryKeys?: Array<string>;
 }
 

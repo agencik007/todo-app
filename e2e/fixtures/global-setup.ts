@@ -17,7 +17,7 @@ export default async function globalSetup(): Promise<void> {
     const token = await loginViaApi(request, await createVerifiedUser(request));
     const suggest = async (): Promise<number> => {
       const started = Date.now();
-      const response = await request.post(`${urls.api}/todos/suggest-group`, {
+      const response = await request.post(`${urls.api}/todos/suggest-category`, {
         data: { title: 'Warm-up' },
         headers: { Authorization: `Bearer ${token}` },
         timeout: 120_000,

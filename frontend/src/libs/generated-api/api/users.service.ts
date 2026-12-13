@@ -53,7 +53,7 @@ export class UsersService extends BaseService {
 
     /**
      * Complete Onboarding
-     * Finish the first-login onboarding by creating the chosen starter groups.  An empty list skips the onboarding. Group names use the user\&#39;s language. A sync route on purpose: embedding the names runs in the threadpool, off the event loop.  Args:     onboarding: Keys of the catalogue groups to create.     current_user: Current authenticated user.     db: Database session.     embedder: Text embedder, or None when AI suggestions are unavailable.  Returns:     UserResponse: The user, with onboardingCompleted set.  Raises:     HTTPException: 409 if the onboarding was already completed.
+     * Finish the first-login onboarding by creating the chosen starter categories.  An empty list skips the onboarding. Category names use the user\&#39;s language. A sync route on purpose: embedding the names runs in the threadpool, off the event loop.  Args:     onboarding: Keys of the catalogue categories to create.     current_user: Current authenticated user.     db: Database session.     embedder: Text embedder, or None when AI suggestions are unavailable.  Returns:     UserResponse: The user, with onboardingCompleted set.  Raises:     HTTPException: 409 if the onboarding was already completed.
      * @endpoint post /users/me/onboarding
      * @param onboardingRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -179,7 +179,7 @@ export class UsersService extends BaseService {
 
     /**
      * Delete Account
-     * Permanently delete the current user\&#39;s account.  Requires the current password. Removes the user\&#39;s todos, groups and refresh tokens (via cascade), their uploaded files, and clears the refresh cookie.  Args:     confirm: The user\&#39;s current password.     response: FastAPI response object (used to clear the refresh cookie).     current_user: Current authenticated user.     db: Database session.  Returns:     dict: Success message.  Raises:     HTTPException: If the password is wrong.
+     * Permanently delete the current user\&#39;s account.  Requires the current password. Removes the user\&#39;s todos, categories and refresh tokens (via cascade), their uploaded files, and clears the refresh cookie.  Args:     confirm: The user\&#39;s current password.     response: FastAPI response object (used to clear the refresh cookie).     current_user: Current authenticated user.     db: Database session.  Returns:     dict: Success message.  Raises:     HTTPException: If the password is wrong.
      * @endpoint delete /users/me
      * @param userDeleteConfirm 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

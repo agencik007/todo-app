@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { GroupStore } from '../../features/groups/store/group.store';
+import { CategoryStore } from '../../features/categories/store/category.store';
 import { TodoStore } from '../../features/todos/store/todo.store';
 import { BASE_COMMANDS_CONFIG } from '../../shared/components/command-palette/commands';
 import { AuthStore } from '../store/auth.store';
@@ -24,8 +24,8 @@ export type CommandCategory =
   | 'account'
   | 'todo'
   | 'task_action'
-  | 'group'
-  | 'group_action';
+  | 'category'
+  | 'category_action';
 
 export interface Command {
   id: string;
@@ -51,7 +51,7 @@ export class CommandPaletteService {
   readonly #languageService = inject(LanguageService);
   readonly #authStore = inject(AuthStore);
   readonly #todoStore = inject(TodoStore);
-  readonly #groupStore = inject(GroupStore);
+  readonly #categoryStore = inject(CategoryStore);
   readonly #router = inject(Router);
   readonly #guidedTour = inject(GuidedTourService);
 
@@ -115,8 +115,8 @@ export class CommandPaletteService {
       case 'todo-add':
         this.addTodo();
         break;
-      case 'group-add-static':
-        this.addGroup();
+      case 'category-add-static':
+        this.addCategory();
         break;
       case 'tour-start':
         this.startTour();
@@ -133,7 +133,7 @@ export class CommandPaletteService {
     if (id === 'avatar-delete') return isAuthenticated && hasAvatar;
     if (id === 'logout') return isAuthenticated;
     if (id === 'todo-add') return isAuthenticated;
-    if (id === 'group-add-static') return isAuthenticated;
+    if (id === 'category-add-static') return isAuthenticated;
     if (id === 'tour-start') return isAuthenticated;
 
     return true;
@@ -148,7 +148,7 @@ export class CommandPaletteService {
     if (!this.#authStore.isAuthenticated()) return [];
 
     const allTodos = this.#todoStore.todos();
-    const allGroups = this.#groupStore.groups();
+    const allCategories = this.#categoryStore.categories();
     const commands: Command[] = [];
 
     // --- Task Commands ---
@@ -199,60 +199,62 @@ export class CommandPaletteService {
       });
     });
 
-    // --- Group Commands ---
-    const matchedGroups = queryLower
-      ? allGroups.filter((g) => g.name.toLowerCase().includes(queryLower))
-      : allGroups;
+    // --- Category Commands ---
+    const matchedCategories = queryLower
+      ? allCategories.filter((g) => g.name.toLowerCase().includes(queryLower))
+      : allCategories;
 
-    matchedGroups.forEach((group) => {
-      const isSelected = this.#groupStore.selectedGroupIds().includes(group.id);
+    matchedCategories.forEach((category) => {
+      const isSelected = this.#categoryStore
+        .selectedCategoryIds()
+        .includes(category.id);
 
-      // Select/Unselect Group
+      // Select/Unselect Category
       commands.push({
-        id: `group-select-${group.id}`,
+        id: `category-select-${category.id}`,
         labelKey: isSelected
-          ? 'COMMAND_PALETTE.COMMANDS.GROUP_UNSELECT'
-          : 'COMMAND_PALETTE.COMMANDS.GROUP_SELECT',
-        customLabel: group.name,
+          ? 'COMMAND_PALETTE.COMMANDS.CATEGORY_UNSELECT'
+          : 'COMMAND_PALETTE.COMMANDS.CATEGORY_SELECT',
+        customLabel: category.name,
         icon: isSelected ? 'pi pi-check-square' : 'pi pi-stop',
         category: queryLower
-          ? ('group_action' as CommandCategory)
-          : ('group' as CommandCategory),
+          ? ('category_action' as CommandCategory)
+          : ('category' as CommandCategory),
         action: (): void => {
-          this.#groupStore.toggleGroupSelection(group.id);
+          this.#categoryStore.toggleCategorySelection(category.id);
           if (queryLower) this.close();
         },
       });
 
-      // Delete Group (only when searching)
+      // Delete Category (only when searching)
       if (queryLower) {
         commands.push({
-          id: `group-delete-${group.id}`,
-          labelKey: 'COMMAND_PALETTE.COMMANDS.GROUP_DELETE_DESC',
-          customLabel: group.name,
+          id: `category-delete-${category.id}`,
+          labelKey: 'COMMAND_PALETTE.COMMANDS.CATEGORY_DELETE_DESC',
+          customLabel: category.name,
           icon: 'pi pi-trash',
-          category: 'group_action' as CommandCategory,
+          category: 'category_action' as CommandCategory,
           action: (): void => {
-            this.#groupStore.deleteGroup(group.id);
+            this.#categoryStore.deleteCategory(category.id);
             this.close();
           },
         });
       }
     });
 
-    // --- "Add Group" Command ---
+    // --- "Add Category" Command ---
     if (
       queryLower &&
-      !allGroups.some((g) => g.name.toLowerCase() === queryLower)
+      !allCategories.some((g) => g.name.toLowerCase() === queryLower)
     ) {
       commands.push({
-        id: 'group-add-dynamic',
-        labelKey: 'COMMAND_PALETTE.COMMANDS.GROUP_ADD',
+        id: 'category-add-dynamic',
+        labelKey: 'COMMAND_PALETTE.COMMANDS.CATEGORY_ADD',
         customLabel: queryLower,
         icon: 'pi pi-plus-circle',
-        category: 'group' as CommandCategory,
+        category: 'category' as CommandCategory,
         action: (): void => {
-          this.#groupStore.createGroup({ name: query.trim() });
+          this.#categoryStore.createCategory({ name: query.trim() });
           this.close();
         },
       });
@@ -350,8 +352,8 @@ export class CommandPaletteService {
     void this.#guidedTour.start();
   }
 
-  private addGroup(): void {
-    this.#groupStore.showCreateDialog();
+  private addCategory(): void {
+    this.#categoryStore.showCreateDialog();
     this.close();
   }
 }

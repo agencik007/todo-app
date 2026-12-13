@@ -15,8 +15,8 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
 import {
-  GroupSuggestion,
-  GroupSuggestionRequest,
+  CategorySuggestion,
+  CategorySuggestionRequest,
   Todo,
   TodoCreate,
   TodosService,
@@ -43,18 +43,18 @@ import { AuthStore } from '../../../../core/store/auth.store';
 import { isServerUnreachable } from '../../../../core/utils/network-error.util';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
-import { GroupStore } from '../../../groups/store/group.store';
+import { CategoryStore } from '../../../categories/store/category.store';
 import {
   REMINDER_OPTIONS_DATE_ONLY,
   REMINDER_OPTIONS_TIMED,
 } from '../../utils/due-date.util';
 import { DueDateFieldComponent } from '../due-date-field/due-date-field';
-import { reduceSuggestion, SuggestionState } from './group-suggestion';
+import { reduceSuggestion, SuggestionState } from './category-suggestion';
 
 interface TodoFormModel {
   title: string;
   description: string;
-  groupId: number | null;
+  categoryId: number | null;
   dueDate: string | null;
   /** `HH:MM`. */
   dueTime: string | null;
@@ -62,8 +62,8 @@ interface TodoFormModel {
   reminderOffsetMinutes: number | null;
 }
 
-/** The group value lives in the form model; the rest of SuggestionState here. */
-type SuggestionMeta = Omit<SuggestionState, 'groupId'>;
+/** The category value lives in the form model; the rest of SuggestionState here. */
+type SuggestionMeta = Omit<SuggestionState, 'categoryId'>;
 
 /**
  * Set once the endpoint fails while the server is reachable (503 = feature
@@ -79,9 +79,9 @@ const INITIAL_META: SuggestionMeta = {
   stopped: false,
 };
 
-const NO_SUGGESTION: GroupSuggestion = {
-  groupId: null,
-  newGroup: null,
+const NO_SUGGESTION: CategorySuggestion = {
+  categoryId: null,
+  newCategory: null,
   confidence: 'low',
   reason: null,
 };
@@ -103,7 +103,7 @@ const NO_SUGGESTION: GroupSuggestion = {
   styleUrl: './todo-form.scss',
 })
 export class TodoFormComponent {
-  readonly #groupStore = inject(GroupStore);
+  readonly #categoryStore = inject(CategoryStore);
   readonly #todosService = inject(TodosService);
   readonly #networkStatus = inject(NetworkStatusService);
   readonly #language = inject(LanguageService);
@@ -130,7 +130,7 @@ export class TodoFormComponent {
     computation: (todo) => ({
       title: todo?.title ?? '',
       description: todo?.description ?? '',
-      groupId: todo?.groupId ?? null,
+      categoryId: todo?.categoryId ?? null,
       dueDate: todo?.dueDate ?? null,
       dueTime: todo?.dueTime?.slice(0, 5) ?? null,
       reminderOffsetMinutes: todo?.reminderOffsetMinutes ?? null,
@@ -141,7 +141,7 @@ export class TodoFormComponent {
     required(s.title);
   });
 
-  readonly groups = this.#groupStore.groups;
+  readonly categories = this.#categoryStore.categories;
 
   /** The choices depend on whether the task has a time. */
   readonly reminderOptions = computed(() => {
@@ -170,7 +170,7 @@ export class TodoFormComponent {
     computation: () => INITIAL_META,
   });
 
-  readonly creatingGroup = signal(false);
+  readonly creatingCategory = signal(false);
 
   /** Bumped by reset(), so the same text typed again asks again. */
   readonly #formRun = signal(0);
@@ -179,16 +179,16 @@ export class TodoFormComponent {
   readonly #submitted = signal(false);
   readonly #submit$ = new Subject<void>();
 
-  /** The existing group a `medium` chip points at (hidden if it's gone). */
-  readonly chipGroup = computed(() => {
+  /** The existing category a `medium` chip points at (hidden if it's gone). */
+  readonly chipCategory = computed(() => {
     const chip = this.suggestion().chip;
     if (chip?.kind !== 'existing') return null;
-    return this.groups().find((g) => g.id === chip.groupId) ?? null;
+    return this.categories().find((g) => g.id === chip.categoryId) ?? null;
   });
 
-  readonly newGroupChip = computed(() => {
+  readonly newCategoryChip = computed(() => {
     const chip = this.suggestion().chip;
-    return chip?.kind === 'new' ? chip.group : null;
+    return chip?.kind === 'new' ? chip.category : null;
   });
 
   constructor() {
@@ -218,11 +218,16 @@ export class TodoFormComponent {
           if (!this.#canSuggest()) return EMPTY;
           // An emptied title counts as "no suggestion".
           if (!title) return of({ run, response: NO_SUGGESTION });
-          const body: GroupSuggestionRequest = { title, description };
+          const body: CategorySuggestionRequest = { title, description };
           return this.#todosService
-            .suggestGroupForTodoTodosSuggestGroupPost(body, 'body', false, {
-              context: new HttpContext().set(SILENT_NOTIFICATIONS, true),
-            })
+            .suggestCategoryForTodoTodosSuggestCategoryPost(
+              body,
+              'body',
+              false,
+              {
+                context: new HttpContext().set(SILENT_NOTIFICATIONS, true),
+              },
+            )
             .pipe(
               // Abort a request still in flight when the user clicks Add.
               takeUntil(this.#submit$),
@@ -243,11 +248,11 @@ export class TodoFormComponent {
         // Drop answers for a form that was reset (dialog closed) or switched
         // to edit mode, or that the user took over, while the request ran.
         if (run !== this.#formRun() || !this.#canSuggest()) return;
-        const { groupId, ...meta } = reduceSuggestion(
-          { groupId: this.todoModel().groupId, ...this.suggestion() },
+        const { categoryId, ...meta } = reduceSuggestion(
+          { categoryId: this.todoModel().categoryId, ...this.suggestion() },
           response,
         );
-        this.todoModel.update((m) => ({ ...m, groupId }));
+        this.todoModel.update((m) => ({ ...m, categoryId }));
         this.suggestion.set(meta);
       });
   }
@@ -271,7 +276,7 @@ export class TodoFormComponent {
     const todoData: TodoCreate = {
       title: model.title.trim(),
       description: model.description.trim() || undefined,
-      groupId: model.groupId,
+      categoryId: model.categoryId,
       // null, never undefined: an explicit null clears the value on update.
       dueDate: model.dueDate,
       dueTime: model.dueDate ? model.dueTime : null,
@@ -288,7 +293,7 @@ export class TodoFormComponent {
     this.todoModel.set({
       title: '',
       description: '',
-      groupId: null,
+      categoryId: null,
       dueDate: null,
       dueTime: null,
       reminderOffsetMinutes: null,
@@ -299,8 +304,8 @@ export class TodoFormComponent {
     this.#formRun.update((n) => n + 1);
   }
 
-  onGroupChange(groupId: number | null): void {
-    this.todoModel.update((m) => ({ ...m, groupId }));
+  onCategoryChange(categoryId: number | null): void {
+    this.todoModel.update((m) => ({ ...m, categoryId }));
     this.suggestion.update((s) => ({ ...s, source: 'user', chip: null }));
   }
 
@@ -332,7 +337,7 @@ export class TodoFormComponent {
   }
 
   onUndoSuggestion(): void {
-    this.todoModel.update((m) => ({ ...m, groupId: null }));
+    this.todoModel.update((m) => ({ ...m, categoryId: null }));
     this.suggestion.update((s) => ({
       ...s,
       source: 'empty',
@@ -342,28 +347,28 @@ export class TodoFormComponent {
   }
 
   onUseSuggestion(): void {
-    const group = this.chipGroup();
-    if (!group) return;
-    this.onGroupChange(group.id);
+    const category = this.chipCategory();
+    if (!category) return;
+    this.onCategoryChange(category.id);
   }
 
   onDismissSuggestion(): void {
     this.suggestion.update((s) => ({ ...s, chip: null, stopped: true }));
   }
 
-  async onCreateSuggestedGroup(): Promise<void> {
-    const proposal = this.newGroupChip();
-    if (!proposal || this.creatingGroup()) return;
+  async onCreateSuggestedCategory(): Promise<void> {
+    const proposal = this.newCategoryChip();
+    if (!proposal || this.creatingCategory()) return;
 
-    this.creatingGroup.set(true);
-    const group = await this.#groupStore.createGroup({
+    this.creatingCategory.set(true);
+    const category = await this.#categoryStore.createCategory({
       name: proposal.name,
       color: proposal.color,
     });
-    this.creatingGroup.set(false);
+    this.creatingCategory.set(false);
 
-    if (group) {
-      this.onGroupChange(group.id);
+    if (category) {
+      this.onCategoryChange(category.id);
     }
   }
 }

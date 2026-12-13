@@ -357,7 +357,7 @@ def test_unsafe_return_path_is_replaced(value):
     assert safe_return_path(value) == "/todos"
 
 
-@pytest.mark.parametrize("value", ["/", "/todos?action=new", "/groups#top"])
+@pytest.mark.parametrize("value", ["/", "/todos?action=new", "/categories#top"])
 def test_relative_return_path_is_kept(value):
     assert safe_return_path(value) == value
 

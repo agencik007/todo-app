@@ -25,7 +25,7 @@
     "DELETE_ACCOUNT": {
       "MENU": "Usuń konto",
       "TITLE": "Usuń konto",
-      "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, grupy i avatar. Tej operacji nie można cofnąć.",
+      "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, kategorie i avatar. Tej operacji nie można cofnąć.",
       "PASSWORD_LABEL": "Potwierdź hasłem",
       "CANCEL": "Anuluj",
       "CONFIRM": "Usuń na zawsze",
@@ -171,7 +171,7 @@
     },
     "DELETE_ACCOUNT_CONFIRM": {
       "TITLE": "Usuń konto",
-      "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, grupy i avatar. Tej operacji nie można cofnąć.",
+      "WARNING": "To trwale usunie Twoje konto, wszystkie zadania, kategorie i avatar. Tej operacji nie można cofnąć.",
       "CONFIRM": "Usuń na zawsze",
       "CANCEL": "Anuluj",
       "DONE_TITLE": "Konto usunięte",
@@ -241,7 +241,7 @@
       "COMPLETED_TODAY": "dzisiaj",
       "COMPLETED_YESTERDAY": "wczoraj",
       "COMPLETED_AT": "Ukończono",
-      "TOOLTIP_GROUP": "Grupa zadania",
+      "TOOLTIP_CATEGORY": "Kategoria zadania",
       "DUE_TODAY": "Dziś",
       "DUE_TOMORROW": "Jutro",
       "DUE_YESTERDAY": "Wczoraj",
@@ -263,8 +263,8 @@
       "FIELD_TITLE_PLACEHOLDER": "Wpisz tytuł zadania…",
       "FIELD_DESCRIPTION": "Opis",
       "FIELD_DESCRIPTION_PLACEHOLDER": "Dodaj opcjonalny opis…",
-      "FIELD_GROUP": "Grupa",
-      "FIELD_GROUP_HINT": "Opcjonalne – organizuj zadania w grupy",
+      "FIELD_CATEGORY": "Kategoria",
+      "FIELD_CATEGORY_HINT": "Opcjonalne – porządkuj zadania w kategorie",
       "FIELD_DUE_DATE": "Termin",
       "FIELD_DUE_DATE_PLACEHOLDER": "Bez terminu",
       "FIELD_DUE_TIME": "Godzina",
@@ -287,7 +287,7 @@
       "AI_UNDO": "Cofnij",
       "AI_SUGGESTION": "✨ Sugestia:",
       "AI_USE": "Użyj",
-      "AI_NEW_GROUP": "✨ Żadna z Twoich grup nie pasuje. Może nowa:",
+      "AI_NEW_CATEGORY": "✨ Żadna z Twoich kategorii nie pasuje. Może nowa:",
       "AI_CREATE_ASSIGN": "Utwórz i przypisz",
       "AI_NO_THANKS": "Nie, dzięki",
       "AI_REASON": "Podobne do: {{title}}",
@@ -327,21 +327,21 @@
         "TITLE": "Witaj na swojej liście zadań",
         "DESCRIPTION": "30 sekund o tym, co gdzie jest. Możesz to pominąć w każdej chwili."
       },
-      "GROUPS": {
-        "TITLE": "Grupy",
-        "DESCRIPTION": "Grupy porządkują Twoje zadania. Zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania, albo wybierz Wszystkie zadania."
+      "CATEGORIES": {
+        "TITLE": "Kategorie",
+        "DESCRIPTION": "Kategorie porządkują Twoje zadania. Zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania, albo wybierz Wszystkie zadania."
       },
-      "GROUPS_MENU": {
-        "TITLE": "Grupy",
-        "DESCRIPTION": "Otwórz menu, aby zobaczyć swoje grupy. Porządkują zadania: zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania."
+      "CATEGORIES_MENU": {
+        "TITLE": "Kategorie",
+        "DESCRIPTION": "Otwórz menu, aby zobaczyć swoje kategorie. Porządkują zadania: zaznacz jedną lub kilka, aby zobaczyć tylko ich zadania."
       },
-      "ADD_GROUP": {
-        "TITLE": "Dodaj grupę",
-        "DESCRIPTION": "Utwórz własną grupę i nadaj jej kolor, aby trzymać powiązane zadania razem."
+      "ADD_CATEGORY": {
+        "TITLE": "Dodaj kategorię",
+        "DESCRIPTION": "Utwórz własną kategorię i nadaj jej kolor, aby trzymać powiązane zadania razem."
       },
       "ADD_TASK": {
         "TITLE": "Dodaj zadanie",
-        "DESCRIPTION": "Tym przyciskiem dodasz zadanie. Termin i grupa są opcjonalne."
+        "DESCRIPTION": "Tym przyciskiem dodasz zadanie. Termin i kategoria są opcjonalne."
       },
       "FILTERS": {
         "TITLE": "Filtry i wyszukiwanie",
@@ -370,8 +370,8 @@
       "ACCOUNT": "Konto",
       "TODO": "Zadania",
       "TASK_ACTION": "Akcje zadań",
-      "GROUP": "Grupy",
-      "GROUP_ACTION": "Akcje grup"
+      "CATEGORY": "Kategorie",
+      "CATEGORY_ACTION": "Akcje kategorii"
     },
     "COMMANDS": {
       "COLOR_OCEAN": "Głębia Oceanu",
@@ -395,10 +395,10 @@
       "TASK_DELETE_DESC": "Usuń",
       "TASK_DONE_DESC": "Oznacz jako zrobione",
       "TASK_UNDO_DESC": "Oznacz jako niezrobione",
-      "GROUP_ADD": "Dodaj grupę",
-      "GROUP_SELECT": "Zaznacz grupę",
-      "GROUP_UNSELECT": "Odznacz grupę",
-      "GROUP_DELETE_DESC": "Usuń"
+      "CATEGORY_ADD": "Dodaj kategorię",
+      "CATEGORY_SELECT": "Zaznacz kategorię",
+      "CATEGORY_UNSELECT": "Odznacz kategorię",
+      "CATEGORY_DELETE_DESC": "Usuń"
     },
     "SHORTCUTS": {
       "SELECT": "aby wybrać",
@@ -416,6 +416,12 @@
     "PREVIEW_AVATAR": "Podgląd awatara"
   },
   "API_MESSAGES": {
+    "CATEGORY_NOT_FOUND": "Nie znaleziono kategorii",
+    "CATEGORY_CREATED_SUCCESS": "Kategoria utworzona",
+    "CATEGORY_UPDATED_SUCCESS": "Kategoria zaktualizowana",
+    "CATEGORY_DELETED_SUCCESS": "Kategoria usunięta",
+    "CATEGORY_LIMIT_REACHED": "Osiągnięto limit kategorii",
+    "CATEGORY_NAME_EXISTS": "Masz już kategorię o tej nazwie",
     "AUTH_EMAIL_ALREADY_REGISTERED": "Ten adres e-mail jest już zarejestrowany",
     "AUTH_INVALID_JSON_BODY": "Nieprawidłowy korpus żądania JSON",
     "AUTH_INVALID_FORM_DATA": "Nieprawidłowe dane formularza",
@@ -476,37 +482,40 @@
     "PUSH_UNSUBSCRIBED": "Powiadomienia w tej przeglądarce są wyłączone.",
     "PUSH_ENDPOINT_NOT_ALLOWED": "Usługa powiadomień tej przeglądarki nie jest obsługiwana."
   },
-  "GROUPS": {
+  "CATEGORIES": {
     "SIDEBAR": {
+      "NAV_LABEL": "Nawigacja po zadaniach",
+      "LIST_LABEL": "Kategorie zadań",
+      "LOADING": "Ładowanie kategorii…",
       "APP_TITLE": "Zadania",
-      "GROUPS": "Grupy",
-      "ADD_GROUP": "Dodaj grupę",
-      "EDIT_GROUP": "Edytuj grupę",
-      "DELETE_GROUP": "Usuń grupę",
+      "CATEGORIES": "Kategorie",
+      "ADD_CATEGORY": "Dodaj kategorię",
+      "EDIT_CATEGORY": "Edytuj kategorię",
+      "DELETE_CATEGORY": "Usuń kategorię",
       "CLEAR_SELECTION": "Wyczyść wybór",
       "COLLAPSE": "Zwiń",
       "EXPAND": "Rozwiń",
-      "EMPTY_HINT": "Brak grup",
+      "EMPTY_HINT": "Brak kategorii",
       "ALL_TASKS": "Wszystkie zadania"
     },
     "FORM": {
-      "TITLE_CREATE": "Nowa grupa",
-      "TITLE_EDIT": "Edytuj grupę",
-      "NAME_LABEL": "Nazwa grupy",
+      "TITLE_CREATE": "Nowa kategoria",
+      "TITLE_EDIT": "Edytuj kategorię",
+      "NAME_LABEL": "Nazwa kategorii",
       "NAME_PLACEHOLDER": "Wpisz nazwę…",
       "COLOR_LABEL": "Kolor",
-      "CREATE": "Stwórz grupę",
+      "CREATE": "Stwórz kategorię",
       "UPDATE": "Zaktualizuj",
       "CANCEL": "Anuluj",
       "SUBMIT_DELETE": "Usuń",
       "ERRORS": {
-        "NAME_REQUIRED": "Nazwa grupy jest wymagana",
-        "NAME_MAX_LENGTH": "Nazwa grupy nie może przekraczać 50 znaków"
+        "NAME_REQUIRED": "Nazwa kategorii jest wymagana",
+        "NAME_MAX_LENGTH": "Nazwa kategorii nie może przekraczać 50 znaków"
       }
     },
     "MESSAGES": {
-      "DELETE_CONFIRM_TITLE": "Usuń grupę",
-      "DELETE_CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć grupę \"{{name}}\"? Zadania z tej grupy staną się niezgrupowane."
+      "DELETE_CONFIRM_TITLE": "Usuń kategorię",
+      "DELETE_CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć kategorię \"{{name}}\"? Zadania z tej kategorii zostaną bez kategorii."
     }
   },
   "MASCOT_PREVIEW": {
@@ -645,7 +654,7 @@
   "LOGIN_ANIMATION": {
     "LOADING_TODOS": "Ładowanie zadań…",
     "LOADING_SETTINGS": "Ładowanie ustawień użytkownika…",
-    "LOADING_GROUPS": "Ładowanie grup…",
+    "LOADING_CATEGORIES": "Ładowanie kategorii…",
     "LOADING_NOTIFICATIONS": "Ładowanie powiadomień…",
     "LOADING_STATISTICS": "Ładowanie statystyk…",
     "FINALIZING": "Finalizowanie…"
@@ -714,11 +723,11 @@
     "SECTIONS": [
       {
         "TITLE": "Jakie dane zbieramy",
-        "BODY": "Przy zakładaniu konta zapisujemy Twój adres e-mail i bezpiecznie zahaszowane hasło (nigdy samo hasło). Przechowujemy też treści, które tworzysz: zadania, grupy, język interfejsu oraz – jeśli go dodasz – avatar. Konto założone przez Google lub GitHub nie ma hasła, dopóki go nie ustawisz (przez link wysłany e-mailem); to, co zapisujemy przy takim logowaniu, opisuje sekcja „Logowanie przez Google lub GitHub”."
+        "BODY": "Przy zakładaniu konta zapisujemy Twój adres e-mail i bezpiecznie zahaszowane hasło (nigdy samo hasło). Przechowujemy też treści, które tworzysz: zadania, kategorie, język interfejsu oraz – jeśli go dodasz – avatar. Konto założone przez Google lub GitHub nie ma hasła, dopóki go nie ustawisz (przez link wysłany e-mailem); to, co zapisujemy przy takim logowaniu, opisuje sekcja „Logowanie przez Google lub GitHub”."
       },
       {
         "TITLE": "W jakim celu",
-        "BODY": "Dane służą wyłącznie do działania aplikacji: logowania, synchronizacji zadań między urządzeniami i wysyłki wiadomości dotyczących konta (weryfikacja adresu, reset hasła, ustawienie hasła, potwierdzenie usunięcia konta i powiadomienie o połączeniu konta Google lub GitHub) oraz przypomnień o zadaniach, o które prosisz (powiadomienia w przeglądarce i, jeśli je włączysz, e-maile z przypomnieniami). Nie sprzedajemy danych, nie wyświetlamy reklam i nie profilujemy użytkowników. Treść Twoich zadań jest analizowana na własnym serwerze aplikacji, aby podpowiedzieć grupę dla nowego zadania; nie trafia do podmiotów trzecich. Jedyny wyjątek to przypomnienia e-mailem, jeśli je włączysz: taka wiadomość zawiera tytuł zadania i trafia przez naszą usługę wysyłki e-maili (w wersji produkcyjnej Brevo) do dostawcy Twojej poczty."
+        "BODY": "Dane służą wyłącznie do działania aplikacji: logowania, synchronizacji zadań między urządzeniami i wysyłki wiadomości dotyczących konta (weryfikacja adresu, reset hasła, ustawienie hasła, potwierdzenie usunięcia konta i powiadomienie o połączeniu konta Google lub GitHub) oraz przypomnień o zadaniach, o które prosisz (powiadomienia w przeglądarce i, jeśli je włączysz, e-maile z przypomnieniami). Nie sprzedajemy danych, nie wyświetlamy reklam i nie profilujemy użytkowników. Treść Twoich zadań jest analizowana na własnym serwerze aplikacji, aby podpowiedzieć kategorię dla nowego zadania; nie trafia do podmiotów trzecich. Jedyny wyjątek to przypomnienia e-mailem, jeśli je włączysz: taka wiadomość zawiera tytuł zadania i trafia przez naszą usługę wysyłki e-maili (w wersji produkcyjnej Brevo) do dostawcy Twojej poczty."
       },
       {
         "TITLE": "Logowanie przez Google lub GitHub",
@@ -726,7 +735,7 @@
       },
       {
         "TITLE": "Ciasteczka i pamięć lokalna",
-        "BODY": "Używamy jednego niezbędnego ciasteczka HttpOnly, które utrzymuje zalogowanie. Gdy logujesz się lub łączysz konto Google albo GitHub, na czas tego kroku ustawiane jest drugie niezbędne ciasteczko: jest podpisane, HttpOnly, wysyłane tylko pod adresy aplikacji zaczynające się od /auth, zawiera losową wartość kontrolną, stronę, na którą wrócisz, i język interfejsu (a przy łączeniu konta także informację, które konto o to poprosiło), a usuwane jest po powrocie od dostawcy lub najpóźniej po 10 minutach. Na urządzeniu zapisywane są też ustawienia interfejsu (motyw, kolory, tło, język), kopia avatara oraz — żeby aplikacja mogła je pokazać bez połączenia — kopia Twoich zadań, grup i profilu, a także zmiany w zadaniach wprowadzone offline, dopóki nie zostaną wysłane. Pliki aplikacji też są zapisywane, dzięki czemu uruchamia się offline. Kopia Twoich danych jest usuwana z urządzenia po wylogowaniu lub usunięciu konta; gdy sesja wygaśnie, niewysłane zmiany w zadaniach zostają do ponownego zalogowania, a są usuwane, jeśli na urządzeniu zaloguje się inne konto. Nie używamy ciasteczek śledzących ani reklamowych."
+        "BODY": "Używamy jednego niezbędnego ciasteczka HttpOnly, które utrzymuje zalogowanie. Gdy logujesz się lub łączysz konto Google albo GitHub, na czas tego kroku ustawiane jest drugie niezbędne ciasteczko: jest podpisane, HttpOnly, wysyłane tylko pod adresy aplikacji zaczynające się od /auth, zawiera losową wartość kontrolną, stronę, na którą wrócisz, i język interfejsu (a przy łączeniu konta także informację, które konto o to poprosiło), a usuwane jest po powrocie od dostawcy lub najpóźniej po 10 minutach. Na urządzeniu zapisywane są też ustawienia interfejsu (motyw, kolory, tło, język), kopia avatara oraz — żeby aplikacja mogła je pokazać bez połączenia — kopia Twoich zadań, kategorii i profilu, a także zmiany w zadaniach wprowadzone offline, dopóki nie zostaną wysłane. Pliki aplikacji też są zapisywane, dzięki czemu uruchamia się offline. Kopia Twoich danych jest usuwana z urządzenia po wylogowaniu lub usunięciu konta; gdy sesja wygaśnie, niewysłane zmiany w zadaniach zostają do ponownego zalogowania, a są usuwane, jeśli na urządzeniu zaloguje się inne konto. Nie używamy ciasteczek śledzących ani reklamowych."
       },
       {
         "TITLE": "Lokalizacja i pogoda",
@@ -738,7 +747,7 @@
       },
       {
         "TITLE": "Przechowywanie i usuwanie",
-        "BODY": "Dane przechowujemy tak długo, jak istnieje Twoje konto. W każdej chwili możesz usunąć konto z menu konta (Usuń konto), potwierdzając hasłem albo, jeśli konto nie ma hasła, linkiem wysłanym e-mailem, ważnym przez godzinę – natychmiast i trwale usuwa to konto, zadania, grupy, avatar i połączone konta Google oraz GitHub. Nic na Twoim koncie Google ani GitHub nie jest usuwane."
+        "BODY": "Dane przechowujemy tak długo, jak istnieje Twoje konto. W każdej chwili możesz usunąć konto z menu konta (Usuń konto), potwierdzając hasłem albo, jeśli konto nie ma hasła, linkiem wysłanym e-mailem, ważnym przez godzinę – natychmiast i trwale usuwa to konto, zadania, kategorie, avatar i połączone konta Google oraz GitHub. Nic na Twoim koncie Google ani GitHub nie jest usuwane."
       },
       {
         "TITLE": "Twoje prawa",
@@ -755,12 +764,12 @@
   },
   "ONBOARDING": {
     "TITLE": "Cześć! Od czego zaczniemy?",
-    "SUBTITLE": "Wybierz grupy, których będziesz używać. Później możesz je zmienić.",
+    "SUBTITLE": "Wybierz kategorie, których będziesz używać. Później możesz je zmienić.",
     "SKIP": "Pomiń",
     "SUBMIT": "Zaczynamy ({{count}})",
-    "LOADING": "Wczytywanie grup…",
-    "LOAD_ERROR_TITLE": "Nie udało się wczytać grup",
-    "LOAD_ERROR_MESSAGE": "Sprawdź połączenie albo pomiń i dodaj grupy później."
+    "LOADING": "Wczytywanie kategorii…",
+    "LOAD_ERROR_TITLE": "Nie udało się wczytać kategorii",
+    "LOAD_ERROR_MESSAGE": "Sprawdź połączenie albo pomiń i dodaj kategorie później."
   },
   "OFFLINE": {
     "TITLE": "Jesteś offline.",

@@ -2,18 +2,18 @@
 Models package - SQLAlchemy models and Pydantic schemas.
 """
 
-from models.group import Group, GroupColor
+from models.category import Category, CategoryColor
 from models.oauth_account import OAuthAccount
 from models.push_subscription import PushSubscription
 from models.refresh_token import RefreshToken
 from models.schemas import (
-    Group as GroupSchema,
+    Category as CategorySchema,
 )
 from models.schemas import (
-    # Group schemas
-    GroupBase,
-    GroupCreate,
-    GroupUpdate,
+    # Category schemas
+    CategoryBase,
+    CategoryCreate,
+    CategoryUpdate,
     LoginRequest,
     PasswordReset,
     PasswordResetRequest,
@@ -40,16 +40,16 @@ __all__ = [
     # SQLAlchemy models
     "User",
     "Todo",
-    "Group",
-    "GroupColor",
+    "Category",
+    "CategoryColor",
     "RefreshToken",
     "PushSubscription",
     "OAuthAccount",
-    # Group schemas
-    "GroupBase",
-    "GroupCreate",
-    "GroupUpdate",
-    "GroupSchema",
+    # Category schemas
+    "CategoryBase",
+    "CategoryCreate",
+    "CategoryUpdate",
+    "CategorySchema",
     # Todo schemas
     "TodoBase",
     "TodoCreate",

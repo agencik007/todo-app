@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Group, Todo, TodoUpdate, UserResponse } from '@api';
+import { Category, Todo, TodoUpdate, UserResponse } from '@api';
+import { upgradeChange, upgradeSnapshot } from '../utils/legacy-groups.util';
 import { IndexedDbService } from './indexed-db.service';
 
 /** The signed-in user's last synced data, kept for offline use. */
@@ -7,7 +8,7 @@ export interface OfflineSnapshot {
   userId: number;
   user: UserResponse;
   todos: Todo[];
-  groups: Group[];
+  categories: Category[];
   /** ISO time of the last write of data that came from the server. */
   savedAt: string;
 }
@@ -86,7 +87,7 @@ export class OfflineDataService {
     }, OfflineDataService.SAVE_DELAY_MS);
   }
 
-  #update(patch: Partial<Pick<OfflineSnapshot, 'todos' | 'groups'>>): void {
+  #update(patch: Partial<Pick<OfflineSnapshot, 'todos' | 'categories'>>): void {
     if (!this.#current) {
       return;
     }
@@ -96,11 +97,16 @@ export class OfflineDataService {
     this.#scheduleSave();
   }
 
-  /** Loads the stored snapshot (app start without a connection). */
-  async restore(): Promise<OfflineSnapshot | null> {
+  async #readSnapshot(): Promise<OfflineSnapshot | null> {
     const stored = await this.#indexedDb
       .getOffline<OfflineSnapshot>(SNAPSHOT_KEY)
       .catch(() => null);
+    return upgradeSnapshot(stored);
+  }
+
+  /** Loads the stored snapshot (app start without a connection). */
+  async restore(): Promise<OfflineSnapshot | null> {
+    const stored = await this.#readSnapshot();
     this.#current = stored;
     this.#snapshot.set(stored);
     this.#lastSyncedAt.set(stored?.savedAt ?? null);
@@ -124,7 +130,9 @@ export class OfflineDataService {
         .catch(() => null);
     }
     this.#pendingUserId = userId;
-    this.#pendingChanges.set(stored?.userId === userId ? stored.changes : []);
+    this.#pendingChanges.set(
+      stored?.userId === userId ? stored.changes.map(upgradeChange) : [],
+    );
   }
 
   /**
@@ -132,11 +140,7 @@ export class OfflineDataService {
    * first, so one account never sees another's tasks on a shared device.
    */
   async start(user: UserResponse): Promise<void> {
-    const stored =
-      this.#current ??
-      (await this.#indexedDb
-        .getOffline<OfflineSnapshot>(SNAPSHOT_KEY)
-        .catch(() => null));
+    const stored = this.#current ?? (await this.#readSnapshot());
 
     if (stored?.userId === user.id) {
       this.#current = { ...stored, user };
@@ -148,7 +152,7 @@ export class OfflineDataService {
         userId: user.id,
         user,
         todos: [],
-        groups: [],
+        categories: [],
         savedAt: new Date().toISOString(),
       };
     }
@@ -163,9 +167,9 @@ export class OfflineDataService {
     return this.#current?.todos ?? [];
   }
 
-  /** Latest saved groups (read when the server can't be reached). */
-  latestGroups(): Group[] {
-    return this.#current?.groups ?? [];
+  /** Latest saved categories (read when the server can't be reached). */
+  latestCategories(): Category[] {
+    return this.#current?.categories ?? [];
   }
 
   /** Saves todos that came from (or were confirmed by) the server. */
@@ -173,9 +177,9 @@ export class OfflineDataService {
     this.#update({ todos });
   }
 
-  /** Saves groups that came from (or were confirmed by) the server. */
-  saveGroups(groups: Group[]): void {
-    this.#update({ groups });
+  /** Saves categories that came from (or were confirmed by) the server. */
+  saveCategories(categories: Category[]): void {
+    this.#update({ categories });
   }
 
   /**

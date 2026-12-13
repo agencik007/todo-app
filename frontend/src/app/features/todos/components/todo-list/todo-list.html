@@ -120,15 +120,15 @@
           }
         </div>
 
-        <!-- Group filter chips (only when groups selected) -->
-        @if (hasGroupSelection()) {
-          <div class="group-chips-row">
-            <span class="group-chips-label">{{ 'TODOS.LIST.FILTER_LABEL' | translate }}</span>
-            @for (group of selectedGroups(); track group.id) {
+        <!-- Category filter chips (only when categories selected) -->
+        @if (hasCategorySelection()) {
+          <div class="category-chips-row">
+            <span class="category-chips-label">{{ 'TODOS.LIST.FILTER_LABEL' | translate }}</span>
+            @for (category of selectedCategories(); track category.id) {
               <app-badge
                 size="sm"
-                [label]="group.name"
-                [color]="group.color"
+                [label]="category.name"
+                [color]="category.color"
               />
             }
           </div>
@@ -352,13 +352,13 @@
                         >·</span
                       >
                     }
-                    @if (row.group; as todoGroup) {
+                    @if (row.category; as todoCategory) {
                       <app-badge
                         tooltipPosition="top"
                         size="sm"
-                        [pTooltip]="'TODOS.LIST.TOOLTIP_GROUP' | translate"
-                        [label]="todoGroup.name"
-                        [color]="todoGroup.color"
+                        [pTooltip]="'TODOS.LIST.TOOLTIP_CATEGORY' | translate"
+                        [label]="todoCategory.name"
+                        [color]="todoCategory.color"
                       />
                       <span
                         class="meta-sep"

@@ -335,40 +335,42 @@ export class TodosPage {
   }
 }
 
-/** The group list in the sidebar. */
-export function sidebarGroups(page: Page): Locator {
-  return page.getByRole('menu', { name: 'Task groups' }).locator('.group-name');
+/** The category list in the sidebar. */
+export function sidebarCategories(page: Page): Locator {
+  return page
+    .getByRole('menu', { name: /^(Task categories|Kategorie zadań)$/ })
+    .locator('.category-name');
 }
 
 /**
- * The create-todo dialog with its AI group suggestions. Labels match both
+ * The create-todo dialog with its AI category suggestions. Labels match both
  * languages, as the suggestion specs run with a Polish account.
  */
 export class TodoForm {
   readonly dialog: Locator;
   readonly title: Locator;
-  /** The group select; its text is the selected group's name. */
-  readonly group: Locator;
+  /** The category select; its text is the selected category's name. */
+  readonly category: Locator;
   readonly aiHint: Locator;
   readonly undo: Locator;
-  /** Medium confidence: one of the user's groups, with "Use". */
+  /** Medium confidence: one of the user's categories, with "Use". */
   readonly chip: Locator;
   readonly use: Locator;
-  /** A catalogue group the user doesn't have yet. */
-  readonly newGroupChip: Locator;
+  /** A catalogue category the user doesn't have yet. */
+  readonly newCategoryChip: Locator;
   readonly createAndAssign: Locator;
   readonly submit: Locator;
 
   constructor(readonly page: Page) {
     this.dialog = page.getByRole('dialog');
     this.title = this.dialog.getByRole('textbox', { name: /^(Tytuł|Title)/ });
-    this.group = this.dialog.locator('#group');
-    this.aiHint = this.dialog.getByTestId('ai-group-hint');
+    this.category = this.dialog.locator('#category');
+    this.aiHint = this.dialog.getByTestId('ai-category-hint');
     this.undo = this.aiHint.getByRole('button', { name: /^(Cofnij|Undo)$/ });
-    this.chip = this.dialog.getByTestId('ai-group-chip');
+    this.chip = this.dialog.getByTestId('ai-category-chip');
     this.use = this.chip.getByRole('button', { name: /^(Użyj|Use)$/ });
-    this.newGroupChip = this.dialog.getByTestId('ai-new-group-chip');
-    this.createAndAssign = this.newGroupChip.getByRole('button', {
+    this.newCategoryChip = this.dialog.getByTestId('ai-new-category-chip');
+    this.createAndAssign = this.newCategoryChip.getByRole('button', {
       name: /^(Utwórz i przypisz|Create and assign)$/,
     });
     this.submit = this.dialog.getByRole('button', { name: /(Dodaj zadanie|Add task)$/ });
@@ -382,9 +384,9 @@ export class TodoForm {
     await expect(this.dialog).toBeVisible();
   }
 
-  /** Picks a group by hand from the select. */
-  async pickGroup(name: string): Promise<void> {
-    await this.group.click();
+  /** Picks a category by hand from the select. */
+  async pickCategory(name: string): Promise<void> {
+    await this.category.click();
     await this.page.getByRole('option', { name, exact: true }).click();
   }
 }

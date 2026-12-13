@@ -23,8 +23,8 @@ from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages, api_error, api_success
 from config.auth import get_current_verified_user
+from config.category_catalog import get_catalog_entry
 from config.database import get_db
-from config.group_catalog import get_catalog_entry
 from config.oauth import PROVIDER_NAMES, OAuthProvider
 from config.rate_limit import create_limiter
 from models.oauth_account import OAuthAccount
@@ -44,7 +44,7 @@ from routes.auth import (
     _clear_refresh_cookie,
     _issue_password_reset_token,
 )
-from routes.groups import create_groups_for_user
+from routes.categories import create_categories_for_user
 from routes.todo import suggestion_rate_limit_key
 from services import avatar_service
 from services.account_proof import linked_providers
@@ -281,14 +281,14 @@ def complete_onboarding(
     embedder: Embedder | None = Depends(get_loaded_embedder),
 ):
     """
-    Finish the first-login onboarding by creating the chosen starter groups.
+    Finish the first-login onboarding by creating the chosen starter categories.
 
-    An empty list skips the onboarding. Group names use the user's language.
+    An empty list skips the onboarding. Category names use the user's language.
     A sync route on purpose: embedding the names runs in the threadpool, off
     the event loop.
 
     Args:
-        onboarding: Keys of the catalogue groups to create.
+        onboarding: Keys of the catalogue categories to create.
         current_user: Current authenticated user.
         db: Database session.
         embedder: Text embedder, or None when AI suggestions are unavailable.
@@ -307,11 +307,11 @@ def complete_onboarding(
         )
 
     entries = []
-    for key in dict.fromkeys(onboarding.group_keys):
+    for key in dict.fromkeys(onboarding.category_keys):
         entry = get_catalog_entry(key)
         entries.append((entry.name(user.language), entry.color))
 
-    create_groups_for_user(db, user, entries, embedder)
+    create_categories_for_user(db, user, entries, embedder)
     user.onboarding_completed_at = datetime.now(UTC)
     db.commit()
     db.refresh(user)
@@ -520,7 +520,7 @@ def delete_account(
     """
     Permanently delete the current user's account.
 
-    Requires the current password. Removes the user's todos, groups and
+    Requires the current password. Removes the user's todos, categories and
     refresh tokens (via cascade), their uploaded files, and clears the
     refresh cookie.
 

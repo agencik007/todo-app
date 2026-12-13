@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from main import app
-from models.group import Group
+from models.category import Category
 from models.todo import Todo
 from services import embedder
 from services.embedder import (
@@ -105,9 +105,9 @@ def _todo_embedding(test_db, todo_id):
     return test_db.get(Todo, todo_id).embedding
 
 
-def _group_embedding(test_db, group_id):
+def _category_embedding(test_db, category_id):
     test_db.expire_all()
-    return test_db.get(Group, group_id).embedding
+    return test_db.get(Category, category_id).embedding
 
 
 def test_create_todo_stores_embedding(authenticated_client, test_db):
@@ -124,10 +124,10 @@ def test_todo_response_has_no_embedding(authenticated_client):
     assert "embedding" not in authenticated_client.get("/todos").json()[0]
 
 
-def test_group_response_has_no_embedding(authenticated_client):
-    created = authenticated_client.post("/groups", json={"name": "Home"})
+def test_category_response_has_no_embedding(authenticated_client):
+    created = authenticated_client.post("/categories", json={"name": "Home"})
     assert "embedding" not in created.json()
-    assert "embedding" not in authenticated_client.get("/groups").json()[0]
+    assert "embedding" not in authenticated_client.get("/categories").json()[0]
 
 
 def test_todo_title_update_recomputes_embedding(authenticated_client, test_db):
@@ -152,35 +152,37 @@ def test_todo_description_update_recomputes_embedding(authenticated_client, test
     assert _todo_embedding(test_db, todo_id) != before
 
 
-def test_create_group_stores_embedding(authenticated_client, test_db):
-    response = authenticated_client.post("/groups", json={"name": "Home"})
+def test_create_category_stores_embedding(authenticated_client, test_db):
+    response = authenticated_client.post("/categories", json={"name": "Home"})
     assert response.status_code == 201
-    assert len(_group_embedding(test_db, response.json()["id"])) == 1536
+    assert len(_category_embedding(test_db, response.json()["id"])) == 1536
 
 
-def test_group_rename_recomputes_embedding(authenticated_client, test_db):
-    group_id = authenticated_client.post("/groups", json={"name": "Home"}).json()["id"]
-    before = _group_embedding(test_db, group_id)
+def test_category_rename_recomputes_embedding(authenticated_client, test_db):
+    category_id = authenticated_client.post(
+        "/categories", json={"name": "Home"}
+    ).json()["id"]
+    before = _category_embedding(test_db, category_id)
 
-    authenticated_client.put(f"/groups/{group_id}", json={"color": "red"})
-    assert _group_embedding(test_db, group_id) == before
+    authenticated_client.put(f"/categories/{category_id}", json={"color": "red"})
+    assert _category_embedding(test_db, category_id) == before
 
-    authenticated_client.put(f"/groups/{group_id}", json={"name": "Work"})
-    assert _group_embedding(test_db, group_id) != before
+    authenticated_client.put(f"/categories/{category_id}", json={"name": "Work"})
+    assert _category_embedding(test_db, category_id) != before
 
 
-def test_onboarding_groups_get_embeddings(authenticated_client, test_db):
+def test_onboarding_categories_get_embeddings(authenticated_client, test_db):
     response = authenticated_client.post(
-        "/users/me/onboarding", json={"groupKeys": ["HOME", "HEALTH"]}
+        "/users/me/onboarding", json={"categoryKeys": ["HOME", "HEALTH"]}
     )
     assert response.status_code == 200
     test_db.expire_all()
-    groups = test_db.query(Group).all()
-    assert len(groups) == 2
-    assert all(g.embedding is not None and len(g.embedding) == 1536 for g in groups)
+    categories = test_db.query(Category).all()
+    assert len(categories) == 2
+    assert all(g.embedding is not None and len(g.embedding) == 1536 for g in categories)
 
 
-def test_onboarding_embeds_all_groups_in_one_call(
+def test_onboarding_embeds_all_categories_in_one_call(
     authenticated_client, test_db, monkeypatch
 ):
     calls: list[list[str]] = []
@@ -194,14 +196,14 @@ def test_onboarding_embeds_all_groups_in_one_call(
     monkeypatch.setitem(app.dependency_overrides, get_loaded_embedder, lambda: counting)
 
     response = authenticated_client.post(
-        "/users/me/onboarding", json={"groupKeys": ["HOME", "WORK", "HEALTH"]}
+        "/users/me/onboarding", json={"categoryKeys": ["HOME", "WORK", "HEALTH"]}
     )
 
     assert response.status_code == 200
     assert calls == [["Home", "Work", "Health"]]
     test_db.expire_all()
-    groups = {g.name: g.embedding for g in test_db.query(Group).all()}
-    assert groups == {
+    categories = {g.name: g.embedding for g in test_db.query(Category).all()}
+    assert categories == {
         name: vector_to_bytes(FakeEmbedder().embed([name])[0])
         for name in ("Home", "Work", "Health")
     }
@@ -214,12 +216,12 @@ def test_onboarding_succeeds_without_vectors_when_embedder_fails(
     monkeypatch.setitem(app.dependency_overrides, get_loaded_embedder, lambda: failing)
 
     response = authenticated_client.post(
-        "/users/me/onboarding", json={"groupKeys": ["HOME", "WORK"]}
+        "/users/me/onboarding", json={"categoryKeys": ["HOME", "WORK"]}
     )
 
     assert response.status_code == 200
     test_db.expire_all()
-    assert [g.embedding for g in test_db.query(Group).all()] == [None, None]
+    assert [g.embedding for g in test_db.query(Category).all()] == [None, None]
 
 
 def test_warm_up_embedder_loads_the_model_in_a_thread(monkeypatch):
@@ -283,14 +285,14 @@ def test_create_todo_succeeds_when_embedder_fails(authenticated_client, test_db)
     install_embedder(FailingEmbedder())
     try:
         response = authenticated_client.post("/todos", json={"title": "Buy milk"})
-        group = authenticated_client.post("/groups", json={"name": "Home"})
+        category = authenticated_client.post("/categories", json={"name": "Home"})
     finally:
         app.dependency_overrides[get_loaded_embedder] = lambda: FakeEmbedder()
         install_embedder(FakeEmbedder())
     assert response.status_code == 201
-    assert group.status_code == 201
+    assert category.status_code == 201
     assert _todo_embedding(test_db, response.json()["id"]) is None
-    assert _group_embedding(test_db, group.json()["id"]) is None
+    assert _category_embedding(test_db, category.json()["id"]) is None
 
 
 def test_create_todo_succeeds_when_embedder_unavailable(authenticated_client, test_db):
@@ -348,7 +350,7 @@ def test_write_never_loads_the_model_and_suggest_backfills(
     assert loads == []
 
     suggestion = authenticated_client.post(
-        "/todos/suggest-group", json={"title": "Buy bread"}
+        "/todos/suggest-category", json={"title": "Buy bread"}
     )
     assert suggestion.status_code == 200
     assert loads == [1]

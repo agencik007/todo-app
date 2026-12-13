@@ -49,8 +49,11 @@ class Todo(Base):
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    group_id = Column(
-        Integer, ForeignKey("groups.id", ondelete="SET NULL"), nullable=True, index=True
+    category_id = Column(
+        Integer,
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     client_id = Column(String(36), nullable=True)
     # Optional deadline; a time is only allowed together with a date. Both are
@@ -74,7 +77,7 @@ class Todo(Base):
 
     # Relationships
     owner = relationship("User", back_populates="todos")
-    group = relationship("Group", back_populates="todos")
+    category = relationship("Category", back_populates="todos")
 
     def __repr__(self) -> str:
         return f"<Todo(id={self.id}, title={self.title[:20]}...)>"

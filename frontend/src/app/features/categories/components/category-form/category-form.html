@@ -1,0 +1,49 @@
+<form
+  novalidate
+  class="flex flex-column gap-4"
+  (ngSubmit)="onSubmit()"
+>
+  <app-form-field
+    inputId="categoryName"
+    [label]="'CATEGORIES.FORM.NAME_LABEL' | translate"
+  >
+    <input
+      type="text"
+      pInputText
+      id="categoryName"
+      class="w-full"
+      [placeholder]="'CATEGORIES.FORM.NAME_PLACEHOLDER' | translate"
+      [formField]="categoryForm.name"
+      [class.ng-invalid]="categoryForm.name().invalid() && categoryForm.name().touched()"
+      [class.ng-dirty]="categoryForm.name().invalid() && categoryForm.name().touched()"
+    />
+    @if (categoryForm.name().invalid() && categoryForm.name().touched()) {
+      @if (categoryForm.name().errors()[0]?.kind === 'required') {
+        <small
+          role="alert"
+          class="p-error block mt-1"
+        >
+          {{ 'CATEGORIES.FORM.ERRORS.NAME_REQUIRED' | translate }}
+        </small>
+      } @else if (categoryForm.name().errors()[0]?.kind === 'maxLength') {
+        <small
+          role="alert"
+          class="p-error block mt-1"
+        >
+          {{ 'CATEGORIES.FORM.ERRORS.NAME_MAX_LENGTH' | translate }}
+        </small>
+      }
+    }
+  </app-form-field>
+
+  <app-form-field
+    inputId="colorPicker"
+    [label]="'CATEGORIES.FORM.COLOR_LABEL' | translate"
+  >
+    <app-category-color-picker
+      id="colorPicker"
+      [selectedColor]="categoryModel().color"
+      (colorChange)="onColorChange($event)"
+    />
+  </app-form-field>
+</form>

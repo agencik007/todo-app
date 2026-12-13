@@ -17,9 +17,9 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { GroupSuggestion } from '../model/groupSuggestion';
+import { CategorySuggestion } from '../model/categorySuggestion';
 // @ts-ignore
-import { GroupSuggestionRequest } from '../model/groupSuggestionRequest';
+import { CategorySuggestionRequest } from '../model/categorySuggestionRequest';
 // @ts-ignore
 import { HTTPValidationError } from '../model/hTTPValidationError';
 // @ts-ignore
@@ -181,15 +181,15 @@ export class TodosService extends BaseService {
      * @endpoint get /todos
      * @param skip 
      * @param limit 
-     * @param groupId 
+     * @param categoryId 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getTodosTodosGet(skip?: number, limit?: number, groupId?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Todo>>;
-    public getTodosTodosGet(skip?: number, limit?: number, groupId?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Todo>>>;
-    public getTodosTodosGet(skip?: number, limit?: number, groupId?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Todo>>>;
-    public getTodosTodosGet(skip?: number, limit?: number, groupId?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getTodosTodosGet(skip?: number, limit?: number, categoryId?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Todo>>;
+    public getTodosTodosGet(skip?: number, limit?: number, categoryId?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Todo>>>;
+    public getTodosTodosGet(skip?: number, limit?: number, categoryId?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Todo>>>;
+    public getTodosTodosGet(skip?: number, limit?: number, categoryId?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -213,8 +213,8 @@ export class TodosService extends BaseService {
 
         localVarQueryParameters = this.addToHttpParams(
             localVarQueryParameters,
-            'groupId',
-            <any>groupId,
+            'categoryId',
+            <any>categoryId,
             QueryParamStyle.Form,
             true,
         );
@@ -399,20 +399,20 @@ export class TodosService extends BaseService {
     }
 
     /**
-     * Suggest Group For Todo
-     * Suggest a group for a todo being written, using the local embedding model.  A sync route on purpose: inference runs in the threadpool, off the event loop.  Args:     request: FastAPI request object (for rate limiting).     suggestion_request: Title and description typed so far.     db: Database session.     current_user: Current authenticated user.     embedder: Text embedder, or None when AI suggestions are unavailable.  Returns:     GroupSuggestion: One of the user\&#39;s groups, a catalogue group to     create, or no suggestion.  Raises:     HTTPException: 503 if suggestions are disabled or the model fails.
-     * @endpoint post /todos/suggest-group
-     * @param groupSuggestionRequest 
+     * Suggest Category For Todo
+     * Suggest a category for a todo being written, using the local embedding model.  A sync route on purpose: inference runs in the threadpool, off the event loop.  Args:     request: FastAPI request object (for rate limiting).     suggestion_request: Title and description typed so far.     db: Database session.     current_user: Current authenticated user.     embedder: Text embedder, or None when AI suggestions are unavailable.  Returns:     CategorySuggestion: One of the user\&#39;s categories, a catalogue category to     create, or no suggestion.  Raises:     HTTPException: 503 if suggestions are disabled or the model fails.
+     * @endpoint post /todos/suggest-category
+     * @param categorySuggestionRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public suggestGroupForTodoTodosSuggestGroupPost(groupSuggestionRequest: GroupSuggestionRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<GroupSuggestion>;
-    public suggestGroupForTodoTodosSuggestGroupPost(groupSuggestionRequest: GroupSuggestionRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<GroupSuggestion>>;
-    public suggestGroupForTodoTodosSuggestGroupPost(groupSuggestionRequest: GroupSuggestionRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<GroupSuggestion>>;
-    public suggestGroupForTodoTodosSuggestGroupPost(groupSuggestionRequest: GroupSuggestionRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (groupSuggestionRequest === null || groupSuggestionRequest === undefined) {
-            throw new Error('Required parameter groupSuggestionRequest was null or undefined when calling suggestGroupForTodoTodosSuggestGroupPost.');
+    public suggestCategoryForTodoTodosSuggestCategoryPost(categorySuggestionRequest: CategorySuggestionRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CategorySuggestion>;
+    public suggestCategoryForTodoTodosSuggestCategoryPost(categorySuggestionRequest: CategorySuggestionRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CategorySuggestion>>;
+    public suggestCategoryForTodoTodosSuggestCategoryPost(categorySuggestionRequest: CategorySuggestionRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CategorySuggestion>>;
+    public suggestCategoryForTodoTodosSuggestCategoryPost(categorySuggestionRequest: CategorySuggestionRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (categorySuggestionRequest === null || categorySuggestionRequest === undefined) {
+            throw new Error('Required parameter categorySuggestionRequest was null or undefined when calling suggestCategoryForTodoTodosSuggestCategoryPost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -452,12 +452,12 @@ export class TodosService extends BaseService {
             }
         }
 
-        let localVarPath = `/todos/suggest-group`;
+        let localVarPath = `/todos/suggest-category`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<GroupSuggestion>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<CategorySuggestion>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: groupSuggestionRequest,
+                body: categorySuggestionRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

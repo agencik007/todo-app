@@ -466,7 +466,7 @@
             }
           },
           {
-            "name": "groupId",
+            "name": "categoryId",
             "in": "query",
             "required": false,
             "schema": {
@@ -478,7 +478,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Groupid"
+              "title": "Categoryid"
             }
           }
         ],
@@ -555,19 +555,19 @@
         }
       }
     },
-    "/todos/suggest-group": {
+    "/todos/suggest-category": {
       "post": {
         "tags": [
           "todos"
         ],
-        "summary": "Suggest Group For Todo",
-        "description": "Suggest a group for a todo being written, using the local embedding model.\n\nA sync route on purpose: inference runs in the threadpool, off the event\nloop.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    suggestion_request: Title and description typed so far.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    GroupSuggestion: One of the user's groups, a catalogue group to\n    create, or no suggestion.\n\nRaises:\n    HTTPException: 503 if suggestions are disabled or the model fails.",
-        "operationId": "suggest_group_for_todo_todos_suggest_group_post",
+        "summary": "Suggest Category For Todo",
+        "description": "Suggest a category for a todo being written, using the local embedding model.\n\nA sync route on purpose: inference runs in the threadpool, off the event\nloop.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    suggestion_request: Title and description typed so far.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    CategorySuggestion: One of the user's categories, a catalogue category to\n    create, or no suggestion.\n\nRaises:\n    HTTPException: 503 if suggestions are disabled or the model fails.",
+        "operationId": "suggest_category_for_todo_todos_suggest_category_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GroupSuggestionRequest"
+                "$ref": "#/components/schemas/CategorySuggestionRequest"
               }
             }
           },
@@ -579,7 +579,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupSuggestion"
+                  "$ref": "#/components/schemas/CategorySuggestion"
                 }
               }
             }
@@ -1025,7 +1025,7 @@
           "users"
         ],
         "summary": "Complete Onboarding",
-        "description": "Finish the first-login onboarding by creating the chosen starter groups.\n\nAn empty list skips the onboarding. Group names use the user's language.\nA sync route on purpose: embedding the names runs in the threadpool, off\nthe event loop.\n\nArgs:\n    onboarding: Keys of the catalogue groups to create.\n    current_user: Current authenticated user.\n    db: Database session.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    UserResponse: The user, with onboardingCompleted set.\n\nRaises:\n    HTTPException: 409 if the onboarding was already completed.",
+        "description": "Finish the first-login onboarding by creating the chosen starter categories.\n\nAn empty list skips the onboarding. Category names use the user's language.\nA sync route on purpose: embedding the names runs in the threadpool, off\nthe event loop.\n\nArgs:\n    onboarding: Keys of the catalogue categories to create.\n    current_user: Current authenticated user.\n    db: Database session.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    UserResponse: The user, with onboardingCompleted set.\n\nRaises:\n    HTTPException: 409 if the onboarding was already completed.",
         "operationId": "complete_onboarding_users_me_onboarding_post",
         "requestBody": {
           "content": {
@@ -1221,7 +1221,7 @@
           "users"
         ],
         "summary": "Delete Account",
-        "description": "Permanently delete the current user's account.\n\nRequires the current password. Removes the user's todos, groups and\nrefresh tokens (via cascade), their uploaded files, and clears the\nrefresh cookie.\n\nArgs:\n    confirm: The user's current password.\n    response: FastAPI response object (used to clear the refresh cookie).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If the password is wrong.",
+        "description": "Permanently delete the current user's account.\n\nRequires the current password. Removes the user's todos, categories and\nrefresh tokens (via cascade), their uploaded files, and clears the\nrefresh cookie.\n\nArgs:\n    confirm: The user's current password.\n    response: FastAPI response object (used to clear the refresh cookie).\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If the password is wrong.",
         "operationId": "delete_account_users_me_delete",
         "requestBody": {
           "content": {
@@ -1260,14 +1260,14 @@
         ]
       }
     },
-    "/groups": {
+    "/categories": {
       "get": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Get Groups",
-        "description": "Get all groups for the current user.\n\nArgs:\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Group]: List of groups owned by the user.",
-        "operationId": "get_groups_groups_get",
+        "summary": "Get Categories",
+        "description": "Get all categories for the current user.\n\nArgs:\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Category]: List of categories owned by the user.",
+        "operationId": "get_categories_categories_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1275,10 +1275,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Group"
+                    "$ref": "#/components/schemas/Category"
                   },
                   "type": "array",
-                  "title": "Response Get Groups Groups Get"
+                  "title": "Response Get Categories Categories Get"
                 }
               }
             }
@@ -1292,16 +1292,16 @@
       },
       "post": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Create Group",
-        "description": "Create a new group.\n\nArgs:\n    group: Group data to create.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    Group: The created group.\n\nRaises:\n    HTTPException: If user has reached the maximum number of groups.",
-        "operationId": "create_group_groups_post",
+        "summary": "Create Category",
+        "description": "Create a new category.\n\nArgs:\n    category: Category data to create.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    Category: The created category.\n\nRaises:\n    HTTPException: If user has reached the maximum number of categories.",
+        "operationId": "create_category_categories_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GroupCreate"
+                "$ref": "#/components/schemas/CategoryCreate"
               }
             }
           },
@@ -1313,7 +1313,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Group"
+                  "$ref": "#/components/schemas/Category"
                 }
               }
             }
@@ -1336,14 +1336,14 @@
         ]
       }
     },
-    "/groups/catalog": {
+    "/categories/catalog": {
       "get": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Get Group Catalog",
-        "description": "Get the starter group catalogue, with names in the user's language.\n\nArgs:\n    current_user: Current authenticated user.\n\nReturns:\n    List[GroupCatalogItem]: Catalogue entries in display order.",
-        "operationId": "get_group_catalog_groups_catalog_get",
+        "summary": "Get Category Catalog",
+        "description": "Get the starter category catalogue, with names in the user's language.\n\nArgs:\n    current_user: Current authenticated user.\n\nReturns:\n    List[CategoryCatalogItem]: Catalogue entries in display order.",
+        "operationId": "get_category_catalog_categories_catalog_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1351,10 +1351,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/GroupCatalogItem"
+                    "$ref": "#/components/schemas/CategoryCatalogItem"
                   },
                   "type": "array",
-                  "title": "Response Get Group Catalog Groups Catalog Get"
+                  "title": "Response Get Category Catalog Categories Catalog Get"
                 }
               }
             }
@@ -1367,14 +1367,14 @@
         ]
       }
     },
-    "/groups/{groupId}": {
+    "/categories/{categoryId}": {
       "get": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Read Group",
-        "description": "Get a specific group by ID.\n\nArgs:\n    groupId: ID of the group to retrieve.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    Group: The requested group.\n\nRaises:\n    HTTPException: If group not found or user doesn't have access.",
-        "operationId": "read_group_groups__groupId__get",
+        "summary": "Read Category",
+        "description": "Get a specific category by ID.\n\nArgs:\n    categoryId: ID of the category to retrieve.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    Category: The requested category.\n\nRaises:\n    HTTPException: If category not found or user doesn't have access.",
+        "operationId": "read_category_categories__categoryId__get",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1382,12 +1382,12 @@
         ],
         "parameters": [
           {
-            "name": "groupId",
+            "name": "categoryId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Groupid"
+              "title": "Categoryid"
             }
           }
         ],
@@ -1397,7 +1397,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Group"
+                  "$ref": "#/components/schemas/Category"
                 }
               }
             }
@@ -1416,11 +1416,11 @@
       },
       "put": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Update Group",
-        "description": "Update an existing group.\n\nArgs:\n    groupId: ID of the group to update.\n    group_update: Updated group data.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    Group: The updated group.\n\nRaises:\n    HTTPException: If group not found or user is not the owner.",
-        "operationId": "update_group_groups__groupId__put",
+        "summary": "Update Category",
+        "description": "Update an existing category.\n\nArgs:\n    categoryId: ID of the category to update.\n    category_update: Updated category data.\n    db: Database session.\n    current_user: Current authenticated user.\n    embedder: Text embedder, or None when AI suggestions are unavailable.\n\nReturns:\n    Category: The updated category.\n\nRaises:\n    HTTPException: If category not found or user is not the owner.",
+        "operationId": "update_category_categories__categoryId__put",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1428,12 +1428,12 @@
         ],
         "parameters": [
           {
-            "name": "groupId",
+            "name": "categoryId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Groupid"
+              "title": "Categoryid"
             }
           }
         ],
@@ -1442,7 +1442,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GroupUpdate"
+                "$ref": "#/components/schemas/CategoryUpdate"
               }
             }
           }
@@ -1453,7 +1453,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Group"
+                  "$ref": "#/components/schemas/Category"
                 }
               }
             }
@@ -1472,11 +1472,11 @@
       },
       "delete": {
         "tags": [
-          "groups"
+          "categories"
         ],
-        "summary": "Delete Group",
-        "description": "Delete a group.\n\nNote: Todos associated with this group will have their group_id set to NULL.\n\nArgs:\n    groupId: ID of the group to delete.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If group not found or user is not the owner.",
-        "operationId": "delete_group_groups__groupId__delete",
+        "summary": "Delete Category",
+        "description": "Delete a category.\n\nNote: Todos associated with this category will have their category_id set to NULL.\n\nArgs:\n    categoryId: ID of the category to delete.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: If category not found or user is not the owner.",
+        "operationId": "delete_category_categories__categoryId__delete",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1484,12 +1484,12 @@
         ],
         "parameters": [
           {
-            "name": "groupId",
+            "name": "categoryId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Groupid"
+              "title": "Categoryid"
             }
           }
         ],
@@ -1501,7 +1501,7 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Delete Group Groups  Groupid  Delete"
+                  "title": "Response Delete Category Categories  Categoryid  Delete"
                 }
               }
             }
@@ -1710,6 +1710,229 @@
         ],
         "title": "Body_upload_avatar_users_me_avatar_post"
       },
+      "Category": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Category name"
+          },
+          "color": {
+            "$ref": "#/components/schemas/CategoryColor",
+            "default": "blue"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "userId": {
+            "type": "integer",
+            "title": "Userid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "userId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "Category",
+        "description": "Schema for category API responses."
+      },
+      "CategoryCatalogItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          },
+          "color": {
+            "$ref": "#/components/schemas/CategoryColor"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "preselected": {
+            "type": "boolean",
+            "title": "Preselected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "icon",
+          "color",
+          "name",
+          "preselected"
+        ],
+        "title": "CategoryCatalogItem",
+        "description": "Schema for a starter category catalogue entry, localised for the user."
+      },
+      "CategoryColor": {
+        "type": "string",
+        "enum": [
+          "blue",
+          "green",
+          "red",
+          "yellow",
+          "purple",
+          "pink",
+          "orange",
+          "teal",
+          "indigo",
+          "gray"
+        ],
+        "title": "CategoryColor",
+        "description": "Predefiniowane kolory dla kategorii - sp\u00f3jne z palet\u0105 UI."
+      },
+      "CategoryCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Category name"
+          },
+          "color": {
+            "$ref": "#/components/schemas/CategoryColor",
+            "default": "blue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CategoryCreate",
+        "description": "Schema for creating a new category."
+      },
+      "CategorySuggestion": {
+        "properties": {
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoryid"
+          },
+          "newCategory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedNewCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confidence"
+        ],
+        "title": "CategorySuggestion",
+        "description": "Suggested category for a new todo.\n\nEither category_id (one of the user's categories) or new_category (a catalogue category\nto create) is set, or neither (\"no suggestion\", confidence \"low\"). reason is\nthe title of the most similar past todo, or None when the category name matched."
+      },
+      "CategorySuggestionRequest": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "CategorySuggestionRequest",
+        "description": "Text of a todo being written, to suggest a category for."
+      },
+      "CategoryUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoryColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "CategoryUpdate",
+        "description": "Schema for updating a category."
+      },
       "ConnectResponse": {
         "properties": {
           "authorizationUrl": {
@@ -1789,229 +2012,6 @@
         "title": "EmailRemindersUpdate",
         "description": "Schema for switching email reminders on or off."
       },
-      "Group": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 50,
-            "minLength": 1,
-            "title": "Name",
-            "description": "Group name"
-          },
-          "color": {
-            "$ref": "#/components/schemas/GroupColor",
-            "default": "blue"
-          },
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
-          "userId": {
-            "type": "integer",
-            "title": "Userid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Createdat"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updatedat"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "id",
-          "userId",
-          "createdAt",
-          "updatedAt"
-        ],
-        "title": "Group",
-        "description": "Schema for group API responses."
-      },
-      "GroupCatalogItem": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          },
-          "icon": {
-            "type": "string",
-            "title": "Icon"
-          },
-          "color": {
-            "$ref": "#/components/schemas/GroupColor"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "preselected": {
-            "type": "boolean",
-            "title": "Preselected"
-          }
-        },
-        "type": "object",
-        "required": [
-          "key",
-          "icon",
-          "color",
-          "name",
-          "preselected"
-        ],
-        "title": "GroupCatalogItem",
-        "description": "Schema for a starter group catalogue entry, localised for the user."
-      },
-      "GroupColor": {
-        "type": "string",
-        "enum": [
-          "blue",
-          "green",
-          "red",
-          "yellow",
-          "purple",
-          "pink",
-          "orange",
-          "teal",
-          "indigo",
-          "gray"
-        ],
-        "title": "GroupColor",
-        "description": "Predefiniowane kolory dla grup - sp\u00f3jne z palet\u0105 UI."
-      },
-      "GroupCreate": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 50,
-            "minLength": 1,
-            "title": "Name",
-            "description": "Group name"
-          },
-          "color": {
-            "$ref": "#/components/schemas/GroupColor",
-            "default": "blue"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "GroupCreate",
-        "description": "Schema for creating a new group."
-      },
-      "GroupSuggestion": {
-        "properties": {
-          "groupId": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Groupid"
-          },
-          "newGroup": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SuggestedNewGroup"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "confidence": {
-            "type": "string",
-            "enum": [
-              "high",
-              "medium",
-              "low"
-            ],
-            "title": "Confidence"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "type": "object",
-        "required": [
-          "confidence"
-        ],
-        "title": "GroupSuggestion",
-        "description": "Suggested group for a new todo.\n\nEither group_id (one of the user's groups) or new_group (a catalogue group\nto create) is set, or neither (\"no suggestion\", confidence \"low\"). reason is\nthe title of the most similar past todo, or None when the group name matched."
-      },
-      "GroupSuggestionRequest": {
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Title"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "title"
-        ],
-        "title": "GroupSuggestionRequest",
-        "description": "Text of a todo being written, to suggest a group for."
-      },
-      "GroupUpdate": {
-        "properties": {
-          "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "color": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/GroupColor"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "title": "GroupUpdate",
-        "description": "Schema for updating a group."
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2036,18 +2036,18 @@
       },
       "OnboardingRequest": {
         "properties": {
-          "groupKeys": {
+          "categoryKeys": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "maxItems": 15,
-            "title": "Groupkeys"
+            "title": "Categorykeys"
           }
         },
         "type": "object",
         "title": "OnboardingRequest",
-        "description": "Schema for finishing the first-login onboarding with starter groups."
+        "description": "Schema for finishing the first-login onboarding with starter categories."
       },
       "PasswordReset": {
         "properties": {
@@ -2236,7 +2236,7 @@
         "title": "PushSubscriptionDelete",
         "description": "Identifies the subscription to remove."
       },
-      "SuggestedNewGroup": {
+      "SuggestedNewCategory": {
         "properties": {
           "key": {
             "type": "string",
@@ -2247,7 +2247,7 @@
             "title": "Name"
           },
           "color": {
-            "$ref": "#/components/schemas/GroupColor"
+            "$ref": "#/components/schemas/CategoryColor"
           }
         },
         "type": "object",
@@ -2256,8 +2256,8 @@
           "name",
           "color"
         ],
-        "title": "SuggestedNewGroup",
-        "description": "A catalogue group the user doesn't have yet, named in their language."
+        "title": "SuggestedNewCategory",
+        "description": "A catalogue category the user doesn't have yet, named in their language."
       },
       "TimezoneUpdate": {
         "properties": {
@@ -2303,7 +2303,7 @@
             "title": "Index",
             "default": 0
           },
-          "groupId": {
+          "categoryId": {
             "anyOf": [
               {
                 "type": "integer"
@@ -2312,7 +2312,7 @@
                 "type": "null"
               }
             ],
-            "title": "Groupid"
+            "title": "Categoryid"
           },
           "dueDate": {
             "anyOf": [
@@ -2414,10 +2414,10 @@
             "format": "date-time",
             "title": "Updatedat"
           },
-          "group": {
+          "category": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Group"
+                "$ref": "#/components/schemas/Category"
               },
               {
                 "type": "null"
@@ -2465,7 +2465,7 @@
             "title": "Index",
             "default": 0
           },
-          "groupId": {
+          "categoryId": {
             "anyOf": [
               {
                 "type": "integer"
@@ -2474,7 +2474,7 @@
                 "type": "null"
               }
             ],
-            "title": "Groupid"
+            "title": "Categoryid"
           },
           "dueDate": {
             "anyOf": [
@@ -2604,7 +2604,7 @@
             ],
             "title": "Index"
           },
-          "groupId": {
+          "categoryId": {
             "anyOf": [
               {
                 "type": "integer"
@@ -2613,7 +2613,7 @@
                 "type": "null"
               }
             ],
-            "title": "Groupid"
+            "title": "Categoryid"
           },
           "dueDate": {
             "anyOf": [
