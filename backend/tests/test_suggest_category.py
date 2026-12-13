@@ -26,12 +26,6 @@ def fake_thresholds(monkeypatch):
     monkeypatch.setattr(suggestion_service, "KNN_MARGIN", 0.0)
 
 
-def _body(response) -> dict:
-    """The response without the LEGACY-GROUPS copies of its keys."""
-    legacy = ("groupId", "newGroup")
-    return {k: v for k, v in response.json().items() if k not in legacy}
-
-
 def _category(db, user, name: str) -> Category:
     category = Category(name=name, color="blue", user_id=user.id)
     db.add(category)
@@ -58,7 +52,7 @@ def test_suggest_high_by_category_name(authenticated_client, test_db, test_user)
     response = authenticated_client.post(URL, json={"title": "zakupy"})
 
     assert response.status_code == 200
-    assert _body(response) == {
+    assert response.json() == {
         "categoryId": category.id,
         "newCategory": None,
         "confidence": "high",
@@ -105,7 +99,7 @@ def test_knn_margin_lowers_past_todo_scores(
     response = authenticated_client.post(URL, json={"title": "kupić mleko chleb"})
 
     # knn_sim 1.0 - 0.25 = 0.75: below T_HIGH (0.8), above T_MED (0.5).
-    assert _body(response) == {
+    assert response.json() == {
         "categoryId": category.id,
         "newCategory": None,
         "confidence": "medium",
@@ -169,7 +163,7 @@ def test_catalog_skips_category_user_has_in_other_language(
         URL, json={"title": "dentysta lekarz leki trening rower"}
     )
 
-    assert _body(response) == {
+    assert response.json() == {
         "categoryId": None,
         "newCategory": {"key": "SPORT", "name": "Sport", "color": "green"},
         "confidence": "medium",
@@ -183,7 +177,7 @@ def test_suggest_no_match_returns_low_nulls(authenticated_client, test_db, test_
     response = authenticated_client.post(URL, json={"title": "xyzzy"})
 
     assert response.status_code == 200
-    assert _body(response) == {
+    assert response.json() == {
         "categoryId": None,
         "newCategory": None,
         "confidence": "low",

@@ -22,8 +22,7 @@ from models.schemas import (
 from models.user import User
 from services.embedder import Embedder, embed_many, embed_one, get_loaded_embedder
 
-# The prefix is given in main.py, which also mounts this router as /groups.
-router = APIRouter(tags=["categories"])
+router = APIRouter(prefix="/categories", tags=["categories"])
 
 # Maximum number of categories per user
 MAX_CATEGORIES_PER_USER = 50
