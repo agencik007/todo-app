@@ -158,10 +158,11 @@ export class GuidedTourService {
       allowKeyboardControl: true,
       // A stray click on the dimmed page must not end the tour for good.
       overlayClickBehavior: 'none',
-      stagePadding: 6,
-      stageRadius: 10,
-      // Room for the arrow: its tip ends about at the highlight's edge.
-      popoverOffset: 18,
+      // No frame around the element (see _guided-tour.scss), so the popover
+      // sits right at its edge and the arrow's tip ends there.
+      stagePadding: 0,
+      stageRadius: 0,
+      popoverOffset: 14,
       onPopoverRender: (popover, { driver }) =>
         this.#addSkipButton(popover, driver),
       onPopoverPositioned: (popover, { state }) =>

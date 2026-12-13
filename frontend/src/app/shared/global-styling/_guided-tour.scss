@@ -3,10 +3,11 @@
 // by GuidedTourService) or to the overlay, and uses theme tokens only, so the
 // tour follows light/dark and the user's colour palette.
 
-// The dimmed page. The library paints the SVG path itself; the colour comes
-// from here so it follows the theme (the service passes overlayOpacity: 1).
+// The page is not dimmed and the element gets no frame: the arrow already
+// shows where a step points. The overlay stays only to catch clicks (an
+// unpainted path would let them through, a transparent one does not).
 .driver-overlay path {
-  fill: color-mix(in srgb, var(--p-surface-950) 62%, transparent) !important;
+  fill: transparent !important;
 }
 
 .driver-popover.app-tour {
