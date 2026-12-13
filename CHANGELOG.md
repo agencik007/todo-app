@@ -4,6 +4,12 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.8.1 — 13 grudnia 2026
+
+**Czysty formularz zadania**
+
+- Poprawiono komunikat „tytuł jest wymagany”, który pojawiał się przed wpisaniem czegokolwiek.
+
 ## 1.8.0 — 13 grudnia 2026
 
 **Kategorie po Twojemu**
