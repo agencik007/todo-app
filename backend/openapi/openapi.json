@@ -1266,7 +1266,7 @@
           "categories"
         ],
         "summary": "Get Categories",
-        "description": "Get all categories for the current user.\n\nArgs:\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Category]: List of categories owned by the user.",
+        "description": "Get all categories for the current user.\n\nArgs:\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Category]: The user's categories, in their order.",
         "operationId": "get_categories_categories_get",
         "responses": {
           "200": {
@@ -1519,6 +1519,68 @@
         }
       }
     },
+    "/categories/{categoryId}/reorder": {
+      "patch": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Reorder Category",
+        "description": "Move a category to another position and renumber the user's list.\n\nArgs:\n    categoryId: ID of the category to move.\n    reorder_data: The new position; past the end means last.\n    db: Database session.\n    current_user: Current authenticated user.\n\nReturns:\n    List[Category]: All the user's categories in their new order.\n\nRaises:\n    HTTPException: If category not found or user is not the owner.",
+        "operationId": "reorder_category_categories__categoryId__reorder_patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Categoryid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryReorder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "title": "Response Reorder Category Categories  Categoryid  Reorder Patch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/push/config": {
       "get": {
         "tags": [
@@ -1727,6 +1789,10 @@
             "type": "integer",
             "title": "Id"
           },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
           "userId": {
             "type": "integer",
             "title": "Userid"
@@ -1746,6 +1812,7 @@
         "required": [
           "name",
           "id",
+          "index",
           "userId",
           "createdAt",
           "updatedAt"
@@ -1823,6 +1890,22 @@
         ],
         "title": "CategoryCreate",
         "description": "Schema for creating a new category."
+      },
+      "CategoryReorder": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index",
+            "description": "New position, counted from 0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index"
+        ],
+        "title": "CategoryReorder",
+        "description": "Schema for moving a category in the user's list."
       },
       "CategorySuggestion": {
         "properties": {

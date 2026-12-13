@@ -42,6 +42,8 @@ class Category(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     color = Column(Enum(CategoryColor), nullable=False, default=CategoryColor.BLUE)
+    # Position in the user's list; deletes leave gaps until the next reorder.
+    index = Column(Integer, nullable=False, default=0, server_default="0")
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )

@@ -2,6 +2,7 @@
 Tests for Category API endpoints.
 """
 
+import pytest
 from fastapi.testclient import TestClient
 
 from models.category import Category
@@ -258,3 +259,85 @@ class TestCategoryAPI:
         # Verify todo still exists but category_id is None
         test_db.refresh(todo)
         assert todo.category_id is None
+
+    # =============================================================================
+    # Order: GET /categories and PATCH /categories/{id}/reorder
+    # =============================================================================
+
+    @staticmethod
+    def _create(client: TestClient, *names: str) -> list[int]:
+        return [
+            client.post("/categories", json={"name": name}).json()["id"]
+            for name in names
+        ]
+
+    @staticmethod
+    def _order(response) -> list[tuple[str, int]]:
+        assert response.status_code == 200
+        return [(category["name"], category["index"]) for category in response.json()]
+
+    def test_new_categories_go_to_the_bottom(self, authenticated_client: TestClient):
+        self._create(authenticated_client, "A", "B", "C")
+
+        order = self._order(authenticated_client.get("/categories"))
+
+        assert order == [("A", 0), ("B", 1), ("C", 2)]
+
+    @pytest.mark.parametrize(
+        ("moved", "position", "expected"),
+        [
+            (0, 2, ["B", "C", "A"]),
+            (2, 0, ["C", "A", "B"]),
+            (1, 1, ["A", "B", "C"]),
+            (0, 99, ["B", "C", "A"]),
+        ],
+    )
+    def test_reorder_moves_category_and_renumbers(
+        self, authenticated_client: TestClient, moved, position, expected
+    ):
+        ids = self._create(authenticated_client, "A", "B", "C")
+
+        response = authenticated_client.patch(
+            f"/categories/{ids[moved]}/reorder", json={"index": position}
+        )
+
+        wanted = [(name, index) for index, name in enumerate(expected)]
+        assert self._order(response) == wanted
+        assert self._order(authenticated_client.get("/categories")) == wanted
+
+    def test_reorder_index_is_a_position_even_after_a_delete(
+        self, authenticated_client: TestClient
+    ):
+        ids = self._create(authenticated_client, "A", "B", "C")
+        authenticated_client.delete(f"/categories/{ids[1]}")
+
+        response = authenticated_client.patch(
+            f"/categories/{ids[2]}/reorder", json={"index": 0}
+        )
+
+        assert self._order(response) == [("C", 0), ("A", 1)]
+
+    @pytest.mark.parametrize("body", [{}, {"index": -1}, {"index": "x"}])
+    def test_reorder_rejects_bad_index(
+        self, authenticated_client: TestClient, sample_category, body
+    ):
+        response = authenticated_client.patch(
+            f"/categories/{sample_category.id}/reorder", json=body
+        )
+
+        assert response.status_code == 422
+
+    def test_reorder_other_users_category_is_not_found(
+        self, second_authenticated_client: TestClient, sample_category
+    ):
+        response = second_authenticated_client.patch(
+            f"/categories/{sample_category.id}/reorder", json={"index": 0}
+        )
+
+        assert response.status_code == 404
+        assert response.json()["detail"]["messageCode"] == "CATEGORY_NOT_FOUND"
+
+    def test_reorder_requires_auth(self, client: TestClient):
+        response = client.patch("/categories/1/reorder", json={"index": 0})
+
+        assert response.status_code == 401
