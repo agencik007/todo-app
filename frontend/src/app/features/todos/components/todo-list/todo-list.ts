@@ -265,6 +265,8 @@ export class TodoListComponent implements OnInit {
   readonly error = this.#store.error;
   readonly editingTodo = this.#store.editingTodo;
   readonly formVisible = this.#store.formVisible;
+  /** Set by the "+" on a category: the new task starts in it. */
+  readonly formPreset = signal<{ categoryId: number } | null>(null);
   readonly saving = this.#store.saving;
   readonly hasOverdue = computed(() =>
     this.rows().some((row) => row.due?.state === 'overdue'),
@@ -531,8 +533,17 @@ export class TodoListComponent implements OnInit {
     this.focusedIndex.set(index);
   }
 
-  showCreateForm(): void {
+  showCreateForm(categoryId: number | null = null): void {
     if (!this.hasSession()) return;
+    this.formPreset.set(categoryId === null ? null : { categoryId });
+    // The active filter must not hide the task being added.
+    if (
+      categoryId !== null &&
+      this.hasCategorySelection() &&
+      !this.#categoryStore.isCategorySelected(categoryId)
+    ) {
+      this.#categoryStore.toggleCategorySelection(categoryId);
+    }
     this.#rememberFocus();
     this.#store.showCreateForm();
   }
@@ -667,6 +678,7 @@ export class TodoListComponent implements OnInit {
   }
 
   onDialogHide(): void {
+    this.formPreset.set(null);
     this.todoForm()?.reset();
     this.#restoreFocus();
   }

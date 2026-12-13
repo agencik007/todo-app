@@ -495,6 +495,8 @@
       "CLEAR_SELECTION": "Clear selection",
       "COLLAPSE": "Collapse",
       "EXPAND": "Expand",
+      "DRAG_HANDLE": "Drag to move {{name}} or use the up and down arrows",
+      "ADD_TASK": "New task in {{name}}",
       "EMPTY_HINT": "No categories yet",
       "ALL_TASKS": "All tasks"
     },

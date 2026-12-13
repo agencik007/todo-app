@@ -1,10 +1,13 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CategoriesService,
   Category,
   CategoryCreate,
   CategoryUpdate,
 } from '@api';
+import { catchError, concatMap, of, Subject } from 'rxjs';
 import { OfflineDataService } from '../../../core/services/offline-data.service';
 import { AuthStore } from '../../../core/store/auth.store';
 import { extractApiMessageCode } from '../../../core/utils/api-error.util';
@@ -70,6 +73,33 @@ export class CategoryStore {
     return ids.length > 0 ? ids[0] : null;
   });
 
+  readonly #moves$ = new Subject<{ id: number; index: number }>();
+  #movesWaiting = 0;
+
+  constructor() {
+    // One at a time, so the server applies the moves in the order they were made.
+    this.#moves$
+      .pipe(
+        concatMap(({ id, index }) =>
+          this.#categoriesService
+            .reorderCategoryCategoriesCategoryIdReorderPatch(id, { index })
+            .pipe(catchError(() => of(null))),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((categories) => {
+        this.#movesWaiting -= 1;
+        // A later move is on its way; its answer is the one to show.
+        if (this.#movesWaiting > 0) return;
+        if (categories) {
+          this.#setSyncedCategories(categories);
+        } else {
+          // Refused or unreachable: go back to what the server has.
+          this.loadCategories();
+        }
+      });
+  }
+
   // ==================== Actions ====================
 
   #setSyncedCategories(categories: Category[]): void {
@@ -125,6 +155,21 @@ export class CategoryStore {
           },
         });
     });
+  }
+
+  /** Online only: moves the category at once, then tells the server. */
+  reorderCategory(id: number, newIndex: number): void {
+    if (!this.#authStore.canWrite()) return;
+
+    const categories = [...this.#categories()];
+    const from = categories.findIndex((c) => c.id === id);
+    const to = Math.max(0, Math.min(newIndex, categories.length - 1));
+    if (from === -1 || from === to) return;
+
+    moveItemInArray(categories, from, to);
+    this.#categories.set(categories);
+    this.#movesWaiting += 1;
+    this.#moves$.next({ id, index: to });
   }
 
   updateCategory(id: number, update: CategoryUpdate): void {

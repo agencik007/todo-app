@@ -116,6 +116,8 @@ export class TodoFormComponent {
   static readonly DESCRIPTION_MAX = 1000;
 
   todo = input<Todo | null>(null);
+  /** The category a new task starts in: a new object on every opening. */
+  preset = input<{ categoryId: number } | null>(null);
 
   save = output<TodoCreate>();
 
@@ -125,12 +127,19 @@ export class TodoFormComponent {
   /** What the mascot on the dialog does: thinks on the description, then points at submit. */
   readonly mascotPose = signal<'idle' | 'thinking' | 'urging'>('idle');
 
-  readonly todoModel = linkedSignal<Todo | null, TodoFormModel>({
-    source: this.todo,
-    computation: (todo) => ({
+  readonly #opened = computed(() => ({
+    todo: this.todo(),
+    preset: this.preset(),
+  }));
+
+  readonly todoModel = linkedSignal({
+    source: this.#opened,
+    computation: ({ todo, preset }): TodoFormModel => ({
       title: todo?.title ?? '',
       description: todo?.description ?? '',
-      categoryId: todo?.categoryId ?? null,
+      categoryId: todo
+        ? (todo.categoryId ?? null)
+        : (preset?.categoryId ?? null),
       dueDate: todo?.dueDate ?? null,
       dueTime: todo?.dueTime?.slice(0, 5) ?? null,
       reminderOffsetMinutes: todo?.reminderOffsetMinutes ?? null,
@@ -165,9 +174,11 @@ export class TodoFormComponent {
     );
   });
 
-  readonly suggestion = linkedSignal<Todo | null, SuggestionMeta>({
-    source: this.todo,
-    computation: () => INITIAL_META,
+  /** A preset category is the user's choice, so no suggestion replaces it. */
+  readonly suggestion = linkedSignal({
+    source: this.#opened,
+    computation: ({ todo, preset }): SuggestionMeta =>
+      !todo && preset ? { ...INITIAL_META, source: 'user' } : INITIAL_META,
   });
 
   readonly creatingCategory = signal(false);
