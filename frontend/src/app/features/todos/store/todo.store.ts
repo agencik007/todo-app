@@ -23,7 +23,7 @@ import {
 import { AuthStore } from '../../../core/store/auth.store';
 import { extractApiMessageCode } from '../../../core/utils/api-error.util';
 import { isServerUnreachable } from '../../../core/utils/network-error.util';
-import { GroupStore } from '../../groups/store/group.store';
+import { CategoryStore } from '../../categories/store/category.store';
 import { TodoService } from '../services/todo.service';
 import { dueStatus } from '../utils/due-date.util';
 import {
@@ -38,7 +38,7 @@ import {
 type SendOutcome =
   | 'sent' // applied; next change
   | 'dropped' // rejected for good (e.g. the todo was deleted elsewhere)
-  | 'again' // rewritten (group gone); send it again
+  | 'again' // rewritten (category gone); send it again
   | 'retry' // server busy or failing; try again later
   | 'stop'; // offline or signed out; resumes when that changes
 
@@ -65,7 +65,7 @@ type SendOutcome =
 })
 export class TodoStore {
   readonly #todoService = inject(TodoService);
-  readonly #groupStore = inject(GroupStore);
+  readonly #categoryStore = inject(CategoryStore);
   readonly #authStore = inject(AuthStore);
   readonly #offlineData = inject(OfflineDataService);
   readonly #networkStatus = inject(NetworkStatusService);
@@ -114,16 +114,18 @@ export class TodoStore {
   readonly saving = this._saving.asReadonly();
   readonly feedback = this.#feedback.asReadonly();
 
-  // Reactive filtering based on GroupStore selection
+  // Reactive filtering based on CategoryStore selection
   readonly filteredTodos = computed(() => {
-    const selectedIds = this.#groupStore.selectedGroupIds();
+    const selectedIds = this.#categoryStore.selectedCategoryIds();
     const allTodos = this._todos();
 
     if (selectedIds.length === 0) {
       return allTodos;
     }
 
-    return allTodos.filter((t) => t.groupId && selectedIds.includes(t.groupId));
+    return allTodos.filter(
+      (t) => t.categoryId && selectedIds.includes(t.categoryId),
+    );
   });
 
   // Computed signals for derived state
@@ -168,7 +170,7 @@ export class TodoStore {
     });
 
     // Open tasks on the installed app's icon (if the user turned it on);
-    // all of them, whatever groups are selected. Cleared on logout.
+    // all of them, whatever categories are selected. Cleared on logout.
     effect(() => {
       const open = this.#authStore.hasSession()
         ? this._todos().filter((todo) => !todo.completed).length
@@ -484,7 +486,7 @@ export class TodoStore {
                 description: todo.description,
                 completed: todo.completed,
                 completedAt: todo.completedAt,
-                groupId: todo.groupId,
+                categoryId: todo.categoryId,
                 clientId: todo.clientId,
                 dueDate: todo.dueDate,
                 dueTime: todo.dueTime,
@@ -553,19 +555,19 @@ export class TodoStore {
       this.#removeServerTodo(change.todoId);
       return 'sent'; // already gone
     }
-    if (code === 'GROUP_NOT_FOUND') {
-      // The group was deleted elsewhere: keep the todo, without the group.
-      if (change.kind === 'create' && change.todo.groupId != null) {
+    if (code === 'CATEGORY_NOT_FOUND') {
+      // The category was deleted elsewhere: keep the todo, without the category.
+      if (change.kind === 'create' && change.todo.categoryId != null) {
         this.#rewrite(change, {
           ...change,
-          todo: { ...change.todo, groupId: null },
+          todo: { ...change.todo, categoryId: null },
         });
         return 'again';
       }
-      if (change.kind === 'update' && change.changes.groupId != null) {
+      if (change.kind === 'update' && change.changes.categoryId != null) {
         this.#rewrite(change, {
           ...change,
-          changes: { ...change.changes, groupId: null },
+          changes: { ...change.changes, categoryId: null },
         });
         return 'again';
       }

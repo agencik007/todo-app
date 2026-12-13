@@ -1,7 +1,7 @@
 export * from './auth.service';
 import { AuthService } from './auth.service';
-export * from './groups.service';
-import { GroupsService } from './groups.service';
+export * from './categories.service';
+import { CategoriesService } from './categories.service';
 export * from './health.service';
 import { HealthService } from './health.service';
 export * from './push.service';
@@ -10,4 +10,4 @@ export * from './todos.service';
 import { TodosService } from './todos.service';
 export * from './users.service';
 import { UsersService } from './users.service';
-export const APIS = [AuthService, GroupsService, HealthService, PushService, TodosService, UsersService];
+export const APIS = [AuthService, CategoriesService, HealthService, PushService, TodosService, UsersService];

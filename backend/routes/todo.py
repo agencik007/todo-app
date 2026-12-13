@@ -5,7 +5,7 @@ Todo routes - CRUD operations for todo items.
 from datetime import UTC, date, datetime, time
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from slowapi.util import get_remote_address
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -15,10 +15,10 @@ from config.api_messages import ApiMessages, api_error, api_success
 from config.auth import get_current_verified_user
 from config.database import get_db
 from config.rate_limit import create_limiter
-from models.group import Group as GroupModel
+from models.category import Category as CategoryModel
 from models.schemas import (
-    GroupSuggestion,
-    GroupSuggestionRequest,
+    CategorySuggestion,
+    CategorySuggestionRequest,
     Todo,
     TodoCreate,
     TodoUpdate,
@@ -35,7 +35,7 @@ from services.embedder import (
     todo_embedding_text,
 )
 from services.reminders import ReminderError, apply_reminder, resolve_reminder
-from services.suggestion_service import SuggestionsUnavailableError, suggest_group
+from services.suggestion_service import SuggestionsUnavailableError, suggest_category
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
@@ -120,28 +120,30 @@ def validate_reminder(
         ) from None
 
 
-def validate_group_ownership(db: Session, group_id: int | None, user_id: int) -> None:
+def validate_category_ownership(
+    db: Session, category_id: int | None, user_id: int
+) -> None:
     """
-    Validate that the group belongs to the user.
+    Validate that the category belongs to the user.
 
     Args:
         db: Database session.
-        group_id: ID of the group to validate.
-        user_id: ID of the user who should own the group.
+        category_id: ID of the category to validate.
+        user_id: ID of the user who should own the category.
 
     Raises:
-        HTTPException: If group not found or doesn't belong to user.
+        HTTPException: If category not found or doesn't belong to user.
     """
-    if group_id is None:
+    if category_id is None:
         return
 
-    group = db.query(GroupModel).filter(GroupModel.id == group_id).first()
+    category = db.query(CategoryModel).filter(CategoryModel.id == category_id).first()
     # Both "doesn't exist" and "belongs to someone else" return 404, so the
-    # response can't be used to enumerate other users' group IDs.
-    if group is None or group.user_id != user_id:
+    # response can't be used to enumerate other users' category IDs.
+    if category is None or category.user_id != user_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=api_error(ApiMessages.GROUP_NOT_FOUND),
+            detail=api_error(ApiMessages.CATEGORY_NOT_FOUND),
         )
 
 
@@ -160,7 +162,8 @@ def find_todo_by_client_id(
 def get_todos(
     skip: int = 0,
     limit: int | None = None,
-    groupId: int | None = None,
+    categoryId: int | None = None,
+    groupId: int | None = Query(None, include_in_schema=False),  # LEGACY-GROUPS
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_verified_user),
 ) -> list[Todo]:
@@ -180,13 +183,15 @@ def get_todos(
     # current_user - no need to join User just to look up its own email.
     query = (
         db.query(TodoModel)
-        .options(selectinload(TodoModel.group))
+        .options(selectinload(TodoModel.category))
         .filter(TodoModel.user_id == current_user.id)
     )
 
-    # Filter by group_id if provided
-    if groupId is not None:
-        query = query.filter(TodoModel.group_id == groupId)
+    categoryId = groupId if categoryId is None else categoryId  # LEGACY-GROUPS
+
+    # Filter by category_id if provided
+    if categoryId is not None:
+        query = query.filter(TodoModel.category_id == categoryId)
 
     todos = query.order_by(TodoModel.index.asc()).offset(skip).limit(limit).all()
 
@@ -196,17 +201,21 @@ def get_todos(
     return todos
 
 
-@router.post("/suggest-group", response_model=GroupSuggestion)
+@router.post("/suggest-category", response_model=CategorySuggestion)
+# LEGACY-GROUPS
+@router.post(
+    "/suggest-group", response_model=CategorySuggestion, include_in_schema=False
+)
 @limiter.limit("60/minute")
-def suggest_group_for_todo(
+def suggest_category_for_todo(
     request: Request,
-    suggestion_request: GroupSuggestionRequest,
+    suggestion_request: CategorySuggestionRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_verified_user),
     embedder: Embedder | None = Depends(get_embedder),
-) -> GroupSuggestion:
+) -> CategorySuggestion:
     """
-    Suggest a group for a todo being written, using the local embedding model.
+    Suggest a category for a todo being written, using the local embedding model.
 
     A sync route on purpose: inference runs in the threadpool, off the event
     loop.
@@ -219,7 +228,7 @@ def suggest_group_for_todo(
         embedder: Text embedder, or None when AI suggestions are unavailable.
 
     Returns:
-        GroupSuggestion: One of the user's groups, a catalogue group to
+        CategorySuggestion: One of the user's categories, a catalogue category to
         create, or no suggestion.
 
     Raises:
@@ -232,7 +241,7 @@ def suggest_group_for_todo(
     if embedder is None:
         raise unavailable
     try:
-        return suggest_group(
+        return suggest_category(
             db,
             current_user,
             embedder,
@@ -265,7 +274,7 @@ def read_todo(
     """
     todo = (
         db.query(TodoModel)
-        .options(selectinload(TodoModel.group))
+        .options(selectinload(TodoModel.category))
         .filter(TodoModel.id == todoId)
         .first()
     )
@@ -337,8 +346,8 @@ def create_todo(
     if todo.client_id is not None:
         todo_data["client_id"] = str(todo.client_id)
 
-    # Validate group ownership if group_id provided
-    validate_group_ownership(db, todo_data.get("group_id"), current_user.id)
+    # Validate category ownership if category_id provided
+    validate_category_ownership(db, todo_data.get("category_id"), current_user.id)
 
     max_index = (
         db.query(func.max(TodoModel.index))
@@ -416,9 +425,9 @@ def update_todo(
     # Update only provided fields
     update_data = todo_update.model_dump(exclude_unset=True)
 
-    # Validate group ownership if group_id is being updated
-    if "group_id" in update_data:
-        validate_group_ownership(db, update_data.get("group_id"), current_user.id)
+    # Validate category ownership if category_id is being updated
+    if "category_id" in update_data:
+        validate_category_ownership(db, update_data.get("category_id"), current_user.id)
 
     # Validate the final due pair before touching the todo
     if "due_date" in update_data or "due_time" in update_data:

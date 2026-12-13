@@ -4,6 +4,12 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.7.0 — 13 grudnia 2026
+
+**Grupy to teraz kategorie**
+
+- Nowa nazwa „kategoria” w panelu, formularzu zadania, przewodniku i palecie poleceń.
+
 ## 1.6.0 — 12 grudnia 2026
 
 **Przewodnik po aplikacji**

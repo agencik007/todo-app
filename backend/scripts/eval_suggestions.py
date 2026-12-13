@@ -1,10 +1,10 @@
 """
-Offline evaluation of the group suggestion thresholds with the real model.
+Offline evaluation of the category suggestion thresholds with the real model.
 
 Scores the labelled cases in tests/data/suggestion_eval.json in memory (no
-database) in two scenarios: "cold" (the user owns the listed groups but has
-no past todos, so only group names and the catalogue match) and "history"
-(the groups also hold the past todos listed under "todos", so the kNN path
+database) in two scenarios: "cold" (the user owns the listed categories but has
+no past todos, so only category names and the catalogue match) and "history"
+(the categories also hold the past todos listed under "todos", so the kNN path
 competes too). Prints the score per case and scenario, the precision of
 "high" auto-fills per T_HIGH, and the best T_MED / T_CATALOG / KNN_MARGIN
 by accuracy over both scenarios.
@@ -32,16 +32,16 @@ MARGINS = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
 
 def score_cases(embedder, data: dict) -> list[dict]:
     """Score every case in both scenarios with the current KNN_MARGIN."""
-    groups, cases = data["groups"], data["cases"]
+    categories, cases = data["categories"], data["cases"]
     space = suggestion_service.catalog_space(embedder)
-    group_rows = [
-        (index, suggestion_service.group_vectors(space, name, vector))
+    category_rows = [
+        (index, suggestion_service.category_vectors(space, name, vector))
         for index, (name, vector) in enumerate(
-            zip(groups, embedder.embed(groups), strict=True)
+            zip(categories, embedder.embed(categories), strict=True)
         )
     ]
     history = [
-        (groups.index(name), title, vector)
+        (categories.index(name), title, vector)
         for name, titles in data.get("todos", {}).items()
         for title, vector in zip(
             titles, space.center(embedder.embed(titles)), strict=True
@@ -54,15 +54,15 @@ def score_cases(embedder, data: dict) -> list[dict]:
     )
     scored = []
     for case, q in zip(cases, queries, strict=True):
-        entry, cat_score = suggestion_service.best_catalog_entry(q, space, groups)
+        entry, cat_score = suggestion_service.best_catalog_entry(q, space, categories)
         for scenario, todos in (("cold", []), ("history", history)):
-            match = suggestion_service.best_group(q, group_rows, todos)
+            match = suggestion_service.best_category(q, category_rows, todos)
             scored.append(
                 {
                     **case,
                     "scenario": scenario,
-                    "group": groups[match.group_id],
-                    "group_score": match.score,
+                    "category": categories[match.category_id],
+                    "category_score": match.score,
                     "reason": match.reason,
                     "catalog": f"catalog:{entry.key}",
                     "catalog_score": cat_score,
@@ -72,16 +72,16 @@ def score_cases(embedder, data: dict) -> list[dict]:
 
 
 def predict(case: dict, t_med: float, t_cat: float) -> str | None:
-    if case["group_score"] >= t_med:
-        return case["group"]
+    if case["category_score"] >= t_med:
+        return case["category"]
     if case["catalog_score"] >= t_cat:
         return case["catalog"]
     return None
 
 
 def high_precision(scored: list[dict], t_high: float) -> tuple[int, int]:
-    high = [c for c in scored if c["group_score"] >= t_high]
-    return sum(c["expected"] == c["group"] for c in high), len(high)
+    high = [c for c in scored if c["category_score"] >= t_high]
+    return sum(c["expected"] == c["category"] for c in high), len(high)
 
 
 def accuracy(scored: list[dict], t_med: float, t_cat: float) -> int:
@@ -122,13 +122,13 @@ def main() -> None:
 
     print(
         f"\nScores with KNN_MARGIN={chosen_margin}\n"
-        f"{'title':36} {'scenario':8} {'expected':16} {'best group':17} "
+        f"{'title':36} {'scenario':8} {'expected':16} {'best category':17} "
         f"{'best catalogue':23} reason"
     )
     for c in scored:
         print(
             f"{c['title'][:36]:36} {c['scenario']:8} {c['expected']!s:16} "
-            f"{c['group']:10} {c['group_score']:6.3f} "
+            f"{c['category']:10} {c['category_score']:6.3f} "
             f"{c['catalog']:16} {c['catalog_score']:6.3f} {c['reason'] or ''}"
         )
 
@@ -165,7 +165,7 @@ def main() -> None:
     for c in scored:
         got = predict(c, *current)
         if got != c["expected"]:
-            high = c["group_score"] >= suggestion_service.T_HIGH
+            high = c["category_score"] >= suggestion_service.T_HIGH
             print(
                 f"  miss ({c['scenario']}): {c['title']!r} expected "
                 f"{c['expected']}, got {got}{' (HIGH)' if high and got else ''}"

@@ -63,7 +63,7 @@
     "preheader": "Prośba o usunięcie Twojego konta w Todo App.",
     "title": "Usuń konto",
     "greeting": "Cześć!",
-    "message": "Otrzymaliśmy prośbę o trwałe usunięcie Twojego konta w Todo App. Zadania, grupy i ustawienia zostaną usunięte, a tej operacji nie można cofnąć.",
+    "message": "Otrzymaliśmy prośbę o trwałe usunięcie Twojego konta w Todo App. Zadania, kategorie i ustawienia zostaną usunięte, a tej operacji nie można cofnąć.",
     "action_text": "Kliknij przycisk poniżej, aby sprawdzić prośbę i ją potwierdzić.",
     "button_text": "Sprawdź i potwierdź",
     "expiry_text": "Link jest ważny przez {duration} i działa tylko raz.",

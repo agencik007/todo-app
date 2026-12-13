@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from config.api_messages import ApiMessages, api_error
-from models.group import Group
+from models.category import Category
 from models.todo import Todo
 
 
@@ -276,24 +276,26 @@ class TestTodoAPI:
         response = client.post("/todos", json=todo_data)
         assert response.status_code == 401
 
-    def test_create_todo_rejects_foreign_group(
+    def test_create_todo_rejects_foreign_category(
         self, authenticated_client: TestClient, test_db, second_user
     ):
-        """Test POST /todos rejects assigning todo to a group from another user."""
-        foreign_group = Group(name="Foreign", color="blue", user_id=second_user.id)
-        test_db.add(foreign_group)
+        """Test POST /todos rejects assigning todo to a category from another user."""
+        foreign_category = Category(
+            name="Foreign", color="blue", user_id=second_user.id
+        )
+        test_db.add(foreign_category)
         test_db.commit()
-        test_db.refresh(foreign_group)
+        test_db.refresh(foreign_category)
 
         response = authenticated_client.post(
-            "/todos", json={"title": "Todo", "groupId": foreign_group.id}
+            "/todos", json={"title": "Todo", "categoryId": foreign_category.id}
         )
 
-        # Returns 404, not 403 - same as a non-existent group, so the
-        # response can't be used to enumerate other users' group IDs.
+        # Returns 404, not 403 - same as a non-existent category, so the
+        # response can't be used to enumerate other users' category IDs.
         assert response.status_code == 404
         data = response.json()
-        assert data["detail"]["messageCode"] == "GROUP_NOT_FOUND"
+        assert data["detail"]["messageCode"] == "CATEGORY_NOT_FOUND"
 
     def test_create_todo_with_client_id(self, authenticated_client: TestClient):
         """Test POST /todos stores and returns the client_id."""
@@ -379,25 +381,25 @@ class TestTodoAPI:
 
         assert response.status_code == 422
 
-    def test_update_todo_group_id(self, authenticated_client: TestClient):
-        """Test PUT /todos/{id} updates group assignment when group belongs to user."""
-        first_group = authenticated_client.post(
-            "/groups", json={"name": "First", "color": "blue"}
+    def test_update_todo_category_id(self, authenticated_client: TestClient):
+        """Test PUT /todos/{id} updates category assignment when category belongs to user."""
+        first_category = authenticated_client.post(
+            "/categories", json={"name": "First", "color": "blue"}
         ).json()
-        second_group = authenticated_client.post(
-            "/groups", json={"name": "Second", "color": "green"}
+        second_category = authenticated_client.post(
+            "/categories", json={"name": "Second", "color": "green"}
         ).json()
 
         created_todo = authenticated_client.post(
-            "/todos", json={"title": "Grouped", "groupId": first_group["id"]}
+            "/todos", json={"title": "Grouped", "categoryId": first_category["id"]}
         ).json()
 
         response = authenticated_client.put(
-            f"/todos/{created_todo['id']}", json={"groupId": second_group["id"]}
+            f"/todos/{created_todo['id']}", json={"categoryId": second_category["id"]}
         )
         assert response.status_code == 200
         data = response.json()
-        assert data["groupId"] == second_group["id"]
+        assert data["categoryId"] == second_category["id"]
 
 
 class TestTodoDueDate:

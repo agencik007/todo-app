@@ -20,7 +20,7 @@ export interface TodoCreate {
     description?: string | null;
     completed?: boolean;
     index?: number;
-    groupId?: number | null;
+    categoryId?: number | null;
     dueDate?: string | null;
     dueTime?: string | null;
     reminderOffsetMinutes?: number | null;

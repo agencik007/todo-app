@@ -1,11 +1,11 @@
 """
-Group suggestion for a new todo, from local text embeddings.
+Category suggestion for a new todo, from local text embeddings.
 
-For the new todo's vector q and each of the user's groups g:
+For the new todo's vector q and each of the user's categories g:
 name_sim = cos(q, g), knn_sim = the sum of the top-3 cos(q, t) over g's
 todos divided by 3 (missing neighbours count as 0), and
-score(g) = max(name_sim, knn_sim - KNN_MARGIN). The best group is "high" at
-T_HIGH and "medium" at T_MED; below that, the best catalogue group the user
+score(g) = max(name_sim, knn_sim - KNN_MARGIN). The best category is "high" at
+T_HIGH and "medium" at T_MED; below that, the best catalogue category the user
 doesn't have is proposed at T_CATALOG; otherwise there is no suggestion.
 
 Refinements, measured with scripts/eval_suggestions.py (on the cold-start
@@ -13,11 +13,11 @@ cases raw cosines scored 17/41; with the first two, 35/41):
 - Every cosine is taken after removing the mean vector of the catalogue
   words. Short texts share a large common component in this model, so raw
   cosines rank e.g. "Coś" closest to "Zakupy" (0.67).
-- A group named like a catalogue entry (either language) is also compared
+- A category named like a catalogue entry (either language) is also compared
   with that entry's names and keywords: name_sim is the better of the two.
 - Todo-to-todo cosines run higher than todo-to-name ones (unrelated todos
   reach 0.3-0.5 after centring), so knn_sim is padded to KNN_K neighbours
-  and lowered by KNN_MARGIN before it competes with name_sim. A group with
+  and lowered by KNN_MARGIN before it competes with name_sim. A category with
   one or two todos can't win on a single noisy cosine.
 """
 
@@ -30,9 +30,9 @@ import numpy as np
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
-from config.group_catalog import GROUP_CATALOG, CatalogEntry
-from models.group import Group
-from models.schemas import GroupSuggestion, SuggestedNewGroup
+from config.category_catalog import CATEGORY_CATALOG, CatalogEntry
+from models.category import Category
+from models.schemas import CategorySuggestion, SuggestedNewCategory
 from models.todo import Todo
 from models.user import User
 from services.embedder import (
@@ -56,7 +56,7 @@ BACKFILL_TODO_LIMIT = 200
 # Upper bound on the past todos compared per request (newest first).
 KNN_TODO_LIMIT = 1000
 
-NO_SUGGESTION = GroupSuggestion(confidence="low")
+NO_SUGGESTION = CategorySuggestion(confidence="low")
 
 
 class SuggestionsUnavailableError(Exception):
@@ -64,8 +64,8 @@ class SuggestionsUnavailableError(Exception):
 
 
 @dataclass(frozen=True)
-class GroupMatch:
-    group_id: int
+class CategoryMatch:
+    category_id: int
     score: float
     reason: str | None
 
@@ -89,7 +89,7 @@ class CatalogSpace:
     """The mean vector removed before every cosine, plus the catalogue vectors."""
 
     mean: np.ndarray
-    # Centred match_text() vector per GROUP_CATALOG entry, in catalogue order.
+    # Centred match_text() vector per CATEGORY_CATALOG entry, in catalogue order.
     entries: np.ndarray
 
     def center(self, vectors: np.ndarray) -> np.ndarray:
@@ -111,7 +111,7 @@ def catalog_space(embedder: Embedder) -> CatalogSpace:
         words = sorted(
             {
                 word
-                for entry in GROUP_CATALOG
+                for entry in CATEGORY_CATALOG
                 for word in (
                     entry.name_pl,
                     entry.name_en,
@@ -121,11 +121,11 @@ def catalog_space(embedder: Embedder) -> CatalogSpace:
             }
         )
         vectors = _embed(
-            embedder, [entry.match_text() for entry in GROUP_CATALOG] + words
+            embedder, [entry.match_text() for entry in CATEGORY_CATALOG] + words
         )
-        mean = vectors[len(GROUP_CATALOG) :].mean(axis=0)
+        mean = vectors[len(CATEGORY_CATALOG) :].mean(axis=0)
         space = CatalogSpace(
-            mean=mean, entries=_normalize(vectors[: len(GROUP_CATALOG)] - mean)
+            mean=mean, entries=_normalize(vectors[: len(CATEGORY_CATALOG)] - mean)
         )
         _spaces[embedder] = space
     return space
@@ -134,16 +134,16 @@ def catalog_space(embedder: Embedder) -> CatalogSpace:
 def _catalog_index(name: str) -> int | None:
     """Index of the catalogue entry named `name` in either language, if any."""
     folded = name.casefold()
-    for index, entry in enumerate(GROUP_CATALOG):
+    for index, entry in enumerate(CATEGORY_CATALOG):
         if folded in (entry.name_pl.casefold(), entry.name_en.casefold()):
             return index
     return None
 
 
-def group_vectors(space: CatalogSpace, name: str, vector: np.ndarray) -> np.ndarray:
+def category_vectors(space: CatalogSpace, name: str, vector: np.ndarray) -> np.ndarray:
     """
-    Centred vectors a group's name is compared by: the stored name vector and,
-    for a group named like a catalogue entry, that entry's vector.
+    Centred vectors a category's name is compared by: the stored name vector and,
+    for a category named like a catalogue entry, that entry's vector.
     """
     rows = [space.center(vector)]
     index = _catalog_index(name)
@@ -152,39 +152,39 @@ def group_vectors(space: CatalogSpace, name: str, vector: np.ndarray) -> np.ndar
     return np.stack(rows)
 
 
-def best_group(
+def best_category(
     q: np.ndarray,
-    groups: Sequence[tuple[int, np.ndarray]],
+    categories: Sequence[tuple[int, np.ndarray]],
     todos: Sequence[tuple[int, str, np.ndarray]],
-) -> GroupMatch | None:
+) -> CategoryMatch | None:
     """
-    Score the user's groups against the query vector and return the best one.
+    Score the user's categories against the query vector and return the best one.
 
     Args:
         q: Centred query vector.
-        groups: (group_id, centred name vectors as rows; see group_vectors).
-        todos: (group_id, title, centred vector) of the user's grouped todos.
+        categories: (category_id, centred name vectors as rows; see category_vectors).
+        todos: (category_id, title, centred vector) of the user's grouped todos.
 
     Returns:
-        GroupMatch | None: The best group with its score and reason, or None
-        when there are no groups.
+        CategoryMatch | None: The best category with its score and reason, or None
+        when there are no categories.
     """
     todo_sims: dict[int, list[tuple[float, str]]] = {}
     if todos:
         sims = np.stack([vector for _, _, vector in todos]) @ q
-        for (group_id, title, _), sim in zip(todos, sims, strict=True):
-            todo_sims.setdefault(group_id, []).append((float(sim), title))
+        for (category_id, title, _), sim in zip(todos, sims, strict=True):
+            todo_sims.setdefault(category_id, []).append((float(sim), title))
 
-    best: GroupMatch | None = None
-    for group_id, vectors in groups:
+    best: CategoryMatch | None = None
+    for category_id, vectors in categories:
         name_sim = float((vectors @ q).max())
-        top = sorted(todo_sims.get(group_id, []), key=lambda s: s[0], reverse=True)
+        top = sorted(todo_sims.get(category_id, []), key=lambda s: s[0], reverse=True)
         top = top[:KNN_K]
         knn_score = sum(sim for sim, _ in top) / KNN_K - KNN_MARGIN if top else None
         if knn_score is not None and knn_score > name_sim:
-            match = GroupMatch(group_id, knn_score, top[0][1])
+            match = CategoryMatch(category_id, knn_score, top[0][1])
         else:
-            match = GroupMatch(group_id, name_sim, None)
+            match = CategoryMatch(category_id, name_sim, None)
         if best is None or match.score > best.score:
             best = match
     return best
@@ -195,13 +195,13 @@ def best_catalog_entry(
 ) -> tuple[CatalogEntry, float] | None:
     """
     Return the catalogue entry closest to the centred q among those the user
-    doesn't have: none of their group names equals, casefolded, its Polish or
+    doesn't have: none of their category names equals, casefolded, its Polish or
     English name.
     """
     owned = {name.casefold() for name in owned_names}
     sims = space.entries @ q
     best: tuple[CatalogEntry, float] | None = None
-    for entry, sim in zip(GROUP_CATALOG, sims, strict=True):
+    for entry, sim in zip(CATEGORY_CATALOG, sims, strict=True):
         if entry.name_pl.casefold() in owned or entry.name_en.casefold() in owned:
             continue
         if best is None or sim > best[1]:
@@ -211,7 +211,7 @@ def best_catalog_entry(
 
 def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
     """
-    Embed the user's groups and up to BACKFILL_TODO_LIMIT newest todos that
+    Embed the user's categories and up to BACKFILL_TODO_LIMIT newest todos that
     have no vector yet (created while the model was unavailable), in one call.
 
     Writes with Core updates that keep updated_at: a backfill is not an edit.
@@ -219,9 +219,9 @@ def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
     Raises:
         SuggestionsUnavailableError: If the embedder fails.
     """
-    groups = (
-        db.query(Group.id, Group.name)
-        .filter(Group.user_id == user.id, Group.embedding.is_(None))
+    categories = (
+        db.query(Category.id, Category.name)
+        .filter(Category.user_id == user.id, Category.embedding.is_(None))
         .all()
     )
     todos = (
@@ -231,19 +231,19 @@ def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
         .limit(BACKFILL_TODO_LIMIT)
         .all()
     )
-    if not groups and not todos:
+    if not categories and not todos:
         return
 
-    texts = [g.name for g in groups] + [
+    texts = [g.name for g in categories] + [
         todo_embedding_text(t.title, t.description) for t in todos
     ]
     vectors = iter(_embed(embedder, texts))
-    for g in groups:
+    for g in categories:
         db.execute(
-            update(Group)
-            .where(Group.id == g.id)
+            update(Category)
+            .where(Category.id == g.id)
             .values(
-                embedding=vector_to_bytes(next(vectors)), updated_at=Group.updated_at
+                embedding=vector_to_bytes(next(vectors)), updated_at=Category.updated_at
             )
         )
     for t in todos:
@@ -257,15 +257,15 @@ def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
     db.commit()
 
 
-def suggest_group(
+def suggest_category(
     db: Session,
     user: User,
     embedder: Embedder,
     title: str,
     description: str | None,
-) -> GroupSuggestion:
+) -> CategorySuggestion:
     """
-    Suggest one of the user's groups, or a catalogue group, for a new todo.
+    Suggest one of the user's categories, or a catalogue category, for a new todo.
 
     Raises:
         SuggestionsUnavailableError: If the embedder fails.
@@ -274,16 +274,16 @@ def suggest_group(
     space = catalog_space(embedder)
     q = space.center(_embed(embedder, [todo_embedding_text(title, description)])[0])
 
-    groups = (
-        db.query(Group.id, Group.name, Group.embedding)
-        .filter(Group.user_id == user.id)
+    categories = (
+        db.query(Category.id, Category.name, Category.embedding)
+        .filter(Category.user_id == user.id)
         .all()
     )
     todos = (
-        db.query(Todo.group_id, Todo.title, Todo.embedding)
+        db.query(Todo.category_id, Todo.title, Todo.embedding)
         .filter(
             Todo.user_id == user.id,
-            Todo.group_id.is_not(None),
+            Todo.category_id.is_not(None),
             Todo.embedding.is_not(None),
         )
         .order_by(Todo.created_at.desc(), Todo.id.desc())
@@ -291,32 +291,32 @@ def suggest_group(
         .all()
     )
 
-    match = best_group(
+    match = best_category(
         q,
         [
-            (g.id, group_vectors(space, g.name, bytes_to_vector(g.embedding)))
-            for g in groups
+            (g.id, category_vectors(space, g.name, bytes_to_vector(g.embedding)))
+            for g in categories
             if g.embedding
         ],
         [
-            (t.group_id, t.title, space.center(bytes_to_vector(t.embedding)))
+            (t.category_id, t.title, space.center(bytes_to_vector(t.embedding)))
             for t in todos
         ],
     )
     if match is not None and match.score >= T_HIGH:
-        return GroupSuggestion(
-            group_id=match.group_id, confidence="high", reason=match.reason
+        return CategorySuggestion(
+            category_id=match.category_id, confidence="high", reason=match.reason
         )
     if match is not None and match.score >= T_MED:
-        return GroupSuggestion(
-            group_id=match.group_id, confidence="medium", reason=match.reason
+        return CategorySuggestion(
+            category_id=match.category_id, confidence="medium", reason=match.reason
         )
 
-    catalog = best_catalog_entry(q, space, [g.name for g in groups])
+    catalog = best_catalog_entry(q, space, [g.name for g in categories])
     if catalog is not None and catalog[1] >= T_CATALOG:
         entry = catalog[0]
-        return GroupSuggestion(
-            new_group=SuggestedNewGroup(
+        return CategorySuggestion(
+            new_category=SuggestedNewCategory(
                 key=entry.key, name=entry.name(user.language), color=entry.color
             ),
             confidence="medium",

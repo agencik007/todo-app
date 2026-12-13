@@ -83,8 +83,8 @@ test.describe('guided tour for a new account', () => {
 
     expect(titles).toEqual([
       'Welcome to your task list',
-      'Groups',
-      'Add a group',
+      'Categories',
+      'Add a category',
       'Add a task',
       'Filter and search',
       'Search from anywhere',
@@ -109,8 +109,8 @@ test.describe('guided tour on a phone', () => {
     await expect(tour.popover).toBeVisible();
     const titles = await tour.titles();
 
-    expect(titles).toContain('Groups');
-    expect(titles).not.toContain('Add a group');
+    expect(titles).toContain('Categories');
+    expect(titles).not.toContain('Add a category');
   });
 
   test('the arrow still points at each element on a phone', async ({ page, loggedIn }) => {

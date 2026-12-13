@@ -1,5 +1,5 @@
 {
-  "groups": ["Dom", "Praca", "Zakupy", "Hobby"],
+  "categories": ["Dom", "Praca", "Zakupy", "Hobby"],
   "todos": {
     "Dom": [
       "Posprzątać łazienkę",

@@ -1,6 +1,26 @@
 {
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-12-13",
+      "title": {
+        "pl": "Grupy to teraz kategorie",
+        "en": "Groups are now categories"
+      },
+      "highlights": [
+        {
+          "pl": "Grupy nazywają się teraz kategoriami. Twoje zadania i ich przypisania zostają bez zmian.",
+          "en": "Groups are now called categories. Your tasks stay assigned as before."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Nowa nazwa „kategoria” w panelu, formularzu zadania, przewodniku i palecie poleceń.",
+          "en": "The new name, category, appears in the sidebar, the task form, the tour and the command palette."
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-12-12",
       "title": {

@@ -103,11 +103,11 @@ export const BASE_COMMANDS_CONFIG = [
     category: 'todo' as CommandCategory,
   },
 
-  // Group Commands
+  // Category Commands
   {
-    id: 'group-add-static',
-    labelKey: 'COMMAND_PALETTE.COMMANDS.GROUP_ADD',
+    id: 'category-add-static',
+    labelKey: 'COMMAND_PALETTE.COMMANDS.CATEGORY_ADD',
     icon: 'pi pi-plus-circle',
-    category: 'group' as CommandCategory,
+    category: 'category' as CommandCategory,
   },
 ];

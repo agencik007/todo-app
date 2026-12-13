@@ -7,7 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { Group } from './group';
+import { Category } from './category';
 
 
 /**
@@ -21,7 +21,7 @@ export interface Todo {
     description?: string | null;
     completed?: boolean;
     index?: number;
-    groupId?: number | null;
+    categoryId?: number | null;
     dueDate?: string | null;
     dueTime?: string | null;
     reminderOffsetMinutes?: number | null;
@@ -33,6 +33,6 @@ export interface Todo {
     remindAt?: string | null;
     createdAt: string;
     updatedAt: string;
-    group?: Group | null;
+    category?: Category | null;
 }
 

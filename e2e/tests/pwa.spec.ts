@@ -628,13 +628,13 @@ for (const viewport of [
     await expect(palette).toBeHidden();
 
     // Last, as Escape doesn't close it reliably once its select was open:
-    // the todo form, and the group select opened from it.
+    // the todo form, and the category select opened from it.
     await todos.addButton().click();
     await expect(todos.dialog).toBeVisible();
     expect(await maskCovers(page, offlineBanner)).toBe(true);
     await expect(todos.dialog.getByRole('button', { name: 'Close' })).toBeVisible();
-    await todos.dialog.locator('#group').click();
-    // The test user has no groups, so the overlay holds only PrimeNG's "No
+    await todos.dialog.locator('#category').click();
+    // The test user has no categories, so the overlay holds only PrimeNG's "No
     // results found" text; the listbox is what is always there.
     const options = page.getByRole('listbox', { name: 'Option List' });
     await expect(options).toBeVisible();

@@ -31,13 +31,13 @@ export interface ResolvedTourStep {
 export const TOUR_STEPS: readonly TourStepDef[] = [
   { key: 'WELCOME' },
   {
-    key: 'GROUPS',
+    key: 'CATEGORIES',
     // On phones the sidebar is behind the hamburger button.
-    anchors: ['groups', 'menu-button'],
-    keyByAnchor: { 'menu-button': 'GROUPS_MENU' },
+    anchors: ['categories', 'menu-button'],
+    keyByAnchor: { 'menu-button': 'CATEGORIES_MENU' },
     side: 'right',
   },
-  { key: 'ADD_GROUP', anchors: ['add-group'], side: 'right' },
+  { key: 'ADD_CATEGORY', anchors: ['add-category'], side: 'right' },
   { key: 'ADD_TASK', anchors: ['add-task'], side: 'left' },
   { key: 'FILTERS', anchors: ['filters'], side: 'bottom' },
   { key: 'SEARCH', anchors: ['search'], side: 'bottom' },

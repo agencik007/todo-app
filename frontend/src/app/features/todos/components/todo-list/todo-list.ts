@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Group, Todo, TodoCreate } from '@api';
+import { Category, Todo, TodoCreate } from '@api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -41,8 +41,8 @@ import {
   formatDateTime,
   relativeTimeFrom,
 } from '../../../../shared/utils/date.util';
-import { SidebarComponent } from '../../../groups/components/sidebar/sidebar.component';
-import { GroupStore } from '../../../groups/store/group.store';
+import { SidebarComponent } from '../../../categories/components/sidebar/sidebar.component';
+import { CategoryStore } from '../../../categories/store/category.store';
 import { TodoStore } from '../../store/todo.store';
 import {
   DueStatus,
@@ -63,7 +63,7 @@ interface TodoRow {
   todo: Todo;
   canEdit: boolean;
   pending: boolean;
-  group: Group | undefined;
+  category: Category | undefined;
   due: {
     state: DueStatus | null;
     label: string;
@@ -114,7 +114,7 @@ interface TodoRow {
 export class TodoListComponent implements OnInit {
   readonly #store = inject(TodoStore);
   readonly #authStore = inject(AuthStore);
-  readonly #groupStore = inject(GroupStore);
+  readonly #categoryStore = inject(CategoryStore);
   readonly #confirmationService = inject(ConfirmationService);
   readonly #platformId = inject(PLATFORM_ID);
   readonly #translate = inject(TranslateService);
@@ -172,7 +172,7 @@ export class TodoListComponent implements OnInit {
   readonly rows = computed<TodoRow[]>(() => {
     const now = this.now();
     const lang = this.#language.currentLang();
-    const groups = this.#groupsById();
+    const categories = this.#categoriesById();
     const pendingIds = this.#store.pendingTodoIds();
     // Not just `now`: a task created since the last tick would be "in the future".
     const nowMs = Math.max(now.getTime(), Date.now());
@@ -221,7 +221,7 @@ export class TodoListComponent implements OnInit {
         due,
         canEdit: this.canEditTodo(todo),
         pending: pendingIds.has(todo.id),
-        group: todo.groupId ? groups.get(todo.groupId) : undefined,
+        category: todo.categoryId ? categories.get(todo.categoryId) : undefined,
         createdRelative: relativeTimeFrom(todo.createdAt, lang, nowMs),
         createdFull: formatDateTime(todo.createdAt),
         completed,
@@ -244,7 +244,7 @@ export class TodoListComponent implements OnInit {
   );
 
   // Reordering maps displayed-list indices onto the full list, so it is only
-  // valid when the displayed list IS the full list (no status/search/group
+  // valid when the displayed list IS the full list (no status/search/category
   // filter). Otherwise a drop at "index 2" of a filtered view would splice
   // the wrong position in the unfiltered list.
   // Reorder sends the new index right away, so it needs the server and
@@ -252,13 +252,13 @@ export class TodoListComponent implements OnInit {
   readonly canReorder = computed(
     () =>
       !this.isFiltered() &&
-      !this.hasGroupSelection() &&
+      !this.hasCategorySelection() &&
       this.#canWrite() &&
       this.#store.pendingCount() === 0,
   );
 
-  readonly #groupsById = computed(
-    () => new Map(this.#groupStore.groups().map((g) => [g.id, g])),
+  readonly #categoriesById = computed(
+    () => new Map(this.#categoryStore.categories().map((g) => [g.id, g])),
   );
 
   readonly loading = this.#store.loading;
@@ -276,8 +276,8 @@ export class TodoListComponent implements OnInit {
   readonly totalTodos = this.#store.totalCount;
   /** Todos can be changed offline too; the changes are queued. */
   readonly hasSession = this.#authStore.hasSession;
-  readonly selectedGroups = this.#groupStore.selectedGroups;
-  readonly hasGroupSelection = this.#groupStore.hasSelection;
+  readonly selectedCategories = this.#categoryStore.selectedCategories;
+  readonly hasCategorySelection = this.#categoryStore.hasSelection;
 
   /** False offline: reordering needs the server. */
   readonly #canWrite = this.#authStore.canWrite;
@@ -336,7 +336,7 @@ export class TodoListComponent implements OnInit {
       seen = event;
       untracked(() => target.react(this.#reactions.next(event.kind)));
     });
-    // Load groups for a session, and again when an offline session turns
+    // Load categories for a session, and again when an offline session turns
     // into a real one (from the offline snapshot first, then the server).
     effect(() => {
       const isAuthenticated = this.#authStore.isAuthenticated();
@@ -345,7 +345,7 @@ export class TodoListComponent implements OnInit {
         isPlatformBrowser(this.#platformId) &&
         (isAuthenticated || isOfflineSession)
       ) {
-        untracked(() => this.#groupStore.loadGroups());
+        untracked(() => this.#categoryStore.loadCategories());
       }
     });
   }

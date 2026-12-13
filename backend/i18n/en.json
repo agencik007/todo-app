@@ -63,7 +63,7 @@
     "preheader": "A request to delete your Todo App account.",
     "title": "Delete your account",
     "greeting": "Hi!",
-    "message": "We received a request to permanently delete your Todo App account. Your tasks, groups and settings will be removed and this cannot be undone.",
+    "message": "We received a request to permanently delete your Todo App account. Your tasks, categories and settings will be removed and this cannot be undone.",
     "action_text": "Click the button below to review the request and confirm.",
     "button_text": "Review and confirm",
     "expiry_text": "The link is valid for {duration} and works only once.",

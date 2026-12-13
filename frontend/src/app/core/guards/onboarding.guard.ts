@@ -4,7 +4,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthStore } from '../store/auth.store';
 
 /**
- * Sends a user who hasn't picked starter groups yet to /welcome. Only an
+ * Sends a user who hasn't picked starter categories yet to /welcome. Only an
  * explicit `false` counts: a user object cached by an older frontend
  * (offline snapshot) has no flag and must pass.
  */
