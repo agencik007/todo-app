@@ -17,7 +17,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and categories (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it; changes made after a create was first sent are queued after it, not folded into it). Categories, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
-- ✅ **Backend Tests** - 680 unit and integration tests with coverage (min. 80% enforced)
+- ✅ **Backend Tests** - 692 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Sign in with Google and GitHub** - optional buttons on the login and register pages next to email and password; a signed-in user connects or disconnects a provider under Settings → Connected accounts, and an account without a password can set one or delete itself through an emailed link. Off until the OAuth keys are set; see [Social login](#social-login-google-github)
 - ✅ **Starter categories and local AI category suggestions** - a first-sign-in picker for starter categories and a category suggestion while typing a new task, computed by a small multilingual embedding model that runs inside the backend (no external AI service, no data leaves the server)
@@ -113,7 +113,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 - ✅ Optional due date and time for tasks (one field that opens a calendar with one-click times, plus Today/Tomorrow quick picks), shown as a chip on the list and highlighted when overdue
 - ✅ Completion time: a completed task shows on the list when it was completed ("Completed today, 2:00 PM", in your local time, the full date in a tooltip), also when it was ticked off offline; tasks completed before this was recorded show no date
 - ✅ Optional reminder for a task with a due date (at the time, 15 minutes, 1 hour or 1 day before; for a date without a time, at 9:00 that day or the day before): browser notifications (Web Push) and optional email, set up in the user menu settings; see [Task reminders](#task-reminders)
-- ✅ Categories for organizing tasks
+- ✅ Categories for organizing tasks: order them by dragging (or with the arrow keys on the drag handle), and add a task straight into one with its "+"
 - ✅ First-sign-in onboarding (`/welcome`): pick starter categories from a catalogue (English and Polish names, depending on the account language) or skip
 - ✅ Guided tour: right after onboarding, a short tour ([driver.js](https://driverjs.com), themed with the app's design tokens) points out categories, adding tasks, filters, search and settings. It can be skipped at any moment (in `make dev` the dev toolbox starts it at any step and outlines its anchors), is remembered per account (`tourCompleted`, so it doesn't return on another device) and can be replayed from Settings or the command palette. On a phone the hidden sidebar's steps are left out
 - ✅ Category suggestions while creating a task: a local multilingual embedding model compares the title and description with your categories (and the tasks already in them) and suggests a category, or a catalogue category to create. Nothing is sent to a third party; see [AI category suggestions](#ai-category-suggestions)
@@ -406,7 +406,7 @@ After running the backend with `DEBUG=True`, API documentation is available at:
 | `/auth`       | Registration, login, token refresh, email verification, password reset, sign-in with Google and GitHub (`GET /auth/providers`, `GET /auth/{provider}/login` and `/callback`, `POST /auth/{provider}/connect`), account deletion by emailed link; `/auth/health` also checks the database                               |
 | `/users`      | Current user's avatar, language preference, time zone (`PUT /users/me/timezone`), email reminders (`PUT /users/me/email-reminders`), connected sign-in providers, setting a password by email, account deletion and first-sign-in onboarding (`POST /users/me/onboarding`) and the guided tour (`POST /users/me/tour`) |
 | `/todos`      | Tasks CRUD, reordering and category suggestions (`POST /todos/suggest-category`)                                                                                                                                                                                                                                       |
-| `/categories` | Task categories CRUD and the starter category catalogue (`GET /categories/catalog`)                                                                                                                                                                                                                                    |
+| `/categories` | Task categories CRUD, their order (`PATCH /categories/{id}/reorder`) and the starter category catalogue (`GET /categories/catalog`)                                                                                                                                                                                    |
 | `/push`       | Browser notifications: `GET /push/config`, `POST` / `DELETE /push/subscriptions`                                                                                                                                                                                                                                       |
 
 All `/todos`, `/categories`, `/users` and `/push` endpoints require an authenticated user with a verified email. The full, up-to-date list is in Swagger UI.
@@ -430,7 +430,7 @@ Categories were called "groups" until 1.7.0. For one release the API still accep
 
 ### Backend - Tests (Pytest)
 
-The application has a comprehensive suite of tests (currently **680**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
+The application has a comprehensive suite of tests (currently **692**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
 
 ```bash
 # In Docker (dev stack running)
