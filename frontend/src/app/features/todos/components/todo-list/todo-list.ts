@@ -536,14 +536,6 @@ export class TodoListComponent implements OnInit {
   showCreateForm(categoryId: number | null = null): void {
     if (!this.hasSession()) return;
     this.formPreset.set(categoryId === null ? null : { categoryId });
-    // The active filter must not hide the task being added.
-    if (
-      categoryId !== null &&
-      this.hasCategorySelection() &&
-      !this.#categoryStore.isCategorySelected(categoryId)
-    ) {
-      this.#categoryStore.toggleCategorySelection(categoryId);
-    }
     this.#rememberFocus();
     this.#store.showCreateForm();
   }
@@ -575,6 +567,15 @@ export class TodoListComponent implements OnInit {
     if (editing) {
       this.#store.updateTodo(editing.id, todoData);
     } else {
+      // Added from a category's "+": the active filter must not hide it.
+      if (
+        this.formPreset() &&
+        todoData.categoryId &&
+        this.hasCategorySelection() &&
+        !this.#categoryStore.isCategorySelected(todoData.categoryId)
+      ) {
+        this.#categoryStore.toggleCategorySelection(todoData.categoryId);
+      }
       this.#store.createTodo(todoData);
     }
   }

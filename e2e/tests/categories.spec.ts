@@ -72,6 +72,12 @@ test('the plus on a category adds it to a filter that would hide the task', asyn
   const form = new TodoForm(page);
   await categories.checkbox('Work').click();
 
+  // Cancelling leaves the filter alone.
+  await categories.addTask('Home');
+  await page.keyboard.press('Escape');
+  await expect(form.dialog).toBeHidden();
+  await expect(categories.checkbox('Home')).not.toBeChecked();
+
   await categories.addTask('Home');
   await form.title.fill('Fix the tap');
   await form.submit.click();
