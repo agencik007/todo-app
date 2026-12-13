@@ -74,7 +74,9 @@ test('the plus on a category adds it to a filter that would hide the task', asyn
 
   // Cancelling leaves the filter alone.
   await categories.addTask('Home');
-  await page.keyboard.press('Escape');
+  // Wait for the form first: a hidden dialog passes while it is still opening.
+  await expect(form.category).toHaveText('Home');
+  await form.dialog.getByRole('button', { name: 'Close' }).click();
   await expect(form.dialog).toBeHidden();
   await expect(categories.checkbox('Home')).not.toBeChecked();
 
