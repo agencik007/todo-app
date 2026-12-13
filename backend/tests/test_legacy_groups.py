@@ -8,6 +8,8 @@ aliases, one release after the rename.
 
 from fastapi.testclient import TestClient
 
+from main import app
+
 
 class TestLegacyGroupsApi:
     def test_groups_path_serves_categories(
@@ -111,10 +113,9 @@ class TestLegacyGroupsApi:
         assert response.status_code == 200
         assert len(authenticated_client.get("/categories").json()) == 1
 
-    def test_legacy_names_stay_out_of_the_schema(
-        self, authenticated_client: TestClient
-    ):
-        schema = authenticated_client.get("/openapi.json").json()
+    def test_legacy_names_stay_out_of_the_schema(self):
+        # Not /openapi.json: it is only served with DEBUG on.
+        schema = app.openapi()
 
         assert not [p for p in schema["paths"] if "group" in p]
         schemas = schema["components"]["schemas"]
