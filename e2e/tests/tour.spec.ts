@@ -161,10 +161,7 @@ test.describe('guided tour while the window changes', () => {
     const tour = new TourPage(page);
     await expect(tour.popover).toBeVisible();
     // The desktop search button is the step's element until the window narrows.
-    while ((await tour.title.innerText()).trim() !== 'Search from anywhere') {
-      await tour.next.click();
-      await expect(tour.progress).not.toHaveText(/^$/);
-    }
+    await tour.goTo('Search from anywhere');
 
     await page.setViewportSize({ width: 400, height: 800 });
 

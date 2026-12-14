@@ -20,7 +20,6 @@ from pydantic_core import PydanticCustomError, Url
 
 from config.oauth import OAuthProvider
 from models.category import CategoryColor
-from models.legacy_groups import AlsoSendsGroupKeys, accepts
 from services.push_endpoints import is_allowed_push_endpoint
 
 
@@ -97,10 +96,7 @@ class TodoBase(CamelBaseModel):
     description: str | None = None
     completed: bool = False
     index: int = 0
-    # LEGACY-GROUPS: "groupId" from a frontend released before the rename
-    category_id: int | None = Field(
-        None, validation_alias=accepts("categoryId", "category_id", "groupId")
-    )
+    category_id: int | None = None
     due_date: date | None = None
     due_time: time | None = None
     reminder_offset_minutes: int | None = None
@@ -152,10 +148,7 @@ class TodoUpdate(CamelBaseModel):
         default=None, description=COMPLETED_AT_DESCRIPTION
     )
     index: int | None = None
-    # LEGACY-GROUPS: "groupId" from a frontend released before the rename
-    category_id: int | None = Field(
-        None, validation_alias=accepts("categoryId", "category_id", "groupId")
-    )
+    category_id: int | None = None
     due_date: date | None = None
     due_time: time | None = None
     reminder_offset_minutes: int | None = None
@@ -163,7 +156,7 @@ class TodoUpdate(CamelBaseModel):
     _normalize_due_time = field_validator("due_time")(normalize_due_time)
 
 
-class Todo(AlsoSendsGroupKeys, TodoBase):
+class Todo(TodoBase):
     """Schema for todo API responses (includes id and timestamps)."""
 
     # model_config = ConfigDict(from_attributes=True)
@@ -194,7 +187,7 @@ class SuggestedNewCategory(CamelBaseModel):
     color: CategoryColor
 
 
-class CategorySuggestion(AlsoSendsGroupKeys, CamelBaseModel):
+class CategorySuggestion(CamelBaseModel):
     """
     Suggested category for a new todo.
 
@@ -263,12 +256,7 @@ class UserResponse(UserBase):
 class OnboardingRequest(CamelBaseModel):
     """Schema for finishing the first-login onboarding with starter categories."""
 
-    category_keys: list[str] = Field(
-        default_factory=list,
-        max_length=15,
-        # LEGACY-GROUPS: "groupKeys" from a frontend released before the rename
-        validation_alias=accepts("categoryKeys", "category_keys", "groupKeys"),
-    )
+    category_keys: list[str] = Field(default_factory=list, max_length=15)
 
     @field_validator("category_keys")
     @classmethod
