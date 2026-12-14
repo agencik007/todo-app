@@ -263,9 +263,7 @@ app.include_router(auth_router)
 app.include_router(oauth_router)
 app.include_router(todo_router)
 app.include_router(users_router)
-app.include_router(categories_router, prefix="/categories")
-# LEGACY-GROUPS: the old path, for a frontend released before the rename
-app.include_router(categories_router, prefix="/groups", include_in_schema=False)
+app.include_router(categories_router)
 app.include_router(push_router)
 
 
