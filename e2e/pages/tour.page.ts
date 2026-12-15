@@ -53,6 +53,16 @@ export class TourPage {
     }
   }
 
+  /** Clicks forward to the step with this title. */
+  async goTo(title: string): Promise<void> {
+    while ((await this.title.innerText()).trim() !== title) {
+      const step = (await this.progress.innerText()).trim();
+      await this.next.click();
+      // As in `walk`: the old title is still readable until the redraw.
+      await expect(this.progress).not.toHaveText(step);
+    }
+  }
+
   /** The titles of every step. */
   titles(): Promise<string[]> {
     return this.walk();
