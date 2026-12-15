@@ -39,7 +39,6 @@
     "!/**/*__*/**",
     "!/auth/**",
     "!/users/**",
-    "!/groups/**",
     "!/categories/**",
     "!/uploads/**",
     "!/docs",
