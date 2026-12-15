@@ -33,6 +33,20 @@ test('creates, edits, completes and deletes a task', async ({ page }) => {
   await expect(page.getByText('No tasks')).toBeVisible();
 });
 
+test('a reopened add-task form does not complain about the title', async ({ page }) => {
+  const todos = new TodosPage(page);
+  const title = todos.dialog.getByRole('textbox', { name: /^Title/ });
+  // Escape closes the form while the title has focus.
+  await todos.addButton().click();
+  await expect(title).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(todos.dialog).toBeHidden();
+
+  await todos.addButton().click();
+  await expect(title).toBeFocused();
+  await expect(todos.dialog.getByText('Title is required')).toHaveCount(0);
+});
+
 test('a double-click on a task opens its edit dialog', async ({ page }) => {
   const todos = new TodosPage(page);
   await todos.add('Call the dentist', { description: 'Before Friday' });
