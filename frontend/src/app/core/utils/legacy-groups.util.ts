@@ -5,7 +5,7 @@ import type {
 
 // Categories were called "groups". A device may still hold a snapshot, or
 // changes queued offline, with the old names; they are renamed when read. This
-// stays after the API drops its LEGACY-GROUPS aliases: a queue can wait long.
+// stays although the API no longer knows them: a queue can wait long.
 
 const RENAMED_KEYS = [
   ['groupId', 'categoryId'],

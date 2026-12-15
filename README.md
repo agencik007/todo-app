@@ -17,7 +17,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and categories (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it; changes made after a create was first sent are queued after it, not folded into it). Categories, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
-- ✅ **Backend Tests** - 692 unit and integration tests with coverage (min. 80% enforced)
+- ✅ **Backend Tests** - 682 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Sign in with Google and GitHub** - optional buttons on the login and register pages next to email and password; a signed-in user connects or disconnects a provider under Settings → Connected accounts, and an account without a password can set one or delete itself through an emailed link. Off until the OAuth keys are set; see [Social login](#social-login-google-github)
 - ✅ **Starter categories and local AI category suggestions** - a first-sign-in picker for starter categories and a category suggestion while typing a new task, computed by a small multilingual embedding model that runs inside the backend (no external AI service, no data leaves the server)
@@ -411,8 +411,6 @@ After running the backend with `DEBUG=True`, API documentation is available at:
 
 All `/todos`, `/categories`, `/users` and `/push` endpoints require an authenticated user with a verified email. The full, up-to-date list is in Swagger UI.
 
-Categories were called "groups" until 1.7.0. For one release the API still accepts the old names (`/groups`, `/todos/suggest-group`, `groupId`, `groupKeys`) and repeats the category values as `groupId`, `group` and `newGroup`, so a frontend that hasn't reloaded keeps working; they are not part of the OpenAPI schema.
-
 - `GET /auth/providers` lists the configured providers. `GET /auth/{provider}/login?returnUrl=&lang=` and the provider's `GET /auth/{provider}/callback` are browser navigations (10 requests per minute per client each, not in Swagger UI) that redirect to `FRONTEND_URL`; a failure redirects with `?error=<code>`. `POST /auth/{provider}/connect` (verified user) returns the `authorizationUrl` that connects the provider to the signed-in account, in the same browser only. A provider that is not configured answers `404` with `AUTH_OAUTH_PROVIDER_UNAVAILABLE`. See [Social login](#social-login-google-github).
 - `GET /users/me/connections` returns `hasPassword`, `emailProven` and the linked providers (`provider`, `email`, `createdAt`), ordered by provider name; a provider that is switched off is listed too. `DELETE /users/me/connections/{provider}` disconnects one: `404` `USER_PROVIDER_NOT_CONNECTED` if it is not linked, `400` `USER_LAST_SIGN_IN_METHOD` unless the account keeps a password or another provider that is switched on.
 - `POST /users/me/password-setup` (3 requests per hour) emails an account without a password the password reset link (`400` `USER_PASSWORD_ALREADY_SET` otherwise); when the account's email was never proven, the email says that setting the password disconnects its providers. `POST /users/me/deletion-request` (3 per hour) emails an account without a password a one-hour link to `/delete-account/<token>` (`400` `USER_DELETE_WITH_PASSWORD` for one with a password; those use `DELETE /users/me` and their password). `POST /auth/confirm-account-deletion` with that `token` (no sign-in, 5 per hour) deletes the account once; any invalid, expired or used token, or an account that has set a password since, answers `400` `USER_INVALID_DELETION_TOKEN`.
@@ -430,7 +428,7 @@ Categories were called "groups" until 1.7.0. For one release the API still accep
 
 ### Backend - Tests (Pytest)
 
-The application has a comprehensive suite of tests (currently **692**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
+The application has a comprehensive suite of tests (currently **682**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
 
 ```bash
 # In Docker (dev stack running)
@@ -712,7 +710,7 @@ The hook is installed by Husky: run `npm install` once in the project root (it s
 
 ### Production deployment
 
-When the app is served from a real domain, put a TLS-terminating reverse proxy (e.g. Caddy or nginx) in front of it: route `/auth`, `/todos`, `/users`, `/categories`, `/groups` (the old name of `/categories`, for frontends released before the rename), `/push` and `/uploads` to the backend (port 8000) and everything else to the frontend (port 4200) — with one exception: `/todos` is also the Angular page, so a browser navigation to it (`Accept: text/html` — a refresh, a bookmark, a link) must go to the frontend, otherwise it gets the API's JSON (see the Caddyfile below).
+When the app is served from a real domain, put a TLS-terminating reverse proxy (e.g. Caddy or nginx) in front of it: route `/auth`, `/todos`, `/users`, `/categories`, `/push` and `/uploads` to the backend (port 8000) and everything else to the frontend (port 4200) — with one exception: `/todos` is also the Angular page, so a browser navigation to it (`Accept: text/html` — a refresh, a bookmark, a link) must go to the frontend, otherwise it gets the API's JSON (see the Caddyfile below).
 
 `docker-compose.yml` publishes every port on `127.0.0.1` only (backend 8000, frontend 4200, PostgreSQL 5433), so run the proxy on the host and point it at `127.0.0.1:8000` / `127.0.0.1:4200`; nothing is reachable from outside without it. MailHog and pgAdmin don't run in production. To look at the production database, use `make shell-db STACK=prod` on the server, or an SSH tunnel to PostgreSQL (`ssh -L 5433:127.0.0.1:5433 <user>@<server>`) and a client on your machine.
 
@@ -750,7 +748,7 @@ todo.example.com {
 		reverse_proxy 127.0.0.1:4200
 	}
 
-	@api path /auth /auth/* /todos /todos/* /users /users/* /categories /categories/* /groups /groups/* /push /push/* /uploads/*
+	@api path /auth /auth/* /todos /todos/* /users /users/* /categories /categories/* /push /push/* /uploads/*
 	handle @api {
 		reverse_proxy 127.0.0.1:8000
 	}
