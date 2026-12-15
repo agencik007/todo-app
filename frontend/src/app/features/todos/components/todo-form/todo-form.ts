@@ -301,6 +301,9 @@ export class TodoFormComponent {
 
   /** Called when the dialog closes, so a failed save keeps what was typed. */
   reset(): void {
+    // Closed with Escape or Enter the title still has focus, and losing it
+    // afterwards would mark the emptied field as touched again.
+    this.titleInput()?.nativeElement.blur();
     this.todoModel.set({
       title: '',
       description: '',

@@ -5,7 +5,7 @@ Todo routes - CRUD operations for todo items.
 from datetime import UTC, date, datetime, time
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from slowapi.util import get_remote_address
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -163,7 +163,6 @@ def get_todos(
     skip: int = 0,
     limit: int | None = None,
     categoryId: int | None = None,
-    groupId: int | None = Query(None, include_in_schema=False),  # LEGACY-GROUPS
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_verified_user),
 ) -> list[Todo]:
@@ -187,8 +186,6 @@ def get_todos(
         .filter(TodoModel.user_id == current_user.id)
     )
 
-    categoryId = groupId if categoryId is None else categoryId  # LEGACY-GROUPS
-
     # Filter by category_id if provided
     if categoryId is not None:
         query = query.filter(TodoModel.category_id == categoryId)
@@ -202,10 +199,6 @@ def get_todos(
 
 
 @router.post("/suggest-category", response_model=CategorySuggestion)
-# LEGACY-GROUPS
-@router.post(
-    "/suggest-group", response_model=CategorySuggestion, include_in_schema=False
-)
 @limiter.limit("60/minute")
 def suggest_category_for_todo(
     request: Request,
