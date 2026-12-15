@@ -1,6 +1,26 @@
 {
   "releases": [
     {
+      "version": "1.8.1",
+      "date": "2026-12-13",
+      "title": {
+        "pl": "Czysty formularz zadania",
+        "en": "A clean new-task form"
+      },
+      "highlights": [
+        {
+          "pl": "Ponownie otwarty formularz nowego zadania nie pokazuje już od razu błędu o braku tytułu.",
+          "en": "The new-task form no longer shows a missing-title error as soon as you reopen it."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Poprawiono komunikat „tytuł jest wymagany”, który pojawiał się przed wpisaniem czegokolwiek.",
+          "en": "Fixed the “title is required” message appearing before anything was typed."
+        }
+      ]
+    },
+    {
       "version": "1.8.0",
       "date": "2026-12-13",
       "title": {
