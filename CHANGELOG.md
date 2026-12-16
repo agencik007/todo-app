@@ -4,6 +4,14 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.9.0 — 16 grudnia 2026
+
+**Tokeny API**
+
+- Nowa sekcja „Tokeny API” w ustawieniach: utworzysz w niej token z wybranym dostępem i ważnością, a token, którego już nie używasz, unieważnisz.
+- Token działa tylko z zadaniami i kategoriami – nie daje dostępu do ustawień konta.
+- Reset hasła unieważnia wszystkie tokeny.
+
 ## 1.8.1 — 13 grudnia 2026
 
 **Czysty formularz zadania**
