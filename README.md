@@ -20,7 +20,8 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Backend Tests** - 718 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Sign in with Google and GitHub** - optional buttons on the login and register pages next to email and password; a signed-in user connects or disconnects a provider under Settings → Connected accounts, and an account without a password can set one or delete itself through an emailed link. Off until the OAuth keys are set; see [Social login](#social-login-google-github)
-- ✅ **API tokens** - under Settings → API tokens a user creates a named token (read-only, or read and change tasks; 30, 90 or 365 days or no expiration), copies it once and revokes it later, so scripts and integrations such as Claude can work with their tasks; see [Available endpoints](#available-endpoints)
+- ✅ **API tokens** - under Settings → API tokens a user creates a named token (read-only, or read and change tasks; 30, 90 or 365 days or no expiration), copies it once and revokes it later, so scripts and integrations can work with their tasks; see [Available endpoints](#available-endpoints)
+- ✅ **Claude Desktop integration** - an MCP server (`mcp/`) that lets Claude add, list and complete tasks through an API token, e.g. adding action items from a conversation on its own; see [Claude Desktop (MCP server)](#claude-desktop-mcp-server)
 - ✅ **Starter categories and local AI category suggestions** - a first-sign-in picker for starter categories and a category suggestion while typing a new task, computed by a small multilingual embedding model that runs inside the backend (no external AI service, no data leaves the server)
 - ✅ **E2E Tests** - Playwright tests of the full stack (register, verify email via MailHog, login, onboarding, tasks, due dates, category suggestions, social login against a fake provider)
 - ✅ **CI/CD** - GitHub Actions runs lint, tests, builds and E2E tests on every pull request and push to `develop`, then deploys `develop` to production
@@ -338,6 +339,39 @@ A new pair invalidates every existing browser subscription, so change it only on
 6. Close the app's tab but keep Firefox running: the notification arrives within about 30 seconds of the time (on Windows allow notifications for Firefox and turn Focus Assist off), and clicking it opens `/todos`.
 7. `make e2e-down`, then start the dev stack again with `make dev`.
 
+### Claude Desktop (MCP server)
+
+`mcp/` holds a small [MCP](https://modelcontextprotocol.io) server that lets Claude Desktop (or any other MCP client) work with your tasks: when a conversation produces something you should do, Claude can add it to the app on its own. It runs on your computer, started by Claude Desktop, and talks to the API with an API token; it is not part of the Docker stack.
+
+Tools: `add_todo` and `add_todos` (title, description, due date and time, a category by name, a reminder), `list_todos` (open, completed or all, with a text and category filter), `complete_todo`, `update_todo` and `list_categories`. There is no delete tool on purpose.
+
+1. **Create a token** in the app: Settings → API tokens → New token, access "Read and change tasks". Copy it (it is shown once).
+2. **Install the server** (Python 3.12+). With [uv](https://docs.astral.sh/uv/) nothing needs installing: the config below runs it with `uv run`. Without uv, make a virtualenv: `cd mcp && python -m venv .venv && .venv/bin/pip install .` (on Windows `.venv\Scripts\pip install .`); the command is then `mcp/.venv/bin/todo-mcp` (`mcp\.venv\Scripts\todo-mcp.exe`).
+3. **Add it to Claude Desktop**: Settings → Developer → Edit Config opens `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`). Add, with your absolute path, API URL and token:
+
+   ```json
+   {
+     "mcpServers": {
+       "todo-app": {
+         "command": "uv",
+         "args": ["run", "--directory", "/absolute/path/to/todo-app/mcp", "todo-mcp"],
+         "env": {
+           "TODO_API_URL": "http://localhost:8000",
+           "TODO_API_TOKEN": "tda_..."
+         }
+       }
+     }
+   }
+   ```
+
+   Without uv, set `"command"` to the absolute path of `todo-mcp` from step 2 and drop `"args"`. If Claude Desktop can't find `uv`, use its absolute path (`which uv`).
+
+4. **Restart Claude Desktop.** "todo-app" appears among the connectors in a chat; Claude asks for permission the first time it uses a tool (you can allow it always). The server's instructions tell Claude to add concrete action items on its own; for a stronger habit, add a line such as "Add action items from our conversations to my todo app" to your Claude preferences or a project's instructions.
+
+`TODO_API_URL` is the API, not the frontend: `http://localhost:8000` for `make dev`, your production API URL otherwise. The token is a password to your tasks: keep it only in this config file, and revoke it in Settings → API tokens if it leaks (a password reset revokes every token). A rejected token makes the tools answer with what to do, which Claude passes on.
+
+Development: `cd mcp && pip install -e ".[dev]"`, then `ruff check .`, `ruff format .` and `python -m pytest` (see `mcp/AGENTS.md`).
+
 ## 🏃‍♂️ Running the app
 
 ### Option 1: Running without Docker
@@ -496,6 +530,7 @@ make e2e-down                   # stop it and drop its data
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `backend`  | `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database (the migrations must build the schema the models describe) and the full `pytest` suite (with the coverage gate) against PostgreSQL 15 |
 | `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier), `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date) and `npm run build` (SSR + prerender)                                                             |
+| `mcp`      | `ruff check`, `ruff format --check` and `pytest` for the MCP server in `mcp/` (its tools against a fake API)                                                                                                                             |
 | `e2e`      | Builds the production Docker images, starts `docker/docker-compose.e2e.yml` and runs the Playwright tests                                                                                                                                |
 
 To reproduce the backend job locally, format and lint with `ruff format` / `ruff check` in `backend/` (configured in `backend/ruff.toml`; use the version pinned in `requirements-dev.txt`; the pre-commit hook already does this for staged files) and run `make test-backend`. For the frontend job, run `npm run lint`, `npm run format:check` and `npm run check-releases` in `frontend/` (`npx prettier --write .` fixes formatting). For the e2e job, run `make test-e2e`; when it fails in CI, the HTML report (with traces and screenshots) is attached to the run as the `playwright-report` artifact.
@@ -955,6 +990,7 @@ todo-app/
 │   └── ...
 ├── docs/                    # Design notes and plans (e.g. pwa-plan.md)
 ├── docker/                  # Dockerfiles, docker-compose files (incl. the e2e stack), docker.env.example
+├── mcp/                     # MCP server for Claude Desktop (todo_mcp/, tests/, pyproject.toml, AGENTS.md); runs on the host
 ├── e2e/                     # Playwright end-to-end tests (fixtures/, pages/, tests/, fake-oauth/ = fake GitHub, AGENTS.md)
 ├── .github/workflows/       # CI, CD and nightly off-server DB backups (GitHub Actions)
 ├── .husky/                  # Git hooks: pre-commit (lint-staged), post-checkout (syncs the dev stack)
