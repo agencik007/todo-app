@@ -70,6 +70,9 @@ class User(Base):
     oauth_accounts = relationship(
         "OAuthAccount", back_populates="owner", cascade="all, delete-orphan"
     )
+    api_tokens = relationship(
+        "ApiToken", back_populates="owner", cascade="all, delete-orphan"
+    )
 
     @property
     def has_password(self) -> bool:

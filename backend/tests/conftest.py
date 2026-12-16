@@ -275,6 +275,8 @@ def authenticated_client(test_user):
         get_current_active_user,
         get_current_user,
         get_current_verified_user,
+        todos_reader,
+        todos_writer,
     )
     from main import app
 
@@ -315,6 +317,9 @@ def authenticated_client(test_user):
     app.dependency_overrides[get_current_verified_user] = (
         override_get_current_verified_user
     )
+    # Routes that also accept API tokens resolve the user the same way
+    app.dependency_overrides[todos_reader] = override_get_current_verified_user
+    app.dependency_overrides[todos_writer] = override_get_current_verified_user
 
     # Create client with all overrides applied
     with TestClient(app) as client:
@@ -325,6 +330,8 @@ def authenticated_client(test_user):
     app.dependency_overrides.pop(get_current_user, None)
     app.dependency_overrides.pop(get_current_active_user, None)
     app.dependency_overrides.pop(get_current_verified_user, None)
+    app.dependency_overrides.pop(todos_reader, None)
+    app.dependency_overrides.pop(todos_writer, None)
 
 
 @pytest.fixture(scope="function")
@@ -438,6 +445,8 @@ def second_authenticated_client(second_user):
         get_current_active_user,
         get_current_user,
         get_current_verified_user,
+        todos_reader,
+        todos_writer,
     )
     from main import app
 
@@ -466,6 +475,9 @@ def second_authenticated_client(second_user):
     app.dependency_overrides[get_current_verified_user] = (
         override_get_current_verified_user
     )
+    # Routes that also accept API tokens resolve the user the same way
+    app.dependency_overrides[todos_reader] = override_get_current_verified_user
+    app.dependency_overrides[todos_writer] = override_get_current_verified_user
 
     # Create client
     with TestClient(app) as client:
@@ -476,3 +488,5 @@ def second_authenticated_client(second_user):
     app.dependency_overrides.pop(get_current_user, None)
     app.dependency_overrides.pop(get_current_active_user, None)
     app.dependency_overrides.pop(get_current_verified_user, None)
+    app.dependency_overrides.pop(todos_reader, None)
+    app.dependency_overrides.pop(todos_writer, None)
