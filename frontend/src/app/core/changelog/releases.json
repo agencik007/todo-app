@@ -1,6 +1,30 @@
 {
   "releases": [
     {
+      "version": "1.10.0",
+      "date": "2026-12-17",
+      "title": {
+        "pl": "Zadania w Claude Code",
+        "en": "Your tasks in Claude Code"
+      },
+      "highlights": [
+        {
+          "pl": "Podłącz Claude Code do swoich zadań jednym poleceniem: wystarczy adres aplikacji i token API, nic nie trzeba instalować.",
+          "en": "Connect Claude Code to your tasks with one command: the app's address and an API token are all it needs, nothing to install."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Claude Code łączy się z aplikacją pod adresem /mcp i może dodawać, wyświetlać, zmieniać i oznaczać jako wykonane Twoje zadania. Polecenie znajdziesz w README.",
+          "en": "Claude Code connects to the app at /mcp and can add, list, change and complete your tasks. The command is in the README."
+        },
+        {
+          "pl": "Claude działa tylko na zadaniach właściciela tokenu i niczego nie usuwa; unieważniony token od razu przestaje działać.",
+          "en": "Claude works only on the token owner's tasks and deletes nothing; a revoked token stops working right away."
+        }
+      ]
+    },
+    {
       "version": "1.9.0",
       "date": "2026-12-16",
       "title": {
