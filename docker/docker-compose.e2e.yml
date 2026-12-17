@@ -3,8 +3,8 @@
 # Run it as its own compose project (-p todo-e2e): throwaway database on tmpfs,
 # production images (SSR frontend), rate limiting off (TESTING=1). The frontend
 # calls the API at http://localhost:8000, so it publishes the same ports as the
-# dev stack (4200, 8000, 8025) and the fake provider adds 9400 - stop the dev
-# stack (`make down`) first.
+# dev stack (4200, 8000, 8001, 8025) and the fake provider adds 9400 - stop the
+# dev stack (`make down`) first.
 #
 # Test-only credentials; never reuse them anywhere else.
 
@@ -60,7 +60,8 @@ services:
       - DEBUG=False
       - TESTING=1
       - AI_SUGGESTIONS_ENABLED=${AI_SUGGESTIONS_ENABLED:-true}
-      - ALLOWED_HOSTS=localhost,127.0.0.1
+      # "backend": the MCP server calls the API by its service name
+      - ALLOWED_HOSTS=localhost,127.0.0.1,backend
       - CORS_ORIGINS=http://localhost:4200
       - FRONTEND_URL=http://localhost:4200
       - USE_MAILHOG=true
@@ -137,6 +138,31 @@ services:
       timeout: 5s
       retries: 30
       start_period: 5s
+
+  # Remote MCP server (tests/mcp.spec.ts), called by the tests on localhost:8001
+  mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      - TODO_API_URL=http://backend:8000
+      - MCP_ALLOWED_HOSTS=localhost,127.0.0.1
+    ports:
+      - "8001:8001"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s = socket.socket(); s.connect(('localhost', 8001)); s.close()",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   frontend:
     build:

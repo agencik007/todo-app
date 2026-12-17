@@ -1,5 +1,5 @@
 # Todo App - Docker Development Commands
-.PHONY: help dev prod build up down restart logs logs-backend logs-worker logs-frontend logs-db logs-pgadmin \
+.PHONY: help dev prod build up down restart logs logs-backend logs-worker logs-mcp logs-frontend logs-db logs-pgadmin \
 	clean clean-volumes shell-backend shell-db migrate test-backend lint-frontend status \
 	quick-start quick-dev test-e2e e2e-up e2e-down deploy deploy-rollback-db backup-db restore-db
 
@@ -137,6 +137,9 @@ logs-backend: ## Show backend logs
 logs-worker: ## Show reminder worker logs
 	$(COMPOSE) logs -f reminder-worker
 
+logs-mcp: ## Show remote MCP server logs
+	$(COMPOSE) logs -f mcp
+
 logs-frontend: ## Show frontend logs
 	$(COMPOSE) logs -f frontend
 
@@ -169,7 +172,7 @@ lint-frontend: ## Run frontend lint (there is no frontend test runner yet)
 
 # End-to-end tests. The stack runs in Docker; Playwright runs on the host (needs Node 22)
 # because the frontend calls the API at http://localhost:8000. Stop the dev stack first.
-e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8025/9400)
+e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8001/8025/9400)
 	$(COMPOSE_E2E) up --build --wait
 
 e2e-down: ## Stop the e2e stack and drop its data
@@ -190,6 +193,7 @@ quick-start: build up ## Build and start production environment
 	@echo "📱 Frontend: http://localhost:4200"
 	@echo "🔧 Backend API: http://localhost:8000"
 	@echo "📊 API Docs: http://localhost:8000/docs"
+	@echo "🤖 MCP server: http://localhost:8001/mcp"
 	@echo "🗄️ Database: localhost:5433"
 	@echo "🛠️ PgAdmin: http://localhost:5050"
 
