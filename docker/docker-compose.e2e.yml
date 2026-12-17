@@ -31,7 +31,7 @@ services:
   # A fake GitHub (e2e/fake-oauth/server.py): the browser opens its authorize
   # page on localhost:9400, the backend calls it as fake-oauth:9400.
   fake-oauth:
-    image: python:3.13-slim
+    image: python:3.15-slim
     command: ["python", "/fake-oauth/server.py"]
     volumes:
       - ../e2e/fake-oauth:/fake-oauth:ro
