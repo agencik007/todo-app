@@ -12,6 +12,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    StringConstraints,
     UrlConstraints,
     field_validator,
 )
@@ -19,6 +20,7 @@ from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError, Url
 
 from config.oauth import OAuthProvider
+from models.api_token import ApiTokenScope
 from models.category import CategoryColor
 from services.push_endpoints import is_allowed_push_endpoint
 
@@ -444,3 +446,47 @@ class PushResult(CamelBaseModel):
     """Result of a push endpoint: an API message code."""
 
     message: str
+
+
+# =============================================================================
+# API Token Schemas
+# =============================================================================
+
+
+class ApiTokenCreate(CamelBaseModel):
+    """A new API token for a script or an integration."""
+
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)
+    ]
+    scopes: list[ApiTokenScope] = Field(min_length=1)
+    expires_in_days: int | None = Field(
+        default=None,
+        ge=1,
+        le=365,
+        description="Lifetime in days; null for a token that never expires",
+    )
+
+    @field_validator("scopes")
+    @classmethod
+    def unique_scopes(cls, v: list[ApiTokenScope]) -> list[ApiTokenScope]:
+        return list(dict.fromkeys(v))
+
+
+class ApiToken(CamelBaseModel):
+    """An API token as listed to its owner (never the token itself)."""
+
+    id: int
+    name: str
+    token_prefix: str = Field(description="Start of the token, to tell it apart")
+    scopes: list[ApiTokenScope]
+    expires_at: datetime | None
+    last_used_at: datetime | None
+    created_at: datetime
+
+
+class ApiTokenCreated(ApiToken):
+    """A token just created: the only response that carries its value."""
+
+    token: str = Field(description="The token; it is not shown again")
+    message: str | None = None

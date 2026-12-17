@@ -1,6 +1,34 @@
 {
   "releases": [
     {
+      "version": "1.9.0",
+      "date": "2026-12-16",
+      "title": {
+        "pl": "Tokeny API",
+        "en": "API tokens"
+      },
+      "highlights": [
+        {
+          "pl": "Utwórz w ustawieniach token API, aby skrypty i integracje, np. Claude, mogły czytać i zmieniać Twoje zadania.",
+          "en": "Create an API token in the settings so scripts and integrations, e.g. Claude, can read and change your tasks."
+        }
+      ],
+      "changes": [
+        {
+          "pl": "Nowa sekcja „Tokeny API” w ustawieniach: utworzysz w niej token z wybranym dostępem i ważnością, a token, którego już nie używasz, unieważnisz.",
+          "en": "A new “API tokens” section in the settings: create a token with the access and expiration you choose, and revoke one you no longer use."
+        },
+        {
+          "pl": "Token działa tylko z zadaniami i kategoriami – nie daje dostępu do ustawień konta.",
+          "en": "A token works only with tasks and categories – it gives no access to your account settings."
+        },
+        {
+          "pl": "Reset hasła unieważnia wszystkie tokeny.",
+          "en": "Resetting your password revokes all your tokens."
+        }
+      ]
+    },
+    {
       "version": "1.8.1",
       "date": "2026-12-13",
       "title": {

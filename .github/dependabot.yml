@@ -56,6 +56,19 @@ updates:
         # own PR so they don't block the other updates.
         exclude-patterns: [ruff]
 
+  # mcp/pyproject.toml + uv.lock: the MCP server Claude Desktop runs on the
+  # user's computer (`uv run` installs the locked versions)
+  - package-ecosystem: uv
+    directory: /mcp
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(mcp)
+    groups:
+      mcp-minor:
+        update-types: [minor, patch]
+        exclude-patterns: [ruff]
+
   - package-ecosystem: npm
     directory: /frontend
     schedule:

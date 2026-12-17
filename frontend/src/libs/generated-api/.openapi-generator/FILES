@@ -3,6 +3,7 @@ README.md
 api.base.service.ts
 api.module.ts
 api/api.ts
+api/apiTokens.service.ts
 api/auth.service.ts
 api/categories.service.ts
 api/health.service.ts
@@ -14,6 +15,10 @@ encoder.ts
 git_push.sh
 index.ts
 model/accountDeletionConfirm.ts
+model/apiToken.ts
+model/apiTokenCreate.ts
+model/apiTokenCreated.ts
+model/apiTokenScope.ts
 model/category.ts
 model/categoryCatalogItem.ts
 model/categoryColor.ts

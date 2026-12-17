@@ -1260,6 +1260,128 @@
         ]
       }
     },
+    "/users/me/api-tokens": {
+      "get": {
+        "tags": [
+          "api-tokens"
+        ],
+        "summary": "Get Api Tokens",
+        "description": "List the current user's API tokens that still work, newest first.\n\nArgs:\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    list[ApiToken]: The tokens, without their values.",
+        "operationId": "get_api_tokens_users_me_api_tokens_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiToken"
+                  },
+                  "type": "array",
+                  "title": "Response Get Api Tokens Users Me Api Tokens Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "api-tokens"
+        ],
+        "summary": "Create Token",
+        "description": "Create an API token. Its value is in this response only.\n\nArgs:\n    request: FastAPI request object (for rate limiting).\n    token_data: Name, scopes and lifetime of the token.\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    ApiTokenCreated: The token with its value.\n\nRaises:\n    HTTPException: 400 if the user has too many tokens, 401 if the user's\n        sessions ended while the request was handled.",
+        "operationId": "create_token_users_me_api_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiTokenCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiTokenCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/api-tokens/{tokenId}": {
+      "delete": {
+        "tags": [
+          "api-tokens"
+        ],
+        "summary": "Revoke Token",
+        "description": "Revoke one of the current user's API tokens; it stops working at once.\n\nArgs:\n    tokenId: ID of the token.\n    current_user: Current authenticated user.\n    db: Database session.\n\nReturns:\n    dict: Success message.\n\nRaises:\n    HTTPException: 404 if the user has no token with that ID.",
+        "operationId": "revoke_token_users_me_api_tokens__tokenId__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tokenId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tokenid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/categories": {
       "get": {
         "tags": [
@@ -1757,6 +1879,201 @@
         ],
         "title": "AccountDeletionConfirm",
         "description": "Schema for confirming account deletion with the emailed token."
+      },
+      "ApiToken": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tokenPrefix": {
+            "type": "string",
+            "title": "Tokenprefix",
+            "description": "Start of the token, to tell it apart"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "type": "array",
+            "title": "Scopes"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastusedat"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tokenPrefix",
+          "scopes",
+          "expiresAt",
+          "lastUsedAt",
+          "createdAt"
+        ],
+        "title": "ApiToken",
+        "description": "An API token as listed to its owner (never the token itself)."
+      },
+      "ApiTokenCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Scopes"
+          },
+          "expiresInDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresindays",
+            "description": "Lifetime in days; null for a token that never expires"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "scopes"
+        ],
+        "title": "ApiTokenCreate",
+        "description": "A new API token for a script or an integration."
+      },
+      "ApiTokenCreated": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tokenPrefix": {
+            "type": "string",
+            "title": "Tokenprefix",
+            "description": "Start of the token, to tell it apart"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "type": "array",
+            "title": "Scopes"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastusedat"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token",
+            "description": "The token; it is not shown again"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tokenPrefix",
+          "scopes",
+          "expiresAt",
+          "lastUsedAt",
+          "createdAt",
+          "token"
+        ],
+        "title": "ApiTokenCreated",
+        "description": "A token just created: the only response that carries its value."
+      },
+      "ApiTokenScope": {
+        "type": "string",
+        "enum": [
+          "todos:read",
+          "todos:write"
+        ],
+        "title": "ApiTokenScope",
+        "description": "What an API token may do."
       },
       "Body_upload_avatar_users_me_avatar_post": {
         "properties": {

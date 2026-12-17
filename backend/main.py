@@ -27,6 +27,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from config.database import Base, engine
 from config.rate_limit import create_limiter
 from routes import (
+    api_tokens_router,
     auth_router,
     categories_router,
     oauth_router,
@@ -263,6 +264,7 @@ app.include_router(auth_router)
 app.include_router(oauth_router)
 app.include_router(todo_router)
 app.include_router(users_router)
+app.include_router(api_tokens_router)
 app.include_router(categories_router)
 app.include_router(push_router)
 

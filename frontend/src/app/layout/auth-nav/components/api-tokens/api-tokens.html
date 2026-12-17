@@ -1,0 +1,202 @@
+@if (tokens() !== null) {
+  <section
+    class="settings-section"
+    aria-labelledby="settings-api-tokens"
+  >
+    <h3
+      id="settings-api-tokens"
+      class="settings-section-title"
+    >
+      {{ 'SETTINGS.API_TOKENS.TITLE' | translate }}
+    </h3>
+
+    <div class="setting-row">
+      <span class="setting-text">
+        <span class="setting-hint">{{ 'SETTINGS.API_TOKENS.HINT' | translate }}</span>
+      </span>
+      <p-button
+        size="small"
+        severity="secondary"
+        icon="pi pi-plus"
+        aria-haspopup="dialog"
+        [outlined]="true"
+        [label]="'SETTINGS.API_TOKENS.CREATE' | translate"
+        [disabled]="!canWrite() || busy()"
+        (onClick)="onOpenCreate()"
+      />
+    </div>
+
+    @for (row of rows(); track row.id) {
+      <div class="setting-row">
+        <span class="setting-text">
+          <span class="setting-label">
+            <i
+              class="pi pi-key"
+              aria-hidden="true"
+            ></i>
+            {{ row.name }}
+          </span>
+          <span class="setting-hint">{{ row.details }}</span>
+        </span>
+        <p-button
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'SETTINGS.API_TOKENS.REVOKE' | translate"
+          [disabled]="!canWrite() || busy()"
+          [ariaLabel]="'SETTINGS.API_TOKENS.REVOKE_ARIA' | translate: { name: row.name }"
+          (onClick)="onRevoke(row)"
+        />
+      </div>
+    }
+    <p-confirm-dialog />
+  </section>
+}
+
+<p-dialog
+  styleClass="premium-dialog"
+  appendTo="body"
+  [visible]="createVisible()"
+  [style]="{ width: '440px', maxWidth: '95vw' }"
+  [resizable]="false"
+  [modal]="true"
+  [header]="
+    (createdToken() ? 'SETTINGS.API_TOKENS.CREATED_TITLE' : 'SETTINGS.API_TOKENS.CREATE_TITLE')
+      | translate
+  "
+  [draggable]="false"
+  [closeAriaLabel]="'COMMON.CLOSE' | translate"
+  (visibleChange)="createVisible.set($event)"
+  (onShow)="onCreateShow()"
+  (onHide)="onCreateHide()"
+>
+  @if (createdToken(); as token) {
+    <div class="token-created">
+      <p class="token-warning">
+        <i
+          class="pi pi-exclamation-triangle"
+          aria-hidden="true"
+        ></i>
+        {{ 'SETTINGS.API_TOKENS.COPY_NOW' | translate }}
+      </p>
+      <app-form-field
+        inputId="api-token-value"
+        [label]="'SETTINGS.API_TOKENS.TOKEN_LABEL' | translate"
+      >
+        <div class="token-value">
+          <input
+            type="text"
+            spellcheck="false"
+            readonly
+            pInputText
+            id="api-token-value"
+            class="w-full"
+            [value]="token"
+          />
+          <p-button
+            severity="secondary"
+            [label]="
+              (copied() ? 'SETTINGS.API_TOKENS.COPIED' : 'SETTINGS.API_TOKENS.COPY') | translate
+            "
+            [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'"
+            (onClick)="onCopy()"
+          />
+        </div>
+      </app-form-field>
+      <div class="dialog-actions">
+        <p-button
+          [label]="'SETTINGS.API_TOKENS.DONE' | translate"
+          (onClick)="createVisible.set(false)"
+        />
+      </div>
+    </div>
+  } @else {
+    <form
+      novalidate
+      class="token-form"
+      (ngSubmit)="onCreate()"
+    >
+      <app-form-field
+        required
+        inputId="api-token-name"
+        [label]="'SETTINGS.API_TOKENS.NAME_LABEL' | translate"
+      >
+        <input
+          type="text"
+          pInputText
+          id="api-token-name"
+          class="w-full"
+          autocomplete="off"
+          #nameInput
+          [placeholder]="'SETTINGS.API_TOKENS.NAME_PLACEHOLDER' | translate"
+          [formField]="tokenForm.name"
+          [class.ng-invalid]="tokenForm.name().invalid() && tokenForm.name().touched()"
+          [class.ng-dirty]="tokenForm.name().invalid() && tokenForm.name().touched()"
+        />
+        @if (tokenForm.name().invalid() && tokenForm.name().touched()) {
+          <small
+            role="alert"
+            class="p-error block mt-1"
+          >
+            {{
+              (tokenForm.name().errors()[0]?.kind === 'maxLength'
+                ? 'SETTINGS.API_TOKENS.NAME_MAX_LENGTH'
+                : 'SETTINGS.API_TOKENS.NAME_REQUIRED'
+              ) | translate
+            }}
+          </small>
+        }
+      </app-form-field>
+
+      <app-form-field
+        inputId="api-token-access"
+        [label]="'SETTINGS.API_TOKENS.ACCESS_LABEL' | translate"
+      >
+        <p-select
+          optionValue="value"
+          optionLabel="label"
+          inputId="api-token-access"
+          class="w-full"
+          appendTo="body"
+          [options]="accessOptions()"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="tokenModel().access"
+          (ngModelChange)="onAccessChange($event)"
+        />
+      </app-form-field>
+
+      <app-form-field
+        inputId="api-token-expiry"
+        [label]="'SETTINGS.API_TOKENS.EXPIRY_LABEL' | translate"
+      >
+        <p-select
+          optionValue="value"
+          optionLabel="label"
+          inputId="api-token-expiry"
+          class="w-full"
+          appendTo="body"
+          [options]="expiryOptions()"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="tokenModel().expiresInDays"
+          (ngModelChange)="onExpiryChange($event)"
+        />
+      </app-form-field>
+
+      <div class="dialog-actions">
+        <p-button
+          type="button"
+          severity="secondary"
+          [text]="true"
+          [label]="'SETTINGS.API_TOKENS.CANCEL' | translate"
+          (onClick)="createVisible.set(false)"
+        />
+        <p-button
+          type="submit"
+          [loading]="busy()"
+          [label]="'SETTINGS.API_TOKENS.CREATE_SUBMIT' | translate"
+          [disabled]="!canWrite()"
+        />
+      </div>
+    </form>
+  }
+</p-dialog>

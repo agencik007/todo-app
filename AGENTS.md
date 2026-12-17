@@ -10,6 +10,7 @@
 | [`backend/AGENTS.md`](backend/AGENTS.md)   | FastAPI code, API messages, pytest, database models, Alembic     |
 | [`frontend/AGENTS.md`](frontend/AGENTS.md) | Angular components, stores, forms, styling and the design system |
 | [`e2e/AGENTS.md`](e2e/AGENTS.md)           | Playwright tests, fixtures and page objects                      |
+| [`mcp/AGENTS.md`](mcp/AGENTS.md)           | The MCP server for Claude Desktop (`mcp/`)                       |
 
 Agents that load nested `AGENTS.md` files automatically pick them up when working in that directory; otherwise open the matching file before changing code there. A change that spans areas (e.g. a new endpoint plus its UI) needs every matching file. Each rule lives in exactly one file — don't copy rules between them.
 
@@ -73,7 +74,7 @@ All major operations are managed via the root `Makefile`. Always prefer Docker-b
 4. **Tests:** if you touched backend logic → run `make test-backend`. The frontend has no unit test runner yet, so lint + `ng build` are the checks there. If you changed a user-facing flow (auth, todos, anything the e2e tests click through) → run `make test-e2e` and update the tests.
 5. **i18n:** new API messages must have keys in both `frontend/src/assets/i18n/en.json` and `pl.json` under `API_MESSAGES`.
 6. **Release notes:** if the change is visible to users (a new feature, a fix they would notice, a change to how something works) → add a release at the top of `releases` in `frontend/src/app/core/changelog/releases.json` **in the same PR** and bump the version: new feature → MINOR, fix → PATCH, breaking change → MAJOR (the newest release's number is the app version; `package.json` versions are unrelated). Write `pl` and `en` texts that describe the effect for the user (no "we", no internals; security fixes only in general terms), up to three `highlights` for the update banner, then run `npm run generate-changelog` in `frontend/` to refresh the root `CHANGELOG.md` (never edit it by hand). Purely technical PRs (refactor, tests, CI, docs, dependency bumps) add no release. If another PR already took your version number, move your entry to the next one. `npm run check-releases` validates the file and CI runs it.
-7. **CI:** `.github/workflows/ci.yml` runs `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database, `pytest`, frontend lint + Prettier check (`npm run format:check`) + release notes check (`npm run check-releases`) + build, and the Playwright e2e tests against the production Docker images on every PR. Run the same checks locally before pushing, and update the workflow when you change the Python/Node versions in `docker/Dockerfile.*`. Every push to `develop` that passes CI is deployed to production by `.github/workflows/deploy.yml` (images to GHCR, then `make deploy` over SSH, which dumps the database and runs the migrations; if the deploy or the smoke test fails, the job restores that dump when the schema changed and redeploys the last good release) — a merge to `develop` is a release.
+7. **CI:** `.github/workflows/ci.yml` runs `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database, `pytest`, frontend lint + Prettier check (`npm run format:check`) + release notes check (`npm run check-releases`) + build, `ruff` + `pytest` for `mcp/`, and the Playwright e2e tests against the production Docker images on every PR. Run the same checks locally before pushing, and update the workflow when you change the Python/Node versions in `docker/Dockerfile.*`. Every push to `develop` that passes CI is deployed to production by `.github/workflows/deploy.yml` (images to GHCR, then `make deploy` over SSH, which dumps the database and runs the migrations; if the deploy or the smoke test fails, the job restores that dump when the schema changed and redeploys the last good release) — a merge to `develop` is a release.
 8. **Docs:** if your change is one of the triggers listed in [Keeping README.md up to date](#keeping-readmemd-up-to-date) → update `README.md` (and the matching `AGENTS.md`, if it affects agent workflow) **in the same change**.
 9. **Git:** commit, branch and open the PR following [Git — commits, branches, PRs](#git--commits-branches-prs).
 
@@ -90,7 +91,7 @@ Optional body explaining why the change was made.
 ```
 
 - **Types:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`, `ci`, `build`.
-- **Scope** (optional, exactly one): `backend`, `frontend`, `auth`, `todos`, `categories`, `ds`, `docker`, `e2e`, `ci`, `security`, `readme`, `agents`. Pick the narrowest one that fits; omit it when the change spans the whole repo.
+- **Scope** (optional, exactly one): `backend`, `frontend`, `auth`, `todos`, `categories`, `ds`, `docker`, `e2e`, `mcp`, `ci`, `security`, `readme`, `agents`. Pick the narrowest one that fits; omit it when the change spans the whole repo.
 - **Subject:** English, imperative mood ("add", not "added"/"adds"), lowercase first letter, no trailing period, at most 72 characters including the prefix.
 - **Body** (optional): separated from the subject by a blank line, wrapped at 72 characters, explains _why_ rather than restating the diff.
 - **Breaking changes:** add `!` after the scope (`feat(auth)!: ...`) and a `BREAKING CHANGE:` footer describing the migration.
@@ -124,7 +125,7 @@ Smooth out login avatar final fade phase      # no type
 backend/
   AGENTS.md      # backend rules (FastAPI, tests, migrations)
   config/        # api_messages.py, database, auth, password validation, rate_limit.py (shared slowapi limiter factory)
-  models/        # SQLAlchemy models (user, todo, category, refresh_token, push_subscription, oauth_account) + schemas.py (Pydantic)
+  models/        # SQLAlchemy models (user, todo, category, refresh_token, push_subscription, oauth_account, api_token) + schemas.py (Pydantic)
   routes/        # FastAPI endpoints
   services/      # business logic
   templates/email/ # Jinja2 email templates (rules in backend/AGENTS.md)
@@ -145,6 +146,7 @@ frontend/src/app/
   layout/
 docs/            # design notes and implementation plans (pwa-plan.md = PWA roadmap)
 docker/          # Dockerfiles and docker-compose configurations (docker-compose.e2e.yml = e2e stack)
+mcp/             # MCP server for Claude Desktop (todo_mcp/, tests/); runs on the host, calls the API with an API token; AGENTS.md = its rules
 e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/, fake-oauth/ (fake GitHub for the social login specs); AGENTS.md = e2e rules
 .github/workflows/ # CI, CD and backup.yml (nightly age-encrypted DB dump as an artifact); .github/dependabot.yml = dependency update PRs
 .husky/          # Git hooks (Husky, installed by `npm install` in the root): pre-commit = lint-staged (Prettier + ESLint on staged frontend files, `ruff` on staged Python — these run on the host); post-checkout = rebuild/migrate the running dev stack after a branch switch
@@ -226,6 +228,6 @@ Rules:
 
 ### Working with AI agents in this repo
 
-- Always use Docker-based commands (`make ...` or `docker-compose exec ...`). Do not rely on locally installed Python/Node — even the backend and `alembic` run through `docker-compose exec backend`. The only exceptions are `npm run generate-api` (see [OpenAPI](#openapi)) and the Playwright runner (see [`e2e/AGENTS.md`](e2e/AGENTS.md)).
+- Always use Docker-based commands (`make ...` or `docker-compose exec ...`). Do not rely on locally installed Python/Node — even the backend and `alembic` run through `docker-compose exec backend`. The only exceptions are `npm run generate-api` (see [OpenAPI](#openapi)), the Playwright runner (see [`e2e/AGENTS.md`](e2e/AGENTS.md)) and the MCP server (see [`mcp/AGENTS.md`](mcp/AGENTS.md)).
 - Use absolute paths, not relative ones.
 - DRY & KISS: do not introduce abstractions speculatively.

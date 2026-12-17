@@ -1,3 +1,5 @@
+export * from './apiTokens.service';
+import { ApiTokensService } from './apiTokens.service';
 export * from './auth.service';
 import { AuthService } from './auth.service';
 export * from './categories.service';
@@ -10,4 +12,4 @@ export * from './todos.service';
 import { TodosService } from './todos.service';
 export * from './users.service';
 import { UsersService } from './users.service';
-export const APIS = [AuthService, CategoriesService, HealthService, PushService, TodosService, UsersService];
+export const APIS = [ApiTokensService, AuthService, CategoriesService, HealthService, PushService, TodosService, UsersService];

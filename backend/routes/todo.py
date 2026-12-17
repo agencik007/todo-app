@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from config.api_messages import ApiMessages, api_error, api_success
-from config.auth import get_current_verified_user
+from config.auth import todos_reader, todos_writer
 from config.database import get_db
 from config.rate_limit import create_limiter
 from models.category import Category as CategoryModel
@@ -25,7 +25,8 @@ from models.schemas import (
 )
 from models.todo import Todo as TodoModel
 from models.user import User
-from services.auth_service import verify_token
+from services.api_tokens import is_api_token
+from services.auth_service import hash_one_time_token, verify_token
 from services.completion import resolve_completed_at
 from services.embedder import (
     Embedder,
@@ -41,8 +42,11 @@ router = APIRouter(prefix="/todos", tags=["todos"])
 
 
 def suggestion_rate_limit_key(request: Request) -> str:
-    """Rate-limit per user (id from the Bearer access token), else per IP."""
+    """Rate-limit per user (id from the Bearer access token), per API token,
+    else per IP."""
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer" and is_api_token(token):
+        return f"api-token:{hash_one_time_token(token)}"
     if scheme.lower() == "bearer" and token:
         payload = verify_token(token, token_type="access")
         if payload and payload.get("sub"):
@@ -164,7 +168,7 @@ def get_todos(
     limit: int | None = None,
     categoryId: int | None = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_reader),
 ) -> list[Todo]:
     """
     Get all todos for current user.
@@ -204,7 +208,7 @@ def suggest_category_for_todo(
     request: Request,
     suggestion_request: CategorySuggestionRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_reader),
     embedder: Embedder | None = Depends(get_embedder),
 ) -> CategorySuggestion:
     """
@@ -249,7 +253,7 @@ def suggest_category_for_todo(
 def read_todo(
     todoId: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_reader),
 ) -> Todo:
     """
     Get a specific todo by ID.
@@ -295,7 +299,7 @@ def create_todo(
     todo: TodoCreate,
     response: Response,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_writer),
     embedder: Embedder | None = Depends(get_loaded_embedder),
 ) -> Todo:
     """
@@ -380,7 +384,7 @@ def update_todo(
     todoId: int,
     todo_update: TodoUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_writer),
     embedder: Embedder | None = Depends(get_loaded_embedder),
 ) -> Todo:
     """
@@ -478,7 +482,7 @@ def update_todo(
 def delete_todo(
     todoId: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_writer),
 ) -> dict:
     """
     Delete a todo.
@@ -520,7 +524,7 @@ def reorder_todo(
     todoId: int,
     reorder_data: TodoUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_writer),
 ) -> Todo:
     """
     Update the index of a todo for drag-and-drop reordering.

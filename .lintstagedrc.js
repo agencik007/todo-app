@@ -15,5 +15,5 @@ module.exports = {
       `eslint --config frontend/eslint.config.js --fix ${filteredFiles.join(" ")}`,
     ];
   },
-  "backend/**/*.py": ["ruff format", "ruff check --fix"],
+  "{backend,mcp}/**/*.py": ["ruff format", "ruff check --fix"],
 };

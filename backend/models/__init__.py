@@ -2,6 +2,7 @@
 Models package - SQLAlchemy models and Pydantic schemas.
 """
 
+from models.api_token import ApiToken, ApiTokenScope
 from models.category import Category, CategoryColor
 from models.oauth_account import OAuthAccount
 from models.push_subscription import PushSubscription
@@ -45,6 +46,8 @@ __all__ = [
     "RefreshToken",
     "PushSubscription",
     "OAuthAccount",
+    "ApiToken",
+    "ApiTokenScope",
     # Category schemas
     "CategoryBase",
     "CategoryCreate",

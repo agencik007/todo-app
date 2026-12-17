@@ -128,6 +128,11 @@ export class UserMenu {
     return new ConnectedAccounts(this.settingsDialog());
   }
 
+  /** The "API tokens" section of the settings dialog. */
+  apiTokens(): ApiTokens {
+    return new ApiTokens(this.page, this.settingsDialog());
+  }
+
   async logout(email: string): Promise<void> {
     await this.open(email);
     await this.page.getByRole('button', { name: 'Logout' }).click();
@@ -159,5 +164,47 @@ export class ConnectedAccounts {
   /** A row of the section by its label (`GitHub`, `Password`). */
   row(name: string): Locator {
     return this.section.locator('.setting-row').filter({ hasText: name });
+  }
+}
+
+/** The "API tokens" section of the settings dialog and its create dialog. */
+export class ApiTokens {
+  readonly section: Locator;
+  readonly newToken: Locator;
+
+  constructor(
+    readonly page: Page,
+    dialog: Locator,
+  ) {
+    this.section = dialog.getByRole('region', { name: 'API tokens' });
+    this.newToken = this.section.getByRole('button', { name: 'New token' });
+  }
+
+  /** A token's row by its name. */
+  row(name: string): Locator {
+    return this.section.locator('.setting-row').filter({ hasText: name });
+  }
+
+  /** Creates a token through the dialog and returns its value, shown once. */
+  async create(name: string, access?: 'Read tasks'): Promise<string> {
+    await this.newToken.click();
+    const dialog = this.page.getByRole('dialog', { name: 'New API token' });
+    await dialog.getByLabel('Name').fill(name);
+    if (access) {
+      await dialog.locator('#api-token-access').click();
+      await this.page.getByRole('option', { name: access }).click();
+    }
+    await dialog.getByRole('button', { name: 'Create token' }).click();
+
+    const created = this.page.getByRole('dialog', { name: 'Token created' });
+    const value = await created.getByLabel('Your token').inputValue();
+    await created.getByRole('button', { name: 'Done' }).click();
+    await expect(created).toBeHidden();
+    return value;
+  }
+
+  async revoke(name: string): Promise<void> {
+    await this.section.getByRole('button', { name: `Revoke the token “${name}”` }).click();
+    await this.page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click();
   }
 }

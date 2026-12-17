@@ -7,7 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages, api_error, api_success
-from config.auth import get_current_verified_user
+from config.auth import get_current_verified_user, todos_reader
 from config.category_catalog import CATEGORY_CATALOG
 from config.database import get_db
 from models.category import Category as CategoryModel
@@ -105,7 +105,7 @@ def create_categories_for_user(
 @router.get("", response_model=list[Category])
 def get_categories(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_reader),
 ) -> list[Category]:
     """
     Get all categories for the current user.
@@ -149,7 +149,7 @@ def get_category_catalog(
 def read_category(
     categoryId: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_verified_user),
+    current_user: User = Depends(todos_reader),
 ) -> Category:
     """
     Get a specific category by ID.

@@ -39,6 +39,7 @@ Use `fastapi.HTTPException` with appropriate status codes from `fastapi.status`.
 - **First proof of the mailbox** (`prove_email`) ends every session (refresh and access tokens) under a `FOR UPDATE` on the user row that it takes itself.
 - **Logout** revokes its single refresh token (`revoke_refresh_token`) without a lock.
 - **Access tokens** carry the user's `session_version`, so bumping it (`end_issued_access_tokens`) ends them at once.
+- **API tokens** (`services/api_tokens.py`) store the `session_version` they were created under and stop working when it moves on, so every event above that ends sessions ends them too; `create_api_token` checks the version under `lock_user`. A route accepts them only if it depends on `todos_reader` or `todos_writer` (`config/auth.py`); everything on `get_current_verified_user` refuses them. Give a new route one of those only if a script should reach it, never for account, session or token routes. `tests/conftest.py` overrides both in `authenticated_client`.
 
 ---
 
@@ -59,7 +60,7 @@ Every email the backend sends follows the same rules, so a new one looks and beh
 
 ## Testing
 
-- The full suite is 682 tests; run with `make test-backend`. `pytest.ini` enforces at least 80% coverage.
+- The full suite is 718 tests; run with `make test-backend`. `pytest.ini` enforces at least 80% coverage.
 - Single test: `docker-compose -f docker/docker-compose.yml --env-file docker/docker.env exec backend python -m pytest tests/test_filename.py::test_function_name`.
 - Test and lint tools (pytest, pytest-asyncio, pytest-cov, httpx, ruff) live in `backend/requirements-dev.txt`, not `requirements.txt`: the production image installs runtime dependencies only, the dev container (`target: dev`) and CI install both.
 - Tests never use the application database: `conftest.py` derives `<db>_test` from `DATABASE_URL` (created automatically if the DB user has permission), or uses `TEST_DATABASE_URL` if set.
@@ -94,6 +95,7 @@ Every email the backend sends follows the same rules, so a new one looks and beh
 **Before generating a migration**, make sure every model is imported in `backend/migrations/env.py`:
 
 ```python
+from models.api_token import ApiToken  # noqa: F401
 from models.category import Category  # noqa: F401
 from models.oauth_account import OAuthAccount  # noqa: F401
 from models.push_subscription import PushSubscription  # noqa: F401
