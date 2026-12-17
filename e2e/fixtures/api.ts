@@ -157,3 +157,18 @@ export async function todosViaApi(request: APIRequestContext, user: TestUser): P
   expect(response.ok(), await response.text()).toBeTruthy();
   return response.json();
 }
+
+/** Creates an API token (`tda_...`) for `user` through the API and returns it. */
+export async function createApiTokenViaApi(
+  request: APIRequestContext,
+  user: TestUser,
+  scopes: string[] = ['todos:read', 'todos:write'],
+): Promise<string> {
+  const token = await loginViaApi(request, user);
+  const response = await request.post(`${urls.api}/users/me/api-tokens`, {
+    data: { name: 'Claude Code', scopes },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(response.status(), await response.text()).toBe(201);
+  return (await response.json()).token;
+}
