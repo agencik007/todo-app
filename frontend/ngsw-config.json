@@ -41,6 +41,7 @@
     "!/users/**",
     "!/categories/**",
     "!/uploads/**",
+    "!/mcp",
     "!/docs",
     "!/redoc",
     "!/openapi.json",
