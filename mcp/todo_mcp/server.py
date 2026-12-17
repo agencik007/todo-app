@@ -3,11 +3,12 @@ MCP server that lets Claude (or any MCP client) read, add and complete tasks
 in the todo app, through an API token.
 
 Run it with TODO_API_URL and TODO_API_TOKEN set; MCP clients such as Claude
-Desktop start it as a subprocess and talk to it over stdio.
+Desktop start it as a subprocess and talk to it over stdio. `http_server.py`
+serves the same tools over HTTP.
 """
 
 from datetime import date, time
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
@@ -128,9 +129,12 @@ def _todo_body(todo: NewTodo, category_id: int | None) -> dict:
     }
 
 
-def build_server(api: TodoApi) -> MCPServer:
-    """The MCP server, with every tool calling the todo app through `api`."""
-    mcp = MCPServer("todo-app", instructions=INSTRUCTIONS)
+def build_server(api: TodoApi, **options: Any) -> MCPServer:
+    """
+    The MCP server, with every tool calling the todo app through `api`;
+    `options` go to `MCPServer` (the HTTP server's authentication).
+    """
+    mcp = MCPServer("todo-app", instructions=INSTRUCTIONS, **options)
 
     async def create(todo: NewTodo) -> TodoItem:
         if todo.due_time is not None and todo.due_date is None:

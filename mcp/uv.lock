@@ -755,6 +755,7 @@ source = { editable = "." }
 dependencies = [
     { name = "httpx2" },
     { name = "mcp" },
+    { name = "uvicorn" },
 ]
 
 [package.optional-dependencies]
@@ -769,6 +770,7 @@ requires-dist = [
     { name = "mcp", specifier = "==2.3.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.2.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.17.7" },
+    { name = "uvicorn", specifier = ">=0.58" },
 ]
 provides-extras = ["dev"]
 

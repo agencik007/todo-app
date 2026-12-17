@@ -4,9 +4,12 @@ Client for the todo app's REST API, authenticated with an API token.
 
 import os
 import uuid
+from collections.abc import Generator
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any
 
 import httpx2
+from mcp.server.auth.middleware.auth_context import get_access_token
 
 from todo_mcp.errors import TodoApiError
 
@@ -43,6 +46,30 @@ class TodoApi:
             )
         )
 
+    @classmethod
+    def for_mcp_requests(
+        cls, base_url: str, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> "TodoApi":
+        """
+        One client for every user of the HTTP server: each call carries the API
+        token of the MCP request it serves (`transport` is for tests).
+        """
+        return cls(
+            httpx2.AsyncClient(
+                base_url=base_url.rstrip("/"),
+                auth=McpRequestToken(),
+                # Store no cookies: a cookie set in one user's response would
+                # go out with the next user's request.
+                cookies=CookieJar(policy=DefaultCookiePolicy(allowed_domains=[])),
+                timeout=TIMEOUT_SECONDS,
+                transport=transport,
+            )
+        )
+
+    @property
+    def base_url(self) -> str:
+        return str(self._client.base_url)
+
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         """Send a request; one retry on a network error (writes carry a clientId)."""
         for attempt in range(2):
@@ -51,9 +78,7 @@ class TodoApi:
                 break
             except httpx2.TransportError as error:
                 if attempt == 1:
-                    raise TodoApiError.unreachable(
-                        str(self._client.base_url)
-                    ) from error
+                    raise TodoApiError.unreachable(self.base_url) from error
         if response.is_error:
             raise TodoApiError.from_response(response)
         return response.json()
@@ -76,3 +101,17 @@ class TodoApi:
 
     async def list_categories(self) -> list[dict]:
         return await self._request("GET", "/categories")
+
+
+class McpRequestToken(httpx2.Auth):
+    """Sends each call with the API token of the current MCP request."""
+
+    def auth_flow(
+        self, request: httpx2.Request
+    ) -> Generator[httpx2.Request, httpx2.Response, None]:
+        access_token = get_access_token()
+        if access_token is None:
+            # The HTTP server answers 401 before a tool runs without a token.
+            raise RuntimeError("No API token in this MCP request")
+        request.headers["Authorization"] = f"Bearer {access_token.token}"
+        yield request

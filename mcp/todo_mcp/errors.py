@@ -8,7 +8,9 @@ from mcp.server.mcpserver.exceptions import ToolError
 TOKEN_REJECTED = (
     "The todo app rejected the API token: it is wrong, expired or was revoked "
     "(a password reset also revokes tokens). Ask the user to create a new token "
-    "in the app under Settings → API tokens and put it in TODO_API_TOKEN."
+    "in the app under Settings → API tokens and put it in this MCP server's "
+    "configuration (TODO_API_TOKEN, or the Authorization header of the remote "
+    "server)."
 )
 
 # What the model is told for the API's message codes it can do something about
@@ -34,8 +36,8 @@ class TodoApiError(ToolError):
     @classmethod
     def unreachable(cls, base_url: str) -> "TodoApiError":
         return cls(
-            f"The todo app at {base_url} cannot be reached. Check that it is "
-            "running and that TODO_API_URL points to its API."
+            f"The todo app at {base_url} cannot be reached. Tell the user: it may "
+            "be down, or TODO_API_URL of this MCP server does not point to its API."
         )
 
     @classmethod

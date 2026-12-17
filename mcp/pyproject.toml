@@ -1,12 +1,14 @@
 [project]
 name = "todo-mcp"
 version = "0.1.0"
-description = "MCP server that lets Claude read, add and complete tasks in the todo app"
+description = "MCP server that lets Claude read, add and complete tasks in the todo app, over stdio or HTTP"
 requires-python = ">=3.12"
 dependencies = [
     "mcp==2.3.0",
     # The HTTP client the MCP SDK itself depends on
     "httpx2>=2.10",
+    # Serves todo-mcp-http (the MCP SDK depends on it too)
+    "uvicorn>=0.58",
 ]
 
 [project.optional-dependencies]
@@ -17,6 +19,7 @@ dev = [
 
 [project.scripts]
 todo-mcp = "todo_mcp.server:main"
+todo-mcp-http = "todo_mcp.http_server:main"
 
 [build-system]
 requires = ["hatchling"]
