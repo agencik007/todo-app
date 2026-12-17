@@ -36,6 +36,7 @@ permissions:
 env:
   BACKEND_IMAGE: ghcr.io/${{ github.repository }}-backend
   FRONTEND_IMAGE: ghcr.io/${{ github.repository }}-frontend
+  MCP_IMAGE: ghcr.io/${{ github.repository }}-mcp
 
 jobs:
   build:
@@ -100,6 +101,19 @@ jobs:
             PRIMEUI_LICENSE=${{ vars.PRIMEUI_LICENSE }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+
+      # The remote MCP server (/mcp). No build args: its settings come from
+      # docker-compose.yml.
+      - name: MCP server image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.mcp
+          push: true
+          tags: ${{ env.MCP_IMAGE }}:${{ steps.sha.outputs.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=mcp
+          cache-to: type=gha,scope=mcp,mode=max
 
   deploy:
     name: Deploy to production
@@ -209,7 +223,7 @@ jobs:
           rm -f .deploy/backup .deploy/db-revision
           git fetch --quiet origin
           git checkout --quiet --detach $SHA
-          make deploy IMAGE_TAG=$SHA BACKEND_IMAGE=$BACKEND_IMAGE FRONTEND_IMAGE=$FRONTEND_IMAGE
+          make deploy IMAGE_TAG=$SHA BACKEND_IMAGE=$BACKEND_IMAGE FRONTEND_IMAGE=$FRONTEND_IMAGE MCP_IMAGE=$MCP_IMAGE
           EOF
 
       - name: Smoke test
@@ -237,7 +251,9 @@ jobs:
           # database; releases older than the automatic rollback have no such target.
           if grep -q '^deploy-rollback-db:' Makefile; then make deploy-rollback-db; fi
           git checkout --quiet --detach $prev
-          make deploy IMAGE_TAG=$prev BACKEND_IMAGE=$BACKEND_IMAGE FRONTEND_IMAGE=$FRONTEND_IMAGE
+          # Releases older than the MCP server ignore MCP_IMAGE, and their
+          # deploy removes its container (--remove-orphans).
+          make deploy IMAGE_TAG=$prev BACKEND_IMAGE=$BACKEND_IMAGE FRONTEND_IMAGE=$FRONTEND_IMAGE MCP_IMAGE=$MCP_IMAGE
           EOF
           echo "prev=$prev" >> "$GITHUB_OUTPUT"
 

@@ -104,9 +104,10 @@ services:
     environment:
       <<: *app-env
       AI_SUGGESTIONS_ENABLED: ${AI_SUGGESTIONS_ENABLED:-true}
-      # Required by backend/main.py (comma-separated). "backend" lets other
-      # containers on todo-network reach the API by its service name.
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      # Required by backend/main.py (comma-separated). "backend" is always
+      # appended: other containers on todo-network (the MCP server) call the
+      # API by its service name, also when ALLOWED_HOSTS lists just the domain.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1},backend
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
       # uvicorn only trusts X-Forwarded-For from these peers (default:
       # loopback only, i.e. no one). If you put a reverse proxy in front of
@@ -182,6 +183,44 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+
+  # MCP server for remote clients such as Claude Code (mcp/, todo-mcp-http):
+  # the tools of the Claude Desktop server over Streamable HTTP at /mcp. Every
+  # request brings its own API token, so it holds no secrets, and it keeps no
+  # sessions, so restarts and deploys drop nothing.
+  mcp:
+    image: ${MCP_IMAGE:-todo-mcp}:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    container_name: todo-mcp
+    restart: unless-stopped
+    environment:
+      # The API over todo-network, never through the public address.
+      TODO_API_URL: http://backend:8000
+      # Host names clients reach /mcp at; any other Host header gets 421. The
+      # backend's list: in production, the domain the proxy routes /mcp from.
+      MCP_ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    ports:
+      # Loopback only: the reverse proxy on the host reaches it at 127.0.0.1:8001.
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - todo-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s = socket.socket(); s.connect(('localhost', 8001)); s.close()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   # Angular Frontend
   frontend:

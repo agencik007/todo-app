@@ -7,7 +7,7 @@
 ## Running the tests
 
 - Playwright lives in `e2e/` and tests the running stack from `docker/docker-compose.e2e.yml` (production images, throwaway DB, MailHog, `TESTING=1`). `make test-e2e` starts it, runs everything and tears it down; `make e2e-up` / `make e2e-down` keep it running while you iterate with `cd e2e && npx playwright test`.
-- Stop the dev stack first — both stacks use the same ports (4200, 8000, 8025, plus 9400 for the fake provider below).
+- Stop the dev stack first — both stacks use the same ports (4200, 8000, 8001 for the MCP server, 8025, plus 9400 for the fake provider below).
 - **Exception to Docker-first:** Playwright runs on the host (Node 22) because the frontend calls the API at `http://localhost:8000` — the browser must reach both on `localhost`.
 - CI runs the suite against the production Docker images on every PR.
 
@@ -15,7 +15,7 @@
 
 ## Writing tests
 
-- Layout: `fixtures/` (API and MailHog helpers, test fixtures), `pages/` (page objects), `tests/` (specs).
+- Layout: `fixtures/` (API, MailHog and MCP helpers, test fixtures), `pages/` (page objects), `tests/` (specs). `tests/mcp.spec.ts` talks JSON-RPC to the remote MCP server (`fixtures/mcp.ts`, `urls.mcp`) the way Claude Code does, with tokens from `createApiTokenViaApi`.
 - Every test gets its own user from the `user` / `loggedIn` fixtures in `e2e/fixtures/test.ts` (registered and verified through the API + MailHog). Never share accounts between tests.
 - The `user` fixture has finished the first-sign-in onboarding with no categories, so it lands on `/todos`. `test.use({ onboarded: false })` keeps it on `/welcome` (then `completeOnboardingViaApi(request, user, keys)` creates starter categories); `test.use({ language: 'pl' })` makes a Polish account, whose UI and catalogue category names are Polish.
 - The `user` fixture has also finished the guided tour, whose overlay would block every click: `test.use({ toured: false })` leaves it for a spec about the tour (`pages/tour.page.ts`). A brand-new account made through the UI (registering, social login) gets the tour on its first visit to `/todos`, so a test that goes on to use the page calls `new TourPage(page).skipWhenItStarts()` first.

@@ -4,13 +4,13 @@
 
 ## Where the rules live
 
-| File                                       | Read it when you work on                                         |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `AGENTS.md` (this file)                    | Anything — always applies                                        |
-| [`backend/AGENTS.md`](backend/AGENTS.md)   | FastAPI code, API messages, pytest, database models, Alembic     |
-| [`frontend/AGENTS.md`](frontend/AGENTS.md) | Angular components, stores, forms, styling and the design system |
-| [`e2e/AGENTS.md`](e2e/AGENTS.md)           | Playwright tests, fixtures and page objects                      |
-| [`mcp/AGENTS.md`](mcp/AGENTS.md)           | The MCP server for Claude Desktop (`mcp/`)                       |
+| File                                       | Read it when you work on                                          |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `AGENTS.md` (this file)                    | Anything — always applies                                         |
+| [`backend/AGENTS.md`](backend/AGENTS.md)   | FastAPI code, API messages, pytest, database models, Alembic      |
+| [`frontend/AGENTS.md`](frontend/AGENTS.md) | Angular components, stores, forms, styling and the design system  |
+| [`e2e/AGENTS.md`](e2e/AGENTS.md)           | Playwright tests, fixtures and page objects                       |
+| [`mcp/AGENTS.md`](mcp/AGENTS.md)           | The MCP server (`mcp/`): stdio for Claude Desktop, HTTP at `/mcp` |
 
 Agents that load nested `AGENTS.md` files automatically pick them up when working in that directory; otherwise open the matching file before changing code there. A change that spans areas (e.g. a new endpoint plus its UI) needs every matching file. Each rule lives in exactly one file — don't copy rules between them.
 
@@ -29,6 +29,7 @@ Agents that load nested `AGENTS.md` files automatically pick them up when workin
 - Frontend: `http://localhost:4200`
 - API: `http://localhost:8000`
 - API docs (Swagger): `http://localhost:8000/docs`
+- Remote MCP server (Claude Code): `http://localhost:8001/mcp`
 - pgAdmin: `http://localhost:5050`
 
 ---
@@ -43,26 +44,26 @@ All major operations are managed via the root `Makefile`. Always prefer Docker-b
 
 **Raw commands:** docker-compose always needs the env file. Below, `DC` means `docker-compose -f docker/docker-compose.yml --env-file docker/docker.env` (the dev stack must be running).
 
-| Goal                                                         | Command                                                                       |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Dev environment (hot-reload, front+back+db+pgadmin+mailhog)  | `make dev`                                                                    |
-| Prod environment                                             | `make prod`                                                                   |
-| Deploy prebuilt images (CD runs it on the server)            | `make deploy IMAGE_TAG=<sha> BACKEND_IMAGE=... FRONTEND_IMAGE=...`            |
-| Stop all services                                            | `make down`                                                                   |
-| View logs                                                    | `make logs`, `make logs-backend`, `make logs-worker`, `make logs-frontend`    |
-| Clean environment (containers, images, volumes)              | `make clean`                                                                  |
-| Backend tests                                                | `make test-backend`                                                           |
-| Single backend test                                          | `DC exec backend python -m pytest tests/test_filename.py::test_function_name` |
-| Frontend lint                                                | `make lint-frontend`                                                          |
-| Frontend tests                                               | None yet — `angular.json` has no `test` target                                |
-| E2E tests (Playwright, full stack; stop the dev stack first) | `make test-e2e` — see [`e2e/AGENTS.md`](e2e/AGENTS.md)                        |
-| Migrate to head                                              | `make migrate`                                                                |
-| Database dump to `backups/` (`STACK=prod` for production)    | `make backup-db`                                                              |
-| Restore a dump (replaces the schema; `STACK=prod` for prod)  | `make restore-db BACKUP=backups/<file>.dump`                                  |
-| New migration (autogenerate)                                 | `DC exec backend alembic revision --autogenerate -m "description"`            |
-| Regenerate API types after backend changes                   | `cd frontend && npm run generate-api` — on the host, see [OpenAPI](#openapi)  |
-| Backend shell                                                | `make shell-backend`                                                          |
-| Database shell                                               | `make shell-db`                                                               |
+| Goal                                                         | Command                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Dev environment (hot-reload, front+back+db+pgadmin+mailhog)  | `make dev`                                                                                  |
+| Prod environment                                             | `make prod`                                                                                 |
+| Deploy prebuilt images (CD runs it on the server)            | `make deploy IMAGE_TAG=<sha> BACKEND_IMAGE=... FRONTEND_IMAGE=... MCP_IMAGE=...`            |
+| Stop all services                                            | `make down`                                                                                 |
+| View logs                                                    | `make logs`, `make logs-backend`, `make logs-worker`, `make logs-mcp`, `make logs-frontend` |
+| Clean environment (containers, images, volumes)              | `make clean`                                                                                |
+| Backend tests                                                | `make test-backend`                                                                         |
+| Single backend test                                          | `DC exec backend python -m pytest tests/test_filename.py::test_function_name`               |
+| Frontend lint                                                | `make lint-frontend`                                                                        |
+| Frontend tests                                               | None yet — `angular.json` has no `test` target                                              |
+| E2E tests (Playwright, full stack; stop the dev stack first) | `make test-e2e` — see [`e2e/AGENTS.md`](e2e/AGENTS.md)                                      |
+| Migrate to head                                              | `make migrate`                                                                              |
+| Database dump to `backups/` (`STACK=prod` for production)    | `make backup-db`                                                                            |
+| Restore a dump (replaces the schema; `STACK=prod` for prod)  | `make restore-db BACKUP=backups/<file>.dump`                                                |
+| New migration (autogenerate)                                 | `DC exec backend alembic revision --autogenerate -m "description"`                          |
+| Regenerate API types after backend changes                   | `cd frontend && npm run generate-api` — on the host, see [OpenAPI](#openapi)                |
+| Backend shell                                                | `make shell-backend`                                                                        |
+| Database shell                                               | `make shell-db`                                                                             |
 
 ---
 
@@ -145,8 +146,8 @@ frontend/src/app/
   shared/        # ui/ (design system primitives), components, global-styling, pipes, utils
   layout/
 docs/            # design notes and implementation plans (pwa-plan.md = PWA roadmap)
-docker/          # Dockerfiles and docker-compose configurations (docker-compose.e2e.yml = e2e stack)
-mcp/             # MCP server for Claude Desktop (todo_mcp/, tests/); runs on the host, calls the API with an API token; AGENTS.md = its rules
+docker/          # Dockerfiles (backend, frontend, mcp) and docker-compose configurations (docker-compose.e2e.yml = e2e stack)
+mcp/             # MCP server (todo_mcp/, tests/): stdio for Claude Desktop on the host, Streamable HTTP at /mcp as the `mcp` Docker service (port 8001); calls the API with API tokens; AGENTS.md = its rules
 e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/, fake-oauth/ (fake GitHub for the social login specs); AGENTS.md = e2e rules
 .github/workflows/ # CI, CD and backup.yml (nightly age-encrypted DB dump as an artifact); .github/dependabot.yml = dependency update PRs
 .husky/          # Git hooks (Husky, installed by `npm install` in the root): pre-commit = lint-staged (Prettier + ESLint on staged frontend files, `ruff` on staged Python — these run on the host); post-checkout = rebuild/migrate the running dev stack after a branch switch
@@ -228,6 +229,6 @@ Rules:
 
 ### Working with AI agents in this repo
 
-- Always use Docker-based commands (`make ...` or `docker-compose exec ...`). Do not rely on locally installed Python/Node — even the backend and `alembic` run through `docker-compose exec backend`. The only exceptions are `npm run generate-api` (see [OpenAPI](#openapi)), the Playwright runner (see [`e2e/AGENTS.md`](e2e/AGENTS.md)) and the MCP server (see [`mcp/AGENTS.md`](mcp/AGENTS.md)).
+- Always use Docker-based commands (`make ...` or `docker-compose exec ...`). Do not rely on locally installed Python/Node — even the backend and `alembic` run through `docker-compose exec backend`. The only exceptions are `npm run generate-api` (see [OpenAPI](#openapi)), the Playwright runner (see [`e2e/AGENTS.md`](e2e/AGENTS.md)) and developing the MCP server (see [`mcp/AGENTS.md`](mcp/AGENTS.md)).
 - Use absolute paths, not relative ones.
 - DRY & KISS: do not introduce abstractions speculatively.

@@ -4,6 +4,13 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.10.0 — 17 grudnia 2026
+
+**Zadania w Claude Code**
+
+- Claude Code łączy się z aplikacją pod adresem /mcp i może dodawać, wyświetlać, zmieniać i oznaczać jako wykonane Twoje zadania. Polecenie znajdziesz w README.
+- Claude działa tylko na zadaniach właściciela tokenu i niczego nie usuwa; unieważniony token od razu przestaje działać.
+
 ## 1.9.0 — 16 grudnia 2026
 
 **Tokeny API**

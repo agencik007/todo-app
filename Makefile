@@ -1,5 +1,5 @@
 # Todo App - Docker Development Commands
-.PHONY: help dev prod build up down restart logs logs-backend logs-worker logs-frontend logs-db logs-pgadmin \
+.PHONY: help dev prod build up down restart logs logs-backend logs-worker logs-mcp logs-frontend logs-db logs-pgadmin \
 	clean clean-volumes shell-backend shell-db migrate test-backend lint-frontend status \
 	quick-start quick-dev test-e2e e2e-up e2e-down deploy deploy-rollback-db backup-db restore-db
 
@@ -46,9 +46,9 @@ prod: ## Start production environment
 # Continuous deployment (run on the server by .github/workflows/deploy.yml).
 # Pulls the images CI pushed to GHCR instead of building them here, migrates the
 # database with the new backend image, then swaps the containers.
-# Usage: make deploy IMAGE_TAG=<commit sha> BACKEND_IMAGE=ghcr.io/... FRONTEND_IMAGE=ghcr.io/...
+# Usage: make deploy IMAGE_TAG=<commit sha> BACKEND_IMAGE=ghcr.io/... FRONTEND_IMAGE=ghcr.io/... MCP_IMAGE=ghcr.io/...
 DEPLOY_KEEP_IMAGES ?= 3
-COMPOSE_DEPLOY = IMAGE_TAG=$(IMAGE_TAG) BACKEND_IMAGE=$(BACKEND_IMAGE) FRONTEND_IMAGE=$(FRONTEND_IMAGE) $(COMPOSE_PROD)
+COMPOSE_DEPLOY = IMAGE_TAG=$(IMAGE_TAG) BACKEND_IMAGE=$(BACKEND_IMAGE) FRONTEND_IMAGE=$(FRONTEND_IMAGE) MCP_IMAGE=$(MCP_IMAGE) $(COMPOSE_PROD)
 # Server-side deploy state (ignored by git): the pre-migration dump and schema
 # revision of the current deploy, used by deploy-rollback-db, and the last release
 # that passed the smoke test (`release`, written by the workflow).
@@ -57,11 +57,11 @@ DEPLOY_STATE_DIR ?= .deploy
 DB_REVISION = { $(COMPOSE_PROD) exec -T db sh -c \
 	'psql -tAq -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT version_num FROM alembic_version" 2>/dev/null' || true; }
 
-deploy: ## Deploy prebuilt images to production (IMAGE_TAG, BACKEND_IMAGE, FRONTEND_IMAGE required)
-	@test -n "$(IMAGE_TAG)" -a -n "$(BACKEND_IMAGE)" -a -n "$(FRONTEND_IMAGE)" \
-		|| { echo "IMAGE_TAG, BACKEND_IMAGE and FRONTEND_IMAGE must be set"; exit 1; }
+deploy: ## Deploy prebuilt images to production (IMAGE_TAG, BACKEND_IMAGE, FRONTEND_IMAGE, MCP_IMAGE required)
+	@test -n "$(IMAGE_TAG)" -a -n "$(BACKEND_IMAGE)" -a -n "$(FRONTEND_IMAGE)" -a -n "$(MCP_IMAGE)" \
+		|| { echo "IMAGE_TAG, BACKEND_IMAGE, FRONTEND_IMAGE and MCP_IMAGE must be set"; exit 1; }
 	mkdir -p $(DEPLOY_STATE_DIR) && rm -f $(DEPLOY_STATE_DIR)/backup $(DEPLOY_STATE_DIR)/db-revision
-	$(COMPOSE_DEPLOY) pull backend frontend
+	$(COMPOSE_DEPLOY) pull backend frontend mcp
 	@# Migrations run automatically, so snapshot the database first and remember
 	@# the dump and the schema revision in case the release has to be rolled back.
 	$(MAKE) --no-print-directory backup-db STACK=prod
@@ -70,7 +70,7 @@ deploy: ## Deploy prebuilt images to production (IMAGE_TAG, BACKEND_IMAGE, FRONT
 	$(COMPOSE_DEPLOY) run --rm -T backend alembic upgrade head
 	$(COMPOSE_DEPLOY) up -d --no-build --wait --remove-orphans
 	@# Keep the newest $(DEPLOY_KEEP_IMAGES) releases of each image for quick rollbacks.
-	for img in $(BACKEND_IMAGE) $(FRONTEND_IMAGE); do \
+	for img in $(BACKEND_IMAGE) $(FRONTEND_IMAGE) $(MCP_IMAGE); do \
 		docker images "$$img" --format '{{.Repository}}:{{.Tag}}' | tail -n +$$(( $(DEPLOY_KEEP_IMAGES) + 1 )) \
 			| xargs -r docker rmi || true; \
 	done
@@ -137,6 +137,9 @@ logs-backend: ## Show backend logs
 logs-worker: ## Show reminder worker logs
 	$(COMPOSE) logs -f reminder-worker
 
+logs-mcp: ## Show remote MCP server logs
+	$(COMPOSE) logs -f mcp
+
 logs-frontend: ## Show frontend logs
 	$(COMPOSE) logs -f frontend
 
@@ -169,7 +172,7 @@ lint-frontend: ## Run frontend lint (there is no frontend test runner yet)
 
 # End-to-end tests. The stack runs in Docker; Playwright runs on the host (needs Node 22)
 # because the frontend calls the API at http://localhost:8000. Stop the dev stack first.
-e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8025/9400)
+e2e-up: ## Start the isolated e2e stack (ports 4200/8000/8001/8025/9400)
 	$(COMPOSE_E2E) up --build --wait
 
 e2e-down: ## Stop the e2e stack and drop its data
@@ -190,6 +193,7 @@ quick-start: build up ## Build and start production environment
 	@echo "📱 Frontend: http://localhost:4200"
 	@echo "🔧 Backend API: http://localhost:8000"
 	@echo "📊 API Docs: http://localhost:8000/docs"
+	@echo "🤖 MCP server: http://localhost:8001/mcp"
 	@echo "🗄️ Database: localhost:5433"
 	@echo "🛠️ PgAdmin: http://localhost:5050"
 
