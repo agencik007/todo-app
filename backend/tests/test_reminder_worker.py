@@ -207,7 +207,8 @@ def test_run_once_without_channels_marks_handled(test_db, pushed, emails):
 
     result = run_once(TestingSessionLocal, NOW)
 
-    assert result.failed == 0
+    assert result.no_channel == 1
+    assert result.sent == result.failed == 0
     assert pushed == [] and emails == []
     assert sent_at(test_db, todo) == NOW
 
@@ -225,7 +226,8 @@ def test_run_once_send_failure_does_not_unclaim(test_db, monkeypatch, emails):
 
     result = run_once(TestingSessionLocal, NOW)
 
-    assert result.failed == 1
+    assert result.partial == 1
+    assert result.sent == result.failed == 0
     assert sent_at(test_db, todo) == NOW
     # The email channel still ran after the push one failed.
     assert len(emails) == 1
@@ -424,3 +426,16 @@ def test_worker_module_starts_as_a_script():
     started = "".join(first_line)
     assert "no reminders will be sent" in started, started
     assert process.returncode == 0
+
+
+def test_push_timeout_is_counted_as_failure(test_db, pushed, monkeypatch):
+    user = make_user(test_db)
+    make_todo(test_db, user, remind_at=NOW)
+
+    def timeout(*args):
+        raise TimeoutError
+
+    monkeypatch.setattr(push_service, "webpush_send", timeout)
+    result = run_once(TestingSessionLocal, NOW)
+    assert result == ReminderRunResult(sent=0, skipped_stale=0, failed=1)
+    assert run_once(TestingSessionLocal, NOW) == NOTHING
