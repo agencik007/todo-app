@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from config.api_messages import ApiMessages, api_error, api_success
-from config.auth import todos_reader, todos_writer
+from config.auth import lock_current_user, todos_reader, todos_writer
 from config.database import get_db
 from config.rate_limit import create_limiter
 from models.category import Category as CategoryModel
@@ -319,6 +319,7 @@ def create_todo(
     Returns:
         Todo: The created (or previously created) todo item.
     """
+    current_user = lock_current_user(db, current_user)
     if todo.client_id is not None:
         existing = find_todo_by_client_id(db, current_user.id, todo.client_id)
         if existing is not None:
@@ -403,6 +404,13 @@ def update_todo(
     Raises:
         HTTPException: If todo not found or user is not the owner.
     """
+    update_data = todo_update.model_dump(exclude_unset=True)
+    recompute_reminder = bool(
+        {"due_date", "due_time", "reminder_offset_minutes"} & update_data.keys()
+    )
+    if recompute_reminder:
+        current_user = lock_current_user(db, current_user)
+
     todo = db.query(TodoModel).filter(TodoModel.id == todoId).first()
 
     if todo is None:
@@ -419,9 +427,6 @@ def update_todo(
             detail=api_error(ApiMessages.TODO_NOT_FOUND),
         )
 
-    # Update only provided fields
-    update_data = todo_update.model_dump(exclude_unset=True)
-
     # Validate category ownership if category_id is being updated
     if "category_id" in update_data:
         validate_category_ownership(db, update_data.get("category_id"), current_user.id)
@@ -433,9 +438,6 @@ def update_todo(
         update_data["due_date"], update_data["due_time"] = due_date, due_time
 
     # Validate the final reminder too; clearing the due date clears it.
-    recompute_reminder = bool(
-        {"due_date", "due_time", "reminder_offset_minutes"} & update_data.keys()
-    )
     if recompute_reminder:
         final_date = update_data.get("due_date", todo.due_date)
         final_time = update_data.get("due_time", todo.due_time)
