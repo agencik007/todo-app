@@ -241,7 +241,11 @@ def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
     for g in categories:
         db.execute(
             update(Category)
-            .where(Category.id == g.id)
+            .where(
+                Category.id == g.id,
+                Category.embedding.is_(None),
+                Category.name == g.name,
+            )
             .values(
                 embedding=vector_to_bytes(next(vectors)), updated_at=Category.updated_at
             )
@@ -249,7 +253,12 @@ def backfill_embeddings(db: Session, user: User, embedder: Embedder) -> None:
     for t in todos:
         db.execute(
             update(Todo)
-            .where(Todo.id == t.id)
+            .where(
+                Todo.id == t.id,
+                Todo.embedding.is_(None),
+                Todo.title == t.title,
+                Todo.description == t.description,
+            )
             .values(
                 embedding=vector_to_bytes(next(vectors)), updated_at=Todo.updated_at
             )
