@@ -22,7 +22,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages, api_error, api_success
-from config.auth import get_current_verified_user
+from config.auth import get_current_verified_user, lock_current_user
 from config.category_catalog import get_catalog_entry
 from config.database import get_db
 from config.oauth import PROVIDER_NAMES, OAuthProvider
@@ -240,7 +240,7 @@ def update_timezone(
             detail=api_error(ApiMessages.INVALID_TIMEZONE),
         )
 
-    user = db.get(User, current_user.id)
+    user = lock_current_user(db, current_user)
     user.timezone = timezone_update.timezone
     on_user_timezone_changed(db, user)
     db.commit()
@@ -299,7 +299,7 @@ def complete_onboarding(
     Raises:
         HTTPException: 409 if the onboarding was already completed.
     """
-    user = db.get(User, current_user.id)
+    user = lock_current_user(db, current_user)
     if user.onboarding_completed:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

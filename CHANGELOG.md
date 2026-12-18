@@ -4,6 +4,14 @@
 
 Numerowane wydania opisują zmiany widoczne dla użytkowników. Archiwum obejmuje okres sprzed wprowadzenia numeracji, a jego daty oznaczają dzień, w którym zmiana trafiła do głównej linii projektu.
 
+## 1.10.1 — 18 grudnia 2026
+
+**Pewniejsze zapisywanie zadań i przypomnień**
+
+- Błędna edycja zadania nie blokuje już wyświetlania listy.
+- Przy jednoczesnym dodawaniu kategorii z kilku urządzeń aplikacja przestrzega limitu 50 kategorii.
+- Sugestie kategorii uwzględniają edycje zadań wprowadzone podczas przeliczania podpowiedzi.
+
 ## 1.10.0 — 17 grudnia 2026
 
 **Zadania w Claude Code**

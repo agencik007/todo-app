@@ -445,6 +445,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "minimum": 0,
               "default": 0,
               "title": "Skip"
             }
@@ -456,7 +457,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0
                 },
                 {
                   "type": "null"
@@ -2306,27 +2308,13 @@
       "CategoryUpdate": {
         "properties": {
           "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
             "title": "Name"
           },
           "color": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CategoryColor"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/CategoryColor"
           }
         },
         "type": "object",
@@ -2948,14 +2936,8 @@
       "TodoUpdate": {
         "properties": {
           "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "minLength": 1,
             "title": "Title"
           },
           "description": {
@@ -2970,14 +2952,7 @@
             "title": "Description"
           },
           "completed": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "boolean",
             "title": "Completed"
           },
           "completedAt": {
@@ -2994,14 +2969,7 @@
             "description": "When the todo was completed (with a UTC offset). Only read together with completed; a time in the future or before 2000 is replaced with the server time."
           },
           "index": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
             "title": "Index"
           },
           "categoryId": {
