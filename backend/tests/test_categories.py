@@ -341,3 +341,14 @@ class TestCategoryAPI:
         response = client.patch("/categories/1/reorder", json={"index": 0})
 
         assert response.status_code == 401
+
+
+def test_null_category_fields_are_rejected(authenticated_client):
+    client = authenticated_client
+    category = client.post("/categories", json={"name": "Home"}).json()
+    for field in ("name", "color"):
+        assert (
+            client.put(f"/categories/{category['id']}", json={field: None}).status_code
+            == 422
+        )
+    assert client.get("/categories").json() == [category]

@@ -718,3 +718,21 @@ class TestTodoCompletion:
         assert parse_time(done.json()["completedAt"]) == parse_time(CLICK)
         assert open_todo.status_code == 201
         assert open_todo.json()["completedAt"] is None
+
+
+def test_invalid_updates_leave_list_readable(authenticated_client):
+    client = authenticated_client
+    original = client.post("/todos", json={"title": "Valid"}).json()
+    for change in (
+        {"title": ""},
+        {"title": None},
+        {"completed": None},
+        {"index": None},
+    ):
+        assert client.put(f"/todos/{original['id']}", json=change).status_code == 422
+        assert client.get("/todos").json() == [original]
+
+
+def test_negative_pagination_returns_validation_error(authenticated_client):
+    for field in ("skip", "limit"):
+        assert authenticated_client.get("/todos", params={field: -1}).status_code == 422

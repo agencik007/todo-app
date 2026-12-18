@@ -5,7 +5,7 @@ Todo routes - CRUD operations for todo items.
 from datetime import UTC, date, datetime, time
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from slowapi.util import get_remote_address
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -164,8 +164,8 @@ def find_todo_by_client_id(
 
 @router.get("", response_model=list[Todo])
 def get_todos(
-    skip: int = 0,
-    limit: int | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=0),
     categoryId: int | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(todos_reader),
@@ -541,7 +541,7 @@ def reorder_todo(
     Raises:
         HTTPException: If todo not found, user is not owner, or invalid index.
     """
-    if reorder_data.index is None:
+    if "index" not in reorder_data.model_fields_set:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=api_error(ApiMessages.TODO_INVALID_INDEX),
