@@ -17,6 +17,8 @@ from fastapi.testclient import TestClient
 from config.api_messages import ApiMessages, api_error
 from models.category import Category
 from models.todo import Todo
+from models.user import User
+from tests.conftest import TestingSessionLocal
 
 
 class TestTodoAPI:
@@ -718,3 +720,42 @@ class TestTodoCompletion:
         assert parse_time(done.json()["completedAt"]) == parse_time(CLICK)
         assert open_todo.status_code == 201
         assert open_todo.json()["completedAt"] is None
+
+
+def test_invalid_updates_leave_list_readable(authenticated_client):
+    client = authenticated_client
+    original = client.post("/todos", json={"title": "Valid"}).json()
+    for change in (
+        {"title": ""},
+        {"title": None},
+        {"completed": None},
+        {"index": None},
+    ):
+        assert client.put(f"/todos/{original['id']}", json=change).status_code == 422
+        assert client.get("/todos").json() == [original]
+
+
+def test_negative_pagination_returns_validation_error(authenticated_client):
+    for field in ("skip", "limit"):
+        assert authenticated_client.get("/todos", params={field: -1}).status_code == 422
+
+
+def test_schedule_uses_latest_timezone_after_authentication(
+    authenticated_client, test_user
+):
+    def change_zone(zone):
+        with TestingSessionLocal() as other:
+            other.get(User, test_user.id).timezone = zone
+            other.commit()
+
+    change_zone("Europe/Warsaw")
+    todo = authenticated_client.post(
+        "/todos",
+        json={"title": "Trip", "dueDate": "2030-07-01", "reminderOffsetMinutes": 0},
+    ).json()
+    assert todo["remindAt"] == "2030-07-01T07:00:00Z"
+    change_zone("UTC")
+    updated = authenticated_client.put(
+        f"/todos/{todo['id']}", json={"dueDate": "2030-07-02"}
+    )
+    assert updated.json()["remindAt"] == "2030-07-02T09:00:00Z"

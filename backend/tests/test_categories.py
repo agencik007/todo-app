@@ -2,11 +2,19 @@
 Tests for Category API endpoints.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from models.category import Category
+from models.schemas import CategoryCreate
 from models.todo import Todo
+from models.user import User
+from routes.categories import create_category
+from tests.conftest import TestingSessionLocal
 
 
 class TestCategoryAPI:
@@ -341,3 +349,35 @@ class TestCategoryAPI:
         response = client.patch("/categories/1/reorder", json={"index": 0})
 
         assert response.status_code == 401
+
+
+def test_null_category_fields_are_rejected(authenticated_client):
+    client = authenticated_client
+    category = client.post("/categories", json={"name": "Home"}).json()
+    for field in ("name", "color"):
+        assert (
+            client.put(f"/categories/{category['id']}", json={field: None}).status_code
+            == 422
+        )
+    assert client.get("/categories").json() == [category]
+
+
+def test_concurrent_creates_share_last_slot(test_db, test_user):
+    uid = test_user.id
+    test_db.add_all(Category(name=str(i), user_id=uid, index=i) for i in range(49))
+    test_db.commit()
+    ready = Barrier(2, timeout=10)
+
+    def create(name):
+        with TestingSessionLocal() as db:
+            user = db.get(User, uid)
+            ready.wait()
+            try:
+                create_category(CategoryCreate(name=name), db, user, None)
+            except HTTPException as error:
+                return error.status_code
+            return 201
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(create, ["A", "B"])) == [201, 400]
+    assert test_db.query(Category).filter_by(user_id=uid).count() == 50
