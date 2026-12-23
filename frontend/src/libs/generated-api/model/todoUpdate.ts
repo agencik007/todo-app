@@ -13,11 +13,11 @@
  * Schema for updating an existing todo (all fields optional).
  */
 export interface TodoUpdate { 
-    title?: string | null;
+    title?: string;
     description?: string | null;
-    completed?: boolean | null;
+    completed?: boolean;
     completedAt?: string | null;
-    index?: number | null;
+    index?: number;
     categoryId?: number | null;
     dueDate?: string | null;
     dueTime?: string | null;

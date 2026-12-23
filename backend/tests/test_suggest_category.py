@@ -12,7 +12,8 @@ from routes.todo import suggestion_rate_limit_key
 from services import suggestion_service
 from services.auth_service import create_access_token
 from services.embedder import get_embedder, install_embedder
-from tests.fakes import FailingEmbedder
+from tests.conftest import TestingSessionLocal
+from tests.fakes import FailingEmbedder, FakeEmbedder
 
 URL = "/todos/suggest-category"
 
@@ -274,3 +275,22 @@ def test_rate_limit_key_falls_back_to_ip():
         suggestion_rate_limit_key(_request({"Authorization": "Bearer nonsense"}))
         == "10.0.0.1"
     )
+
+
+def test_backfill_does_not_overwrite_concurrent_edits(test_db, test_user):
+    category = _category(test_db, test_user, "Home")
+    todo = _todo(test_db, test_user, "Milk")
+
+    class EditDuringEmbedding(FakeEmbedder):
+        def embed(self, texts):
+            with TestingSessionLocal() as other:
+                other.get(Todo, todo.id).description = "Oat"
+                other.get(Category, category.id).name = "Shopping"
+                other.commit()
+            return super().embed(texts)
+
+    suggestion_service.backfill_embeddings(test_db, test_user, EditDuringEmbedding())
+    assert todo.embedding is None
+    assert category.embedding is None
+    suggestion_service.backfill_embeddings(test_db, test_user, FakeEmbedder())
+    assert todo.embedding and category.embedding
