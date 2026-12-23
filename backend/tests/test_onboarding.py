@@ -109,3 +109,15 @@ class TestOnboarding:
     def test_onboarding_requires_auth(self, client: TestClient):
         response = client.post("/users/me/onboarding", json={"categoryKeys": []})
         assert response.status_code == 401
+
+
+def test_duplicate_names_still_count_toward_limit(
+    authenticated_client, test_db, test_user
+):
+    test_db.add_all(Category(name="Same", user_id=test_user.id) for _ in range(50))
+    test_db.commit()
+    response = authenticated_client.post(
+        "/users/me/onboarding", json={"categoryKeys": ["HOME"]}
+    )
+    assert response.status_code == 200
+    assert len(authenticated_client.get("/categories").json()) == 50

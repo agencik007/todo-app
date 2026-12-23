@@ -177,7 +177,12 @@ class TestSending:
     def test_send_to_all_subscriptions(self, test_db: Session, test_user, sent):
         add_subscription(test_db, test_user)
         add_subscription(test_db, test_user, OTHER_ENDPOINT)
-        assert push_service.send_to_user(test_db, test_user, {"notification": {}}) == 2
+        assert (
+            push_service.send_to_user(
+                test_db, test_user, {"notification": {}}
+            ).delivered
+            == 2
+        )
         assert {c["subscription_info"]["endpoint"] for c in sent} == {
             ENDPOINT,
             OTHER_ENDPOINT,
@@ -199,7 +204,7 @@ class TestSending:
 
         monkeypatch.setattr(push_service, "webpush_send", fake_send)
         delivered = push_service.send_to_user(test_db, test_user, {"notification": {}})
-        assert delivered == 1
+        assert delivered == push_service.PushResult(delivered=1, failed=1)
         [left] = rows(test_db)
         assert left.endpoint == OTHER_ENDPOINT
 
@@ -212,7 +217,9 @@ class TestSending:
             raise WebPushException("boom", response=SimpleNamespace(status_code=500))
 
         monkeypatch.setattr(push_service, "webpush_send", fake_send)
-        assert push_service.send_to_user(test_db, test_user, {}) == 0
+        assert push_service.send_to_user(
+            test_db, test_user, {}
+        ) == push_service.PushResult(delivered=0, failed=1)
         assert len(rows(test_db)) == 1
 
 
@@ -354,7 +361,7 @@ class TestEndpointAllowlist:
     ):
         add_subscription(test_db, test_user, "https://evil.example/x")
         add_subscription(test_db, test_user)
-        assert push_service.send_to_user(test_db, test_user, {}) == 1
+        assert push_service.send_to_user(test_db, test_user, {}).delivered == 1
         assert [c["subscription_info"]["endpoint"] for c in sent] == [ENDPOINT]
 
     def test_webpush_send_does_not_follow_redirects(self, monkeypatch):

@@ -8,6 +8,7 @@ capability to push to a user's browser.
 import json
 import logging
 import os
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import requests
@@ -154,7 +155,13 @@ def _status_code(error: WebPushException) -> int | None:
     return getattr(getattr(error, "response", None), "status_code", None)
 
 
-def send_to_user(db: Session, user: User, payload: dict) -> int:
+@dataclass(frozen=True)
+class PushResult:
+    delivered: int
+    failed: int
+
+
+def send_to_user(db: Session, user: User, payload: dict) -> PushResult:
     """
     Push a notification to every browser the user has subscribed.
 
@@ -167,7 +174,7 @@ def send_to_user(db: Session, user: User, payload: dict) -> int:
         payload: Notification payload (see notification_payload).
 
     Returns:
-        int: Number of browsers the message was delivered to.
+        PushResult: Counts of successful and unsuccessful subscriptions.
     """
     rows = [
         (s.id, s.endpoint, s.p256dh, s.auth)
@@ -219,7 +226,9 @@ def send_to_user(db: Session, user: User, payload: dict) -> int:
                 PushSubscription.id.in_(delivered_ids)
             ).update({"last_used_at": datetime.now(UTC)}, synchronize_session=False)
         db.commit()
-    return len(delivered_ids)
+    return PushResult(
+        delivered=len(delivered_ids), failed=len(rows) - len(delivered_ids)
+    )
 
 
 def _find_by_endpoint(db: Session, endpoint: str) -> PushSubscription | None:

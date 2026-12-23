@@ -279,7 +279,7 @@ async def login(
             detail=api_error(ApiMessages.AUTH_EMAIL_PASSWORD_REQUIRED),
         )
 
-    user = authenticate_user(db, email, password)
+    user = await run_in_threadpool(authenticate_user, db, email, password)
 
     if not user:
         raise _invalid_credentials()
