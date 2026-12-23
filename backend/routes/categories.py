@@ -7,7 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from config.api_messages import ApiMessages, api_error, api_success
-from config.auth import get_current_verified_user, todos_reader
+from config.auth import get_current_verified_user, lock_current_user, todos_reader
 from config.category_catalog import CATEGORY_CATALOG
 from config.database import get_db
 from models.category import Category as CategoryModel
@@ -68,17 +68,18 @@ def create_categories_for_user(
     Returns:
         list[CategoryModel]: The categories that were actually created.
     """
-    existing = {
-        name.lower()
+    names = [
+        name
         for (name,) in db.query(CategoryModel.name).filter(
             CategoryModel.user_id == user.id
         )
-    }
+    ]
+    existing = {name.lower() for name in names}
     created: list[CategoryModel] = []
     first_index = _next_index(db, user.id)
 
     for name, color in entries:
-        if len(existing) >= MAX_CATEGORIES_PER_USER:
+        if len(names) + len(created) >= MAX_CATEGORIES_PER_USER:
             break
         if name.lower() in existing:
             continue
@@ -206,7 +207,7 @@ def create_category(
     Raises:
         HTTPException: If user has reached the maximum number of categories.
     """
-    # Check if user has reached the limit
+    current_user = lock_current_user(db, current_user)
     category_count = (
         db.query(func.count(CategoryModel.id))
         .filter(CategoryModel.user_id == current_user.id)
@@ -308,6 +309,7 @@ def reorder_category(
     Raises:
         HTTPException: If category not found or user is not the owner.
     """
+    current_user = lock_current_user(db, current_user)
     categories = _categories_in_order(db, current_user.id)
     moved = next((c for c in categories if c.id == categoryId), None)
 
