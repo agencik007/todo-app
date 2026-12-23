@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    MISSING,
     AwareDatetime,
     BaseModel,
     ConfigDict,
@@ -54,8 +55,8 @@ class CategoryCreate(CategoryBase):
 class CategoryUpdate(CamelBaseModel):
     """Schema for updating a category."""
 
-    name: str | None = Field(None, min_length=1, max_length=50)
-    color: CategoryColor | None = None
+    name: str | MISSING = Field(MISSING, min_length=1, max_length=50)
+    color: CategoryColor | MISSING = MISSING
 
 
 class CategoryReorder(CamelBaseModel):
@@ -143,13 +144,13 @@ class TodoCreate(TodoBase):
 class TodoUpdate(CamelBaseModel):
     """Schema for updating an existing todo (all fields optional)."""
 
-    title: str | None = None
+    title: str | MISSING = Field(MISSING, min_length=1)
     description: str | None = None
-    completed: bool | None = None
+    completed: bool | MISSING = MISSING
     completed_at: AwareDatetime | None = Field(
         default=None, description=COMPLETED_AT_DESCRIPTION
     )
-    index: int | None = None
+    index: int | MISSING = MISSING
     category_id: int | None = None
     due_date: date | None = None
     due_time: time | None = None

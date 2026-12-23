@@ -14,8 +14,8 @@ import { CategoryColor } from './categoryColor';
  * Schema for updating a category.
  */
 export interface CategoryUpdate { 
-    name?: string | null;
-    color?: CategoryColor | null;
+    name?: string;
+    color?: CategoryColor;
 }
 export namespace CategoryUpdate {
 }

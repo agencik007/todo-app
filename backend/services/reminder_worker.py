@@ -50,11 +50,13 @@ class ReminderRunResult:
     sent: int
     skipped_stale: int
     failed: int
+    partial: int = 0
+    no_channel: int = 0
 
     @property
-    def delivered(self) -> int:
-        """Rows of the claimed batch that were attempted (not skipped in bulk)."""
-        return self.sent + self.failed
+    def processed(self) -> int:
+        """Count all claimed rows, including those without a destination."""
+        return self.sent + self.failed + self.partial + self.no_channel
 
 
 def skip_stale(db: Session, now: datetime) -> int:
@@ -105,28 +107,33 @@ def claim_due(db: Session, now: datetime, batch_size: int) -> list[Todo]:
     return todos
 
 
-def _deliver(db: Session, todo: Todo) -> bool:
-    """Send one reminder on every enabled channel; False if a channel failed."""
+def _deliver(db: Session, todo: Todo) -> tuple[int, int]:
+    """Return successful and failed destinations for one reminder."""
     user = todo.owner
-    ok = True
+    successes = failures = 0
     if push_enabled():
         try:
-            send_to_user(db, user, reminder_payload(todo, user))
+            push = send_to_user(db, user, reminder_payload(todo, user))
+            successes += push.delivered
+            failures += push.failed
         except Exception as error:  # noqa: BLE001 - the email channel must still run
             logger.warning("Push channel failed (%s)", type(error).__name__)
-            ok = False
+            failures += 1
     if user.email_reminders:
         try:
-            ok &= send_reminder_email(
+            if send_reminder_email(
                 user.email,
                 todo.title,
                 reminder_body(todo, user.language),
                 user.language,
-            )
+            ):
+                successes += 1
+            else:
+                failures += 1
         except Exception as error:  # noqa: BLE001 - one bad row must not stop the batch
             logger.warning("Email channel failed (%s)", type(error).__name__)
-            ok = False
-    return ok
+            failures += 1
+    return successes, failures
 
 
 def run_once(
@@ -150,7 +157,7 @@ def run_once(
     db = session_factory()
     # The rows are used after the claim's commit: keep them loaded.
     db.expire_on_commit = False
-    sent = failed = 0
+    sent = failed = partial = no_channel = 0
     try:
         skipped_stale = skip_stale(db, now)
         todos = claim_due(db, now, batch_size)
@@ -158,14 +165,26 @@ def run_once(
         for todo in todos:
             if now - todo.remind_at > REMINDER_GRACE:
                 skipped_stale += 1
-            elif _deliver(db, todo):
-                sent += 1
             else:
-                failed += 1
+                successes, failures = _deliver(db, todo)
+                if successes and failures:
+                    partial += 1
+                elif failures:
+                    failed += 1
+                elif successes:
+                    sent += 1
+                else:
+                    no_channel += 1
             _touch_heartbeat()  # a long batch must not look like a hung worker
     finally:
         db.close()
-    return ReminderRunResult(sent=sent, skipped_stale=skipped_stale, failed=failed)
+    return ReminderRunResult(
+        sent=sent,
+        skipped_stale=skipped_stale,
+        failed=failed,
+        partial=partial,
+        no_channel=no_channel,
+    )
 
 
 class StopSignal:
@@ -207,10 +226,12 @@ def _touch_heartbeat() -> None:
 
 def _log_run(result: ReminderRunResult) -> None:
     logger.info(
-        "Reminder run: sent=%d skipped_stale=%d failed=%d",
+        "Reminder run: sent=%d skipped_stale=%d failed=%d partial=%d no_channel=%d",
         result.sent,
         result.skipped_stale,
         result.failed,
+        result.partial,
+        result.no_channel,
     )
 
 
@@ -231,7 +252,7 @@ def loop(stop: StopSignal, *, enabled: bool = True) -> None:
             if enabled:
                 result = run_once(database.SessionLocal, datetime.now(UTC))
                 _log_run(result)
-                full_batch = result.delivered >= WORKER_BATCH_SIZE
+                full_batch = result.processed >= WORKER_BATCH_SIZE
         except ProgrammingError as error:
             pgcode = getattr(error.orig, "pgcode", None)
             if pgcode in SCHEMA_MISSING_PGCODES:

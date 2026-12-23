@@ -11,6 +11,7 @@ These tests verify that our authentication system works correctly:
 - GET /auth/health - health check including the database
 """
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -19,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from config.database import get_db
 from models.user import User
+from routes import auth
 from services.auth_service import (
     create_access_token,
     hash_one_time_token,
@@ -714,3 +716,20 @@ class TestUnverifiedAccountRecovery:
             json={"email": "squatted@example.com", "password": "ownerpass123"},
         )
         assert login.status_code == 200
+
+
+def test_password_check_runs_off_event_loop(client, test_user, monkeypatch):
+    original = auth.authenticate_user
+
+    def check_thread(*args):
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return original(*args)
+        raise AssertionError("Password verification blocked the event loop")
+
+    monkeypatch.setattr(auth, "authenticate_user", check_thread)
+    response = client.post(
+        "/auth/login", json={"email": test_user.email, "password": "testpassword123"}
+    )
+    assert response.status_code == 200

@@ -17,7 +17,7 @@ Todo App built with **Angular 22** + **Python FastAPI** + **PostgreSQL** using *
 - ✅ **Offline mode** - without a connection a signed-in user still sees their last synced tasks and categories (with an offline banner) and can create, edit, complete and delete tasks; the changes are queued in IndexedDB and sent once the API is back (a create carries a `clientId`, so a retry never duplicates it; changes made after a create was first sent are queued after it, not folded into it). Categories, reordering and account settings stay online-only. The copy holds one user's data at a time and is deleted on logout
 - ✅ **Docker** - Full containerization, multi-stage builds, production ready
 - ✅ **Database** - PostgreSQL with persistent storage
-- ✅ **Backend Tests** - 718 unit and integration tests with coverage (min. 80% enforced)
+- ✅ **Backend Tests** - 727 unit and integration tests with coverage (min. 80% enforced)
 - ✅ **Task reminders** - an optional reminder on a task with a due date, delivered as a Web Push notification (even when the app is closed) and, if the user wants, by email; sent by a separate `reminder-worker` container (see [Task reminders](#task-reminders))
 - ✅ **Sign in with Google and GitHub** - optional buttons on the login and register pages next to email and password; a signed-in user connects or disconnects a provider under Settings → Connected accounts, and an account without a password can set one or delete itself through an emailed link. Off until the OAuth keys are set; see [Social login](#social-login-google-github)
 - ✅ **API tokens** - under Settings → API tokens a user creates a named token (read-only, or read and change tasks; 30, 90 or 365 days or no expiration), copies it once and revokes it later, so scripts and integrations can work with their tasks; see [Available endpoints](#available-endpoints)
@@ -491,7 +491,7 @@ All `/todos`, `/categories`, `/users` and `/push` endpoints require an authentic
 
 ### Backend - Tests (Pytest)
 
-The application has a comprehensive suite of tests (currently **718**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
+The application has a comprehensive suite of tests (currently **727**), including API tests for Todo, Auth, Categories and Users. `pytest.ini` always measures coverage and fails the run below **80%**.
 
 ```bash
 # In Docker (dev stack running)
