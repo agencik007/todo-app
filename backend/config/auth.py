@@ -11,13 +11,13 @@ from config.database import get_db
 from models.api_token import ApiTokenScope
 from models.user import User
 from services.api_tokens import find_api_token_user, is_api_token
-from services.auth_service import verify_token
+from services.auth_service import lock_user, verify_token
 
 # OAuth2 scheme
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
-async def get_current_user(
+def get_current_user(
     token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
 ) -> User:
     """
@@ -62,7 +62,7 @@ async def get_current_user(
     return user
 
 
-async def get_current_active_user(
+def get_current_active_user(
     current_user: User = Depends(get_current_user),
 ) -> User:
     """
@@ -84,7 +84,7 @@ async def get_current_active_user(
     return current_user
 
 
-async def get_current_verified_user(
+def get_current_verified_user(
     current_user: User = Depends(get_current_active_user),
 ) -> User:
     """
@@ -106,6 +106,18 @@ async def get_current_verified_user(
     return current_user
 
 
+def lock_current_user(db: Session, current_user: User) -> User:
+    """Serialize writes using fresh account state, including the timezone."""
+    version = current_user.session_version
+    user = lock_user(db, current_user.id)
+    if user is None or user.session_version != version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=api_error(ApiMessages.AUTH_INVALID_CREDENTIALS),
+        )
+    return get_current_verified_user(get_current_active_user(user))
+
+
 class VerifiedUserOrApiToken:
     """
     Dependency for routes that scripts and integrations may call.
@@ -119,7 +131,7 @@ class VerifiedUserOrApiToken:
     def __init__(self, scope: ApiTokenScope) -> None:
         self.scope = scope
 
-    async def __call__(
+    def __call__(
         self, token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
     ) -> User:
         """
@@ -130,8 +142,8 @@ class VerifiedUserOrApiToken:
                 inactive or unverified or the API token lacks the scope.
         """
         if not is_api_token(token):
-            user = await get_current_user(token, db)
-            return await get_current_verified_user(await get_current_active_user(user))
+            user = get_current_user(token, db)
+            return get_current_verified_user(get_current_active_user(user))
 
         found = find_api_token_user(db, token)
         if found is None:
@@ -141,7 +153,7 @@ class VerifiedUserOrApiToken:
                 headers={"WWW-Authenticate": "Bearer"},
             )
         api_token, user = found
-        user = await get_current_verified_user(await get_current_active_user(user))
+        user = get_current_verified_user(get_current_active_user(user))
         if self.scope.value not in api_token.scopes:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

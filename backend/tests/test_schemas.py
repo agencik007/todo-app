@@ -91,11 +91,11 @@ class TestTodoUpdateSchema:
         update = TodoUpdate(title="New Title")
         assert update.title == "New Title"
         assert update.description is None
-        assert update.completed is None
+        assert "completed" not in update.model_dump(exclude_unset=True)
 
         # Only completed status
         update = TodoUpdate(completed=True)
-        assert update.title is None
+        assert "title" not in update.model_dump(exclude_unset=True)
         assert update.completed
 
         # Only description
@@ -105,9 +105,9 @@ class TestTodoUpdateSchema:
     def test_todo_update_empty(self):
         """Test that TodoUpdate allows completely empty updates."""
         update = TodoUpdate()
-        assert update.title is None
+        assert "title" not in update.model_dump(exclude_unset=True)
         assert update.description is None
-        assert update.completed is None
+        assert "completed" not in update.model_dump(exclude_unset=True)
 
 
 class TestTodoResponseSchema:

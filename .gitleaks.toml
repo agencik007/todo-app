@@ -1,0 +1,11 @@
+# Secret scanning: gitleaks runs on every commit (.husky/pre-commit, staged
+# changes only) and in CI (full git history). Docs: https://github.com/gitleaks/gitleaks
+title = "todo-app gitleaks config"
+
+[extend]
+# Start from the built-in rules (AWS, GitHub, Google, Slack, private keys, ...).
+useDefault = true
+
+[[allowlists]]
+description = "Third-party skill documentation: sample credentials such as 'test-verification-abc123'"
+paths = ['''^\.(agents|claude)/skills/.*\.md$''']
