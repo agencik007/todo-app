@@ -1,7 +1,9 @@
 # PWA implementation plan
 
-> **Status:** proposal, nothing implemented yet.
-> **Scope:** `frontend/` (Angular 21 SSR), `docker/`, `e2e/`, docs. The backend changes only in the optional Phase 3.
+> **Status:** implemented, Phases 0–4 (offline writes for todos only). Each phase below lists where the result differs from the plan.
+> **Scope:** `frontend/` (Angular SSR), `docker/`, `e2e/`, docs. The backend changed only in Phase 3.
+>
+> This is a design record, not a description of the current code: section 2, the code samples and the unticked checklists date from planning (Angular 21), and "groups" have since been renamed to categories (`/categories`, `CategoryStore`). For how it works now, see the PWA section of [`frontend/AGENTS.md`](../frontend/AGENTS.md#pwa-service-worker) and the [README](../README.md#production-deployment).
 
 This plan turns the Todo App into an installable Progressive Web App that starts instantly, survives flaky networks and shows the user's last known data offline, without weakening the current security model (in-memory access token, HttpOnly refresh cookie, strict CSP). It is split into small, independently shippable PRs, because every merge to `develop` is a production release.
 
@@ -39,8 +41,8 @@ This plan turns the Todo App into an installable Progressive Web App that starts
 
 ### Non-goals (for now)
 
-- **Push notifications** — todos have no due date or reminders (`backend/models/todo.py`), so there is nothing to notify about yet. Revisit when reminders exist.
-- **Offline writes** — needs backend support and conflict handling; planned as optional Phase 3 and decided after Phase 2 ships.
+- **Push notifications** — todos have no due date or reminders (`backend/models/todo.py`), so there is nothing to notify about yet. Revisit when reminders exist. _(Built since: see [Task reminders](../README.md#task-reminders) in the README.)_
+- **Offline writes** — needs backend support and conflict handling; planned as optional Phase 3 and decided after Phase 2 ships. _(Built since, see section 7.)_
 - **Replacing the native (Capacitor) apps** — the PWA and the Capacitor apps (see `CORS_ORIGINS` in `docker/docker.env.example`) coexist; the service worker is disabled inside Capacitor.
 - **Custom service worker / Workbox** — we use `@angular/service-worker` (NGSW): it is the framework's supported solution, understands the build's hashed output and has a built-in kill switch.
 

@@ -56,7 +56,7 @@ Once started, open these in your browser:
 - **🤖 MCP server** (for Claude Code, see [Claude Code (remote MCP server)](#claude-code-remote-mcp-server)): http://localhost:8001/mcp
 - **📧 MailHog** (dev only): http://localhost:8025
 - **🗄️ PgAdmin** (Database Manager, dev only): http://localhost:5050
-  - Login: `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` from `docker/docker.env`
+  - No login: it runs in desktop mode. `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` must still be set in `docker/docker.env`, or the dev stack won't start
 
 Every port is published on `127.0.0.1` only, so these URLs work on the machine running Docker, not from other devices on the network.
 
@@ -147,7 +147,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 
 - **Angular 22** - frontend framework (standalone components, signals, zoneless change detection without zone.js, SSR)
 - **TypeScript** - programming language
-- **@ngrx/signals** - signal-based stores (`AuthStore`, `TodoStore`)
+- **Angular signals** - state lives in injectable signal-based stores (`AuthStore`, `TodoStore`, `CategoryStore`), without a state management library
 - **RxJS** - reactive programming
 - **OpenAPI Generator** - generates TypeScript types from backend
 - **PrimeNG** - UI component library (Aura theme)
@@ -177,7 +177,7 @@ A simple Todo application for task management with full CRUD (Create, Read, Upda
 **Without Docker** (see [Installation](#-installation)):
 
 - **Python 3.12+** - [Download](https://www.python.org/downloads/)
-- **Node.js 22.22+ or 24.13+** (required by Angular 22) - [Download](https://nodejs.org/)
+- **Node.js 22.22.3+ (22.x), 24.15+ (24.x) or 26+** (required by Angular 22) - [Download](https://nodejs.org/)
 - **PostgreSQL** - [Download](https://www.postgresql.org/download/)
 
 ## 🚀 Installation
@@ -276,15 +276,15 @@ If you prefer using Docker, the entire application can be run in containers — 
 The app can sign users in with Google and GitHub, next to email and password. With a provider configured, the login and register pages show a "Continue with Google" / "Continue with GitHub" button (the browser is sent to `<API URL>/auth/<provider>/login`), and Settings has a "Connected accounts" section to connect or disconnect a provider and to set a password by email. An account without a password can set one through an emailed link (also through "Forgot password") and can delete itself through an emailed link: the link opens `/delete-account/<token>`, is valid for one hour and deletes only when its button is pressed.
 
 > [!WARNING]
-> **Before you switch it on in production.** The keys switch on Connected accounts and `GET /auth/providers` in whatever release is running, so production must not get them until the release with the buttons is deployed. Do it in this order:
+> **Switching a provider on (or changing its keys) in production.** Any deploy recreates the containers with whatever keys are in `docker/docker.prod.env`, so finish step 1 before the next one runs:
 >
-> 1. **Before the merge (nothing restarts).** Create the production OAuth clients (separate from the development ones, redirect URI `<origin>/auth/<provider>/callback`, see below). On the server write `OAUTH_REDIRECT_BASE_URL` (the site origin, e.g. `https://todo.example.com`), the client ids and the client secrets into `docker/docker.prod.env` and check `SECURE_COOKIES=True`. Restart nothing, and let no other deploy run (a manual re-run or an unrelated merge to `develop`) until this one, because any deploy recreates the containers with the keys. On a dev stack with the development keys, look at the "sign-in method was added" email in MailHog first.
-> 2. **Merge.** The deploy recreates the containers with the keys (it takes a database dump first, see [Continuous deployment](#continuous-deployment-github-actions)).
-> 3. **After the merge, check with each provider in a real browser** (no automated test reaches Google or GitHub, so this is the only check against the real providers):
+> 1. **Prepare the keys.** Create the production OAuth clients (separate from the development ones, redirect URI `<origin>/auth/<provider>/callback`, see below). On the server write `OAUTH_REDIRECT_BASE_URL` (the site origin, e.g. `https://todo.example.com`), the client ids and the client secrets into `docker/docker.prod.env` and check `SECURE_COOKIES=True`.
+> 2. **Redeploy the current release** with the deploy workflow (Actions → Deploy → _Run workflow_ with `sha` set to the commit that is live, see [Continuous deployment](#continuous-deployment-github-actions)). It recreates the containers with the keys. Never use `make up` or a raw `docker-compose` call, which fall back to the locally built `:local` images.
+> 3. **Check with each provider in a real browser** (no automated test reaches Google or GitHub, so this is the only check against the real providers):
 >    - you land on `/todos` signed in, and a reload keeps you signed in (this proves the refresh cookie survives the redirect from the provider);
 >    - you can connect and disconnect the provider in Settings → Connected accounts;
->    - in the installed app on a phone you end up signed in inside the app window, not in a browser tab. If that fails, hide the buttons there and fix it separately: it does not block the release.
-> 4. **If the deploy rolls back or something is wrong,** remove the keys from `docker/docker.prod.env`, then redeploy the last good release with the deploy workflow (Actions → Deploy → _Run workflow_ with `sha`, see [Continuous deployment](#continuous-deployment-github-actions)); never `make up` or a raw `docker-compose` call, which fall back to the locally built `:local` images. The automatic rollback redeploys the last good release with the same `docker.prod.env`, so if it happens while the keys are in place, the result is the old release with the keys.
+>    - in the installed app on a phone you end up signed in inside the app window, not in a browser tab.
+> 4. **If something is wrong,** remove the keys from `docker/docker.prod.env` and redeploy the same way. The automatic rollback doesn't undo a change of keys: it only switches releases and reads the same `docker.prod.env`.
 
 A provider is on only when all three of its settings are set; with none, nothing changes:
 
@@ -466,7 +466,7 @@ After running the backend with `DEBUG=True`, API documentation is available at:
 | `/auth`       | Registration, login, token refresh, email verification, password reset, sign-in with Google and GitHub (`GET /auth/providers`, `GET /auth/{provider}/login` and `/callback`, `POST /auth/{provider}/connect`), account deletion by emailed link; `/auth/health` also checks the database                               |
 | `/users`      | Current user's avatar, language preference, time zone (`PUT /users/me/timezone`), email reminders (`PUT /users/me/email-reminders`), connected sign-in providers, setting a password by email, account deletion and first-sign-in onboarding (`POST /users/me/onboarding`) and the guided tour (`POST /users/me/tour`) |
 | `/todos`      | Tasks CRUD, reordering and category suggestions (`POST /todos/suggest-category`)                                                                                                                                                                                                                                       |
-| `/categories` | Task categories CRUD, their order (`PATCH /categories/{id}/reorder`) and the starter category catalogue (`GET /categories/catalog`)                                                                                                                                                                                    |
+| `/categories` | Task categories CRUD (at most 50 per user), their order (`PATCH /categories/{id}/reorder`) and the starter category catalogue (`GET /categories/catalog`)                                                                                                                                                                                    |
 | `/push`       | Browser notifications: `GET /push/config`, `POST` / `DELETE /push/subscriptions`                                                                                                                                                                                                                                       |
 | `/mcp`        | Remote MCP server for Claude Code (the `mcp` service, port 8001; see [Claude Code (remote MCP server)](#claude-code-remote-mcp-server)), API token only                                                                                                                                                                |
 
@@ -527,7 +527,7 @@ make lint-frontend        # in Docker
 
 ### End-to-End Tests (Playwright)
 
-`e2e/` holds Playwright tests that drive the real app in Chromium: registration with email verification (the link is read from MailHog's API), login and logout, account deletion, the public privacy policy page, the first-sign-in starter category picker (`/welcome`), the guided tour that follows it (starting once, skipping, walking to the end, the phone's steps, replaying it from Settings), creating, editing, completing, filtering and deleting tasks, the completion time shown on a completed task, the mascot celebrating a completed task, its eyes following the pointer, jumping onto the task form and reading the title, cycling through its three outings and being switched off, the Christmas setting (the Santa hat and snow, the 1 December – 6 January window with a fixed clock, reduced motion), due dates (the due field and its panel: quick picks, preset and custom times, clearing, keyboard use, `Esc`, fitting a phone and a desktop screen; the overdue state and a check that the quick picks keep the local day in a time zone east of UTC), the AI category suggestions in the task form (the real local embedding model; the medium-confidence and unavailable cases are mocked), task reminders (the options following the time, the bell on the due chip, the notifications setting without browser support), the mascot's weather (the rain, storm, snow and sun scenes, the speech bubble every 5 minutes with a fixed clock, the switch in Settings, and choosing a city with or without location access; the third-party weather APIs are mocked), and the "What's new" banner (shown once after an update, closing it remembered, the history from the banner and from the settings, a newer stored version never bringing it back), social login against a fake GitHub (a new person continuing with GitHub, cancelling at the provider, an existing password account with the same email not being opened, connecting GitHub in Settings and signing in with it, a GitHub-only user setting a password by email and deleting the account through an emailed link; no test reaches the real Google or GitHub), API tokens (creating one in Settings, adding a task with it until it is revoked, a read-only token refused a write), the remote MCP server (tasks added through `/mcp` with two users' tokens landing in each owner's list, `401` without an API token), and a smoke test that fails on any Content-Security-Policy violation. A separate Playwright project, `pwa`, runs `tests/pwa.spec.ts` with service workers allowed: the manifest with its icons, shortcut and screenshots, the iOS launch screens, the "New task" shortcut opening the form, the app icon badge, `no-cache` on the service worker files, the app shell loading offline (in both languages), the Install app item, a signed-in user changing tasks offline (kept across a reload) and the changes reaching the server once back online (including a due date set offline), a completion made offline keeping its click time after sync (also for a task created offline) and an offline undo leaving no completion time, a create whose response was lost being retried without a duplicate and keeping a completion, edit or delete made before the retry, logout deleting the offline copy, and weather requests skipping the service worker. Turning browser notifications on (`enables notifications`) is marked `test.fixme`: Playwright's Chromium cannot create a push subscription, so check it by hand (see [Task reminders](#task-reminders)). The `pwa` project runs Chromium in its new headless mode (`channel: 'chromium'`) so that `Notification.permission` follows `grantPermissions`; every other test blocks service workers so it always hits the network.
+`e2e/` holds Playwright tests that drive the real app in Chromium: registration with email verification (the link is read from MailHog's API), login and logout, account deletion, the public privacy policy page, the first-sign-in starter category picker (`/welcome`), the guided tour that follows it (starting once, skipping, walking to the end, the phone's steps, replaying it from Settings), creating, editing, completing, filtering and deleting tasks, ordering categories by dragging and with the arrow keys and adding a task from a category's "+", the completion time shown on a completed task, the mascot reacting to created, completed and undone tasks, its eyes following the pointer, resting, falling asleep and waking up, jumping onto the task form and reading the title, and being switched off, the Christmas setting (the Santa hat and snow, the 1 December – 6 January window with a fixed clock, reduced motion), due dates (the due field and its panel: quick picks, preset and custom times, clearing, keyboard use, `Esc`, fitting a phone and a desktop screen; the overdue state and a check that the quick picks keep the local day in a time zone east of UTC), the AI category suggestions in the task form (the real local embedding model; the medium-confidence and unavailable cases are mocked), task reminders (the options following the time, the bell on the due chip, the notifications setting without browser support), the mascot's weather (the rain, storm, snow and sun scenes, the speech bubble every 5 minutes with a fixed clock, the switch in Settings, and choosing a city with or without location access; the third-party weather APIs are mocked), and the "What's new" banner (shown once after an update, closing it remembered, the history from the banner and from the settings, a newer stored version never bringing it back), social login against a fake GitHub (a new person continuing with GitHub, cancelling at the provider, an existing password account with the same email not being opened, connecting GitHub in Settings and signing in with it, a GitHub-only user setting a password by email and deleting the account through an emailed link; no test reaches the real Google or GitHub), API tokens (creating one in Settings, adding a task with it until it is revoked, a read-only token refused a write), the remote MCP server (tasks added through `/mcp` with two users' tokens landing in each owner's list, `401` without an API token), and a smoke test that fails on any Content-Security-Policy violation. A separate Playwright project, `pwa`, runs `tests/pwa.spec.ts` with service workers allowed: the manifest with its icons, shortcut and screenshots, the iOS launch screens, the "New task" shortcut opening the form, the app icon badge, `no-cache` on the service worker files, the app shell loading offline (in both languages), the Install app item, a signed-in user changing tasks offline (kept across a reload) and the changes reaching the server once back online (including a due date set offline), a completion made offline keeping its click time after sync (also for a task created offline) and an offline undo leaving no completion time, a create whose response was lost being retried without a duplicate and keeping a completion, edit or delete made before the retry, logout deleting the offline copy, and weather requests skipping the service worker. Turning browser notifications on (`enables notifications`) is marked `test.fixme`: Playwright's Chromium cannot create a push subscription, so check it by hand (see [Task reminders](#task-reminders)). The `pwa` project runs Chromium in its new headless mode (`channel: 'chromium'`) so that `Notification.permission` follows `grantPermissions`; every other test blocks service workers so it always hits the network.
 
 They run against a separate, throwaway stack defined in `docker/docker-compose.e2e.yml`: production images (SSR frontend, and the MCP server on port 8001), a PostgreSQL database on tmpfs, MailHog, a fake GitHub (`e2e/fake-oauth/server.py`, port 9400) for the social login tests, and rate limiting disabled (`TESTING=1`). Each test registers its own user, so tests are independent and run in parallel. `TESTING=1` also skips the backend's startup model warm-up, so the global setup (`e2e/fixtures/global-setup.ts`) loads the embedding model in every backend worker before the tests start.
 
@@ -558,7 +558,7 @@ make e2e-down                   # stop it and drop its data
 | `backend`  | `ruff check`, `ruff format --check`, `alembic upgrade head` + `alembic check` on an empty database (the migrations must build the schema the models describe) and the full `pytest` suite (with the coverage gate) against PostgreSQL 15 |
 | `frontend` | `npm ci`, `npm run lint`, `npm run format:check` (Prettier), `npm run check-releases` (release notes valid, `CHANGELOG.md` up to date) and `npm run build` (SSR + prerender)                                                             |
 | `mcp`      | `ruff check`, `ruff format --check` and `pytest` for the MCP server in `mcp/` (its tools against a fake API, in-memory and over HTTP)                                                                                                    |
-| `e2e`      | Builds the production Docker images, starts `docker/docker-compose.e2e.yml` and runs the Playwright tests                                                                                                                                |
+| `e2e`      | Builds the production Docker images, starts `docker/docker-compose.e2e.yml`, type-checks the tests (`npm run typecheck` in `e2e/`) and runs them with Playwright                                                                                                                                |
 
 To reproduce the backend job locally, format and lint with `ruff format` / `ruff check` in `backend/` (configured in `backend/ruff.toml`; use the version pinned in `requirements-dev.txt`; the pre-commit hook already does this for staged files) and run `make test-backend`. The `secrets` job is also in the pre-commit hook, which runs `gitleaks` on the staged changes when it is installed ([install guide](https://github.com/gitleaks/gitleaks#installing)) and only warns when it is not; `gitleaks git .` reproduces the CI scan. For the frontend job, run `npm run lint`, `npm run format:check` and `npm run check-releases` in `frontend/` (`npx prettier --write .` fixes formatting). For the e2e job, run `make test-e2e`; when it fails in CI, the HTML report (with traces and screenshots) is attached to the run as the `playwright-report` artifact.
 
@@ -571,7 +571,7 @@ When CI passes on a push to `develop`, `.github/workflows/deploy.yml` deploys th
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   Frontend      │────│    Backend      │────│   PostgreSQL    │
-│   (Angular SSR) │    │   (FastAPI)     │    │ (15.19, Alpine) │
+│   (Angular SSR) │    │   (FastAPI)     │    │  (15, Alpine)   │
 │   Port: 4200    │    │   Port: 8000    │    │   Port: 5433    │
 │   Node server   │    │   REST API      │    │   Persistent    │
 │   + prerender   │    │   + Swagger     │    │   Volume        │
@@ -652,18 +652,16 @@ make clean          # Removes containers, volumes and images
 
 PgAdmin is a web tool for managing PostgreSQL. It runs only in the dev stack (`docker-compose.override.yml`), in desktop mode without its own login, so it never belongs in production:
 
-1. **Open**: http://localhost:5050
-2. **Log in** with `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` from `docker/docker.env`
+1. **Open**: http://localhost:5050 (no login)
 
-3. **Add Database Server**:
+2. **Add Database Server**:
    - Click "Add New Server"
    - "General" tab: Name: "Todo Database"
    - "Connection" tab:
-     - Host: `db` from PgAdmin, or `127.0.0.1` from the host machine
-     - Port: `5432` inside Docker, `5433` from the host
+     - Host: `db`, port: `5432` (PgAdmin runs inside Docker; a client on the host machine uses `127.0.0.1` and `5433`)
      - Username / Password / Database: `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` from `docker/docker.env`
 
-4. **Browse data**:
+3. **Browse data**:
    - Expand "Todo Database" → "Databases" → your `POSTGRES_DB` → "Schemas" → "public" → "Tables"
    - Right-click "todos" → "View/Edit Data" → "All Rows"
 
@@ -777,11 +775,11 @@ docker-compose exec frontend wget -qO- http://backend:8000/health
 
 Checking out another branch (CLI, Sourcetree, IDE) changes the files on disk, and hot-reload picks them up. The Git hook `.husky/post-checkout` handles the rest while the dev stack is running:
 
-- dependencies or `docker/*` differ between the branches → rebuilds and recreates the containers (`up -d --build --renew-anon-volumes`, so `node_modules` is refreshed too),
+- `docker/*`, `backend/requirements.txt` or the frontend's `package.json` / `package-lock.json` differ between the branches → rebuilds and recreates the containers (`up -d --build --renew-anon-volumes`, so `node_modules` is refreshed too),
 - `backend/migrations/versions/` differs → runs `alembic upgrade head`,
 - the new branch lacks a migration the previous one had → prints a warning: the database may be ahead of the code; downgrade on the previous branch or reset the database (`make clean-volumes && make dev`).
 
-The hook is installed by Husky: run `npm install` once in the project root (it sets `core.hooksPath`). It does nothing when the dev stack isn't running; set `HUSKY=0` to skip it. To check it works, switch to a branch whose dependencies or migrations differ — the hook's `[post-checkout]` lines appear in the terminal or in Sourcetree's command output.
+It doesn't react to `backend/requirements-dev.txt` or `mcp/`: run `make dev` again when those differ. The hook is installed by Husky: run `npm install` once in the project root (it sets `core.hooksPath`). It does nothing when the dev stack isn't running; set `HUSKY=0` to skip it. To check it works, switch to a branch whose dependencies or migrations differ — the hook's `[post-checkout]` lines appear in the terminal or in Sourcetree's command output.
 
 ### Production deployment
 
@@ -801,7 +799,7 @@ Set these in `docker/docker.prod.env` (same variables as `docker/docker.env.exam
 - `USE_MAILHOG=false` (also the default) and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` — a real SMTP server for verification, password-reset and task reminder emails.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`, a `mailto:` address) — enable browser push notifications for task reminders; leave them empty to switch push off. Generate a pair once with `docker exec todo-backend python -m scripts.generate_vapid_keys` and keep it: a new pair invalidates every browser subscription.
 - `REMINDER_WORKER_ENABLED` (default `true`) — set to `false` to make the `reminder-worker` service idle without sending reminders.
-- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. Empty keeps the feature off. Write them into the file before the merge but follow the order in the production checklist of [Social login](#social-login-google-github).
+- `OAUTH_REDIRECT_BASE_URL` (the site origin), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — sign-in with Google and GitHub, through OAuth clients made for production. Empty keeps the feature off. To switch it on, follow the production checklist in [Social login](#social-login-google-github).
 
 **Rate limiting is shared through Redis.** Every limiter is built by `create_limiter()` in `backend/config/rate_limit.py`, which keeps the counters in `RATE_LIMIT_STORAGE_URI` — in Docker the `redis` service (`redis://redis:6379/0`, the compose default). Both Uvicorn workers therefore count against the same limits (5 logins a minute means 5, not up to 10), and backend restarts and deploys keep them. Redis stores nothing else and runs without persistence, so restarting the `redis` container only resets the limits. If Redis is unreachable, slowapi falls back to per-worker in-memory counters (the old, roughly doubled limits) and switches back once Redis answers again; requests keep working. Without `RATE_LIMIT_STORAGE_URI` (running `uvicorn` outside Docker) each process counts in its own memory.
 
@@ -894,6 +892,7 @@ In GitHub → Settings → Secrets and variables → Actions add the secrets and
 | `DEPLOY_PATH`     | variable | Absolute path of the clone on the server                              |
 | `PUBLIC_URL`      | variable | Site origin without a trailing slash, e.g. `https://todo.example.com` |
 | `SSH_PORT`        | variable | Optional, defaults to `22`                                            |
+| `PRIMEUI_LICENSE` | variable | PrimeNG license key; without it users see a license banner            |
 
 Only the key material is secret. Keep `SSH_HOST` and `SSH_USER` as variables: GitHub masks every secret value in all logs, so a secret holding the domain or the repo owner's name hides the site URL and image names (`https://***`) and stops the environment URL from being shown.
 
@@ -993,7 +992,7 @@ idle gestures, eye tracking and flights.
 todo-app/
 ├── backend/                 # Python FastAPI backend
 │   ├── AGENTS.md            # Backend rules for contributors and AI agents
-│   ├── config/              # database, auth, api_messages, password validation, rate_limit, oauth (social login settings)
+│   ├── config/              # database, auth, api_messages, password validation, rate_limit, oauth (social login settings), category_catalog (starter categories)
 │   ├── i18n/                # en.json, pl.json - email texts
 │   ├── templates/email/     # Jinja2 email templates (layout, shared blocks, one .html + .txt per email)
 │   ├── models/              # SQLAlchemy models (user, todo, category, refresh_token, push_subscription, oauth_account, api_token) + Pydantic schemas
@@ -1015,7 +1014,7 @@ todo-app/
 │   │   │   ├── core/        # Guards, interceptors, services, store/ (AuthStore), config, models, tokens, utils, changelog/ (releases.json = release notes and app version)
 │   │   │   ├── features/    # auth/, categories/, onboarding/ (starter category picker), todos/ (components/ plus store/ or services/), legal/ (privacy policy)
 │   │   │   ├── shared/
-│   │   │   │   ├── ui/              # Design system primitives (badge, empty-state, form-field, icon-button)
+│   │   │   │   ├── ui/              # Design system primitives (app-logo, badge, empty-state, form-field, icon-button)
 │   │   │   │   ├── global-styling/  # SCSS partials, incl. _tokens.scss (design tokens)
 │   │   │   │   ├── components/      # Shared components
 │   │   │   │   ├── pipes/
@@ -1024,13 +1023,13 @@ todo-app/
 │   │   ├── libs/generated-api/  # Generated OpenAPI client (@api)
 │   │   ├── assets/i18n/     # en.json, pl.json
 │   │   └── server.ts        # SSR server (security headers, CSP)
-│   ├── public/              # Served as-is: favicon.ico, icons/ (app icons, icon.svg = master, splash/ = iOS launch screens), screenshots/ (install dialog), manifest.webmanifest, theme-init.js
+│   ├── public/              # Served as-is: favicon.ico, icons/ (app icons, icon.svg = master, splash/ = iOS launch screens), media/ (provider logo), screenshots/ (install dialog), manifest.webmanifest, theme-init.js
 │   ├── scripts/             # generate-icons.mjs + icons/ (masters of the full-bleed icons and the "New task" shortcut icon); changelog.mjs (validates releases.json, generates CHANGELOG.md)
 │   ├── ngsw-config.json     # Service worker: what it caches (app shell only) and which navigations it serves
 │   ├── angular.json
 │   ├── package.json
 │   └── ...
-├── docs/                    # Design notes and plans (e.g. pwa-plan.md)
+├── docs/                    # Design notes: pwa-plan.md, mascot-plan.md, changelog-plan.md
 ├── docker/                  # Dockerfiles (backend, frontend, mcp), docker-compose files (incl. the e2e stack), docker.env.example
 ├── mcp/                     # MCP server (todo_mcp/, tests/, pyproject.toml, AGENTS.md): stdio for Claude Desktop on the host, HTTP for Claude Code as the `mcp` service
 ├── e2e/                     # Playwright end-to-end tests (fixtures/, pages/, tests/, fake-oauth/ = fake GitHub, AGENTS.md)
@@ -1039,7 +1038,7 @@ todo-app/
 ├── .gitleaks.toml           # Secret-scanning rules and allowlist (pre-commit hook and the CI `secrets` job)
 ├── .dockerignore            # Keeps host node_modules out of image builds
 ├── Makefile                 # Entry point for all dev tasks
-├── AGENTS.md                # Repo-wide guidelines for contributors and AI agents (area rules in backend/, frontend/, e2e/)
+├── AGENTS.md                # Repo-wide guidelines for contributors and AI agents (area rules in backend/, frontend/, e2e/, mcp/)
 ├── CHANGELOG.md             # Release notes in Polish, generated from releases.json (do not edit by hand)
 ├── LICENSE                  # MIT
 ├── README.md                # This file

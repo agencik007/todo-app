@@ -136,7 +136,7 @@ Only `transform` and `opacity` move. The button (the hit area) stays still; its 
 TodoStore.feedback records a successful or locally queued change once. Creation gets a nod,
 undo gets surprise, and a rejected save gets confusion. Within 15 seconds completions
 progress from joy to motivation, applause, pride and dancing. Overdue tasks get relief.
-Finishing the last open task across all groups takes priority and triggers confetti.
+Finishing the last open task across all categories takes priority and triggers confetti.
 
 ## Attention and rest
 

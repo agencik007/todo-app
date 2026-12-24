@@ -19,7 +19,7 @@ Agents that load nested `AGENTS.md` files automatically pick them up when workin
 ## Stack (TL;DR)
 
 - **Backend:** FastAPI + SQLAlchemy + Alembic + PostgreSQL, `backend/`
-- **Frontend:** Angular 22 + PrimeNG + signal-based stores (`@ngrx/signals`), `frontend/`
+- **Frontend:** Angular 22 + PrimeNG + signal-based stores (injectable classes on Angular signals), `frontend/`
 - **Dev infra:** Docker Compose, everything runs through the root `Makefile`
 - **PWA:** the production frontend registers the Angular service worker, so after a deploy some users keep running the previous frontend until they reload — keep API changes backward compatible for one release (add fields first, remove them a release after the frontend stops using them).
 - **OpenAPI:** backend generates the schema → frontend consumes generated types from `@api` in `frontend/src/libs/generated-api/`
@@ -125,7 +125,8 @@ Smooth out login avatar final fade phase      # no type
 ```
 backend/
   AGENTS.md      # backend rules (FastAPI, tests, migrations)
-  config/        # api_messages.py, database, auth, password validation, rate_limit.py (shared slowapi limiter factory)
+  config/        # api_messages.py, database, auth, password validation, oauth.py, category_catalog.py (starter categories), rate_limit.py (shared slowapi limiter factory)
+  i18n/          # en.json, pl.json: email texts
   models/        # SQLAlchemy models (user, todo, category, refresh_token, push_subscription, oauth_account, api_token) + schemas.py (Pydantic)
   routes/        # FastAPI endpoints
   services/      # business logic
@@ -137,15 +138,15 @@ backend/
   ruff.toml      # Ruff lint/format configuration
 frontend/
   AGENTS.md      # frontend rules (Angular, design system, forms)
-  public/        # served as-is: favicon.ico, icons/ (generated app icons; icons/icon.svg is a master), manifest.webmanifest
+  public/        # served as-is: favicon.ico, icons/ (generated app icons; icons/icon.svg is a master), media/, screenshots/ (install dialog), manifest.webmanifest, theme-init.js
   ngsw-config.json # service worker config (PWA): app shell caching and navigation fallback
   scripts/       # generate-icons.mjs (`npm run generate-icons`) + icons/icon-maskable.svg master; changelog.mjs (`npm run check-releases` / `generate-changelog`)
 frontend/src/app/
   core/          # guards, interceptors, services, tokens, store/ (AuthStore), changelog/ (releases.json: release notes + app version)
-  features/      # auth/, categories/, todos/ (components/; categories and todos also have store/), legal/ (privacy policy)
+  features/      # auth/, categories/, onboarding/ (starter category picker), todos/ (components/; categories and todos also have store/), legal/ (privacy policy)
   shared/        # ui/ (design system primitives), components, global-styling, pipes, utils
   layout/
-docs/            # design notes and implementation plans (pwa-plan.md = PWA roadmap)
+docs/            # design notes and implementation plans (pwa-plan.md, mascot-plan.md, changelog-plan.md)
 docker/          # Dockerfiles (backend, frontend, mcp) and docker-compose configurations (docker-compose.e2e.yml = e2e stack)
 mcp/             # MCP server (todo_mcp/, tests/): stdio for Claude Desktop on the host, Streamable HTTP at /mcp as the `mcp` Docker service (port 8001); calls the API with API tokens; AGENTS.md = its rules
 e2e/             # Playwright tests: fixtures/ (API, MailHog), pages/ (page objects), tests/, fake-oauth/ (fake GitHub for the social login specs); AGENTS.md = e2e rules
@@ -223,7 +224,7 @@ Rules:
 
 - Verify every command and value you write against the code — never document from memory or from the previous README text.
 - Update all places that mention the changed thing (Quick Start, Installation, Docker section, Project Structure, ...), not just the first one found; `grep` the README for it.
-- If the change also affects how agents work (commands, workflow, conventions), update the matching `AGENTS.md` too: this file for repo-wide rules, `backend/`, `frontend/` or `e2e/AGENTS.md` for area rules.
+- If the change also affects how agents work (commands, workflow, conventions), update the matching `AGENTS.md` too: this file for repo-wide rules, `backend/`, `frontend/`, `e2e/` or `mcp/AGENTS.md` for area rules.
 - Keep the README in English and keep the table of contents anchors valid when adding or renaming sections.
 - If you find the README already wrong about something unrelated to your change, fix it or flag it — don't leave it silently.
 

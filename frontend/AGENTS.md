@@ -6,7 +6,7 @@
 
 ## Framework
 
-Angular 22 with PrimeNG UI and signal-based stores (`@ngrx/signals`, `AuthStore`, `TodoStore`).
+Angular 22 with PrimeNG UI and signal-based stores (see [State management](#state-management)).
 
 PrimeNG 22 is commercial software with a free Community License and needs a license key: `environment.primeUiLicense`, filled from `PRIMEUI_LICENSE` — the build arg in production, `ng serve --define` in `make dev` (see the README). Never commit a key. Without one PrimeNG shows an "Invalid PrimeUI License" banner. Custom templates for PrimeNG components use template references (`<ng-template #header>`), not `pTemplate`, and selectors are kebab-case (`p-progress-spinner`, `p-confirm-dialog`). `p-card`, `p-message`, `p-datepicker`, `p-toggleswitch` and `p-progress-spinner` have no `styleClass` input — use `class`. A static attribute a component doesn't declare is ignored without a build error, so check styling in the browser.
 
@@ -146,13 +146,13 @@ Use PrimeNG accessibility features. Remember about `tabindex` and keyboard navig
 
 ## State management
 
-Signal-based stores (`AuthStore`, `TodoStore`).
+Signal-based stores (`AuthStore`, `TodoStore`, `CategoryStore`): plain `@Injectable({ providedIn: 'root' })` classes with private writable signals, exposed through `asReadonly()` and `computed`, and changed only by the store's methods. No NgRx: `@ngrx/signals` is in `package.json`, but nothing imports it.
 
 ---
 
 ## Translations
 
-Use `ngx-translate`. Add translations to `src/assets/i18n/en.json` and `pl.json` under `API_MESSAGES`.
+Use `ngx-translate`. Add every text to both `src/assets/i18n/en.json` and `pl.json`: backend message codes under `API_MESSAGES`, UI texts under their feature's block (`TODOS`, `CATEGORIES`, `SETTINGS`, …).
 
 ### Copy & terminology
 
@@ -229,7 +229,7 @@ Use `catchError` and `handleError`. Toasts are handled by `notificationIntercept
 
 All forms use the **Signal Forms API** (`@angular/forms/signals`, stable since Angular 22) — do not add `ReactiveFormsModule` or template-driven forms. Follow the existing forms (e.g. `features/auth/components/login/`) and the rules in `.claude/commands/edit-forms.md`; the slash command `/edit-forms` re-applies that style across all forms.
 
-Exception: PrimeNG form components (`p-select` and others built on its `BaseInput`) can't take `[formField]` yet — their string `pattern` input clashes with the `RegExp[]` Signal Forms binds, and the build fails. Bind them with `[ngModel]` + an `on…Change` method that updates the form model, as `features/todos/components/todo-form/` does.
+Exception: PrimeNG form components (`p-select` and others built on its `BaseInput`) can't take `[formField]` yet — their string `pattern` input clashes with the `RegExp[]` Signal Forms binds, and the build fails. Bind them with `[ngModel]` + an `on…Change` method that updates the form model, as `features/todos/components/todo-form/` does. `p-password` is bound with a cast, `[formField]="$any(form.password)"`, as in the login form.
 
 ---
 
