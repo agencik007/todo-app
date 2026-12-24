@@ -1,59 +1,23 @@
-# Frontend
+# Todo App – frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.2.
+The Angular 22 frontend of the Todo App (SSR, zoneless, PrimeNG). It normally runs in Docker with the rest of the stack: `make dev` in the project root serves it at http://localhost:4200.
 
-## Development server
+- Setup, configuration, running without Docker and deployment: the root [README](../README.md)
+- Coding rules (components, styling, forms, PWA, i18n): [AGENTS.md](AGENTS.md)
+- End-to-end tests: [`e2e/`](../e2e/AGENTS.md). There is no unit test runner, so `ng test` fails.
 
-To start a local development server, run:
+## Scripts
 
-```bash
-ng serve
-```
+Run them in `frontend/`:
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Command                      | What it does                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm start`                  | Dev server with hot-reload (`ng serve`)                                                        |
+| `npm run build`              | Production build (SSR + prerender) into `dist/`                                                |
+| `npm run serve:ssr`          | Serve that build with the SSR server                                                           |
+| `npm run lint`               | ESLint                                                                                         |
+| `npm run format:check`       | Prettier check (fix with `npx prettier --write .`)                                             |
+| `npm run generate-api`       | Regenerate the API client in `src/libs/generated-api/` (needs Python, `backend/.env` and Java) |
+| `npm run generate-icons`     | Regenerate the app icons and iOS launch screens from the master SVGs                           |
+| `npm run generate-changelog` | Regenerate the root `CHANGELOG.md` from `releases.json`                                        |
+| `npm run check-releases`     | Validate `releases.json` and check that `CHANGELOG.md` is up to date                           |

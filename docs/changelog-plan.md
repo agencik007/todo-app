@@ -1,5 +1,7 @@
 # Plan wersjonowania aplikacji i banera nowości
 
+> **Status:** wdrożone. To zapis decyzji z etapu planowania; aktualny opis jest w [README](../README.md#release-notes-and-versioning) i w [`frontend/AGENTS.md`](../frontend/AGENTS.md#release-notes-and-app-version).
+
 ## Proces wydań (decyzja: wariant A — ręcznie w PR)
 
 Merge do `develop` wdraża produkcję, więc wpis i numer wersji trafiają do tego samego PR co zmiana. Nie ma automatu z commitów ani osobnego commita „release”.
