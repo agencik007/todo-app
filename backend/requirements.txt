@@ -1,16 +1,16 @@
-fastapi==0.168.3
+fastapi==0.168.4
 # Dependency of fastapi (its built-in telemetry), pinned because fastapi only
 # asks for >=1.44.0: 1.46.0 changed get_logger() and every request failed.
 opentelemetry-api==1.46.2
-starlette==1.10.0
+starlette==1.11.2
 anyio==4.16.0
 uvicorn[standard]==0.58.0
 sqlalchemy==2.1.10
-psycopg[binary]==3.3.10
+psycopg[binary]==3.3.11
 pydantic==2.14.4
 pydantic[email]==2.14.4
 python-dotenv==1.2.4
-python-multipart==0.0.36
+python-multipart==0.0.37
 
 # Email templates
 Jinja2==3.1.6
@@ -23,8 +23,8 @@ email-validator==2.4.0
 
 # Social login (Google, GitHub). httpx2 is the HTTP client Authlib runs on;
 # itsdangerous signs the OAuth state cookie (Starlette's SessionMiddleware).
-authlib==1.9.12
-httpx2==2.18.1
+authlib==1.10.0
+httpx2==2.18.2
 itsdangerous==2.2.0
 
 # Rate limiting. Counters live in Redis (RATE_LIMIT_STORAGE_URI); limits[redis]
