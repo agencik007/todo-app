@@ -4,9 +4,9 @@ version = "0.1.0"
 description = "MCP server that lets Claude read, add and complete tasks in the todo app, over stdio or HTTP"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp==2.3.0",
+    "mcp==2.4.1",
     # The HTTP client the MCP SDK itself depends on
-    "httpx2>=2.10",
+    "httpx2>=2.18.2",
     # Serves todo-mcp-http (the MCP SDK depends on it too)
     "uvicorn>=0.58",
 ]
